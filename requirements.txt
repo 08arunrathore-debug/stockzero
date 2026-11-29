@@ -1,0 +1,6 @@
+tabicl
+duckdb
+pandas
+numpy
+openpyxl
+scipy
