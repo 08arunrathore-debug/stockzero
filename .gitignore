@@ -8,3 +8,4 @@ output/*
 
 models/*.ckpt
 models/*.part
+.tmp/
