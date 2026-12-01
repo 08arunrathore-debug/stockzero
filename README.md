@@ -38,3 +38,7 @@ The purchase order forecasts the next week and estimates lead-time demand using 
 ## Local interface
 
 Run `streamlit run app.py`, upload a workbook, select currency, and click **Run forecast**. The UI requires a local checkpoint and does not upload workbooks to an external service. See [validation results](VALIDATION.md) for measured limitations and results.
+
+## Engineering case study
+
+The [StockZero case study](https://arunrathore.netlify.app/projects/stockzero/) explains the forecasting workflow, baseline comparison, rolling holdout and interpretation of simulated inventory costs. Refer to this repository's validation report for experimental results and limitations; the case study does not establish real-world inventory savings.
