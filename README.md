@@ -43,4 +43,4 @@ Currency selection controls labels and formatting only; it does not convert valu
 
 ## Engineering case study
 
-The [StockZero case study](https://arunrathore.netlify.app/projects/stockzero/) explains the forecasting workflow, baseline comparison, rolling holdout and interpretation of simulated inventory costs. Refer to this repository's validation report for experimental results and limitations; the case study does not establish real-world inventory savings.
+The [StockZero case study](https://arunrathore.netlify.app/projects/stockzero/) explains the forecasting workflow, baseline comparison, rolling holdout and interpretation of simulated inventory costs. For a worked explanation of stockouts, missing demand and ordering-horizon backtesting, see [Inventory forecasting when stockouts hide demand](https://arunrathore.netlify.app/blog/inventory-forecasting-stockouts/). Refer to this repository's validation report for experimental results and limitations; the case study does not establish real-world inventory savings.
