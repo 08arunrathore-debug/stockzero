@@ -31,7 +31,7 @@ class AppMappingTests(unittest.TestCase):
             'upload': None, 'mappings': {}, 'currency_choice': 'USD',
             'currency_code': 'USD', 'currency_symbol': None, 'holdout': 8,
             'model_path': str(root / 'models' / 'tabicl-regressor-v2-20260212.ckpt'),
-            'weekly_review': False, 'date_format': 'auto',
+            'weekly_review': True, 'date_format': 'auto', 'order_policy':'model', 'model_scaling':'none',
         }, sort_keys=True).encode('utf-8')).hexdigest()
         app = AppTest.from_file(str(root / 'app.py')).run(timeout=30)
         app.session_state['result'] = {
@@ -47,6 +47,10 @@ class AppMappingTests(unittest.TestCase):
         self.assertTrue(any('higher simulated cost' in warning.value for warning in app.warning))
         self.assertTrue(any('1 of 1 SKUs' in caption.value for caption in app.caption))
         self.assertTrue(any('excluding 1 flagged SKU-weeks' in markdown.value for markdown in app.markdown))
+        next(box for box in app.checkbox if 'Normalize demand' in box.label).check().run(timeout=30)
+        self.assertFalse(app.exception)
+        with self.assertRaises(KeyError):
+            app.session_state['result']
 
     def test_stale_results_are_removed_and_mapping_widgets_rerun(self):
         file = SimpleNamespace(getvalue=sample)

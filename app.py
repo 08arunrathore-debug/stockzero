@@ -25,7 +25,7 @@ with st.expander('Required workbook format'):
     st.write('Choose the source worksheets, header rows, and columns for sales and SKU economics below. Exact StockZero names are selected automatically.')
     st.markdown("- **Weekly sales:** `Week_Date`, `SKU_Code`, `Units_Sold`\n- **SKU economics:** `SKU`, `Unit_Cost`, `Unit_Margin_Stockout_Cost`, `Weekly_Holding_Cost`, `Lead_Time_Weeks`, `On_Hand_Stock`")
     st.write('Optional economics fields `Open_Orders` and `Backorders` must be provided together. If omitted, both are assumed to be zero in the purchase order.')
-    st.write('Optional sales field `Stockout` marks a stockout during the week, including partial weeks with sales. If supplied, every sales row must say TRUE or FALSE (or 1 or 0). Without it, a limited zero-run heuristic can miss stockouts and misclassify genuine zero sales.')
+    st.write('Optional sales field `Stockout` marks a stockout during the week, including partial weeks with sales. If supplied, every sales row must say TRUE or FALSE (or 1 or 0). Without availability flags, recorded zeros are retained; sales can still understate demand.')
     st.caption('Sales must include one row per SKU per week with a complete weekly calendar; at least 53 training weeks plus the backtest period are required. Economics must have one row per SKU. No missing data are filled in.')
     sample = ROOT / 'data' / 'messy_sales_export.xlsx'
     if sample.is_file():
@@ -116,7 +116,13 @@ with st.expander('Forecast settings'):
     st.caption('Currency changes labels and formatting; amounts are not converted.')
     date_format = st.selectbox('Text date order', ['auto', 'dmy', 'mdy', 'iso'], format_func=lambda value: {'auto':'Automatic — reject ambiguous dates', 'dmy':'Day/month/year', 'mdy':'Month/day/year', 'iso':'ISO year-month-day only'}[value], help='Excel date cells and ISO dates work in all modes. Choose an order for ambiguous text dates.')
     holdout = st.number_input('Backtest weeks', min_value=1, max_value=52, value=8)
-    weekly_review = st.checkbox('Add one week of protection for weekly ordering', value=False, help='Adds the review period to lead time. This approximate policy has not been validated against your actual operations.')
+    weekly_review = st.checkbox('Add one week of protection for weekly ordering', value=True, help='Weekly ordering covers lead time plus the next review week. Targets use direct cumulative-demand forecasts; service and operational performance are not guaranteed.')
+    order_policy = st.selectbox('Demand target method', ['model', 'empirical', 'prior'],
+        format_func=lambda value: {'model':'Direct TabICL model', 'empirical':'Historical cumulative quantile', 'prior':'Earlier-window comparison (experimental)'}[value],
+        help='Historical quantiles use 52 weeks of consecutive demand blocks. The experimental comparison chooses one method per horizon on the eight weeks before holdout and freezes that choice. Future performance is uncertain.')
+    normalize_demand = st.checkbox('Normalize demand by product history (experimental)', value=False,
+        help='Uses only each product’s sales before the forecast week to normalize demand. This can help when products sell at very different volumes; compare the backtest before ordering.')
+    model_scaling = 'origin' if normalize_demand else 'none'
     model_path = st.text_input('Local TabICL checkpoint', value=str(DEFAULT_MODEL))
     st.caption('A complete weekly sales history and matching SKU economics are required.')
 
@@ -124,7 +130,7 @@ with st.expander('Forecast settings'):
 run_signature = hashlib.sha256(json.dumps({
     'upload': upload_key, 'mappings': mappings, 'currency_choice': currency_choice,
     'currency_code': custom_code, 'currency_symbol': custom_symbol,
-    'holdout': holdout, 'model_path': model_path, 'weekly_review': weekly_review, 'date_format': date_format,
+    'holdout': holdout, 'model_path': model_path, 'weekly_review': weekly_review, 'date_format': date_format, 'order_policy': order_policy, 'model_scaling':model_scaling,
 }, sort_keys=True).encode('utf-8')).hexdigest()
 if 'result' in st.session_state and st.session_state.result.get('run_signature') != run_signature:
     st.session_state.pop('result', None)
@@ -145,7 +151,7 @@ if st.button('Run forecast', type='primary', disabled=upload is None or currency
                 except (ValueError, OSError, KeyError) as exc:
                     st.error(f'Could not map the workbook: {exc}')
                     st.stop()
-                args = [sys.executable, str(ROOT / '2_stockzero_engine.py'), str(source), '--output', str(output), '--currency', currency_info.code, '--holdout-weeks', str(holdout), '--date-format', date_format, '--model-path', str(model), '--offline', '--review-period-weeks', '1' if weekly_review else '0']
+                args = [sys.executable, str(ROOT / '2_stockzero_engine.py'), str(source), '--output', str(output), '--currency', currency_info.code, '--holdout-weeks', str(holdout), '--date-format', date_format, '--model-path', str(model), '--offline', '--review-period-weeks', '1' if weekly_review else '0', '--order-policy', order_policy, '--model-scaling',model_scaling]
                 if currency_choice == 'Custom':
                     args.extend(['--currency-symbol', currency_info.symbol])
                 try:
@@ -170,7 +176,13 @@ if 'result' in st.session_state:
     st.subheader('Simulated backtest cost')
     metrics = result['metrics']
     cost_label = f"Cost ({metrics['currency']} {metrics['currency_symbol']})"
-    chart = pd.DataFrame({'Method':list(metrics['weekly_simulated_costs']), cost_label:list(metrics['weekly_simulated_costs'].values())}).set_index('Method')
+    comparison_costs = dict(metrics['weekly_simulated_costs'])
+    selected = metrics.get('selected_policy')
+    if selected:
+        comparison_costs['Selected order method'] = selected['weekly_cost']
+    if metrics.get('matched_empirical_baseline',{}).get('cost') is not None:
+        comparison_costs['Historical quantile, matched rows'] = metrics['matched_empirical_baseline']['cost']
+    chart = pd.DataFrame({'Method':list(comparison_costs), cost_label:list(comparison_costs.values())}).set_index('Method')
     st.bar_chart(chart, horizontal=True)
     costs = metrics['weekly_simulated_costs']
     if costs['TabICL cost-aware'] > costs['4-week average plus cost-aware safety stock']:
@@ -191,6 +203,26 @@ if 'result' in st.session_state:
             st.dataframe(pd.DataFrame.from_dict(excluded['costs'], orient='index', columns=[cost_label]))
             st.caption('Excluding flagged weeks does not reconstruct unmet demand.')
     policy = metrics.get('purchase_order_policy', {})
-    st.info(f"The approximate target assumes independent weekly variation and that all open orders arrive in time. Inventory position: {policy.get('inventory_position_source', 'see run details')}; review period: {policy.get('review_period_weeks', 0)} weeks. The weekly backtest does not validate this policy.")
+    untested = [h for h,v in metrics.get('horizon_model_support',{}).items() if not v.get('training_rows')]
+    if untested:
+        st.warning('Insufficient complete pre-cutoff history to backtest protection horizons: '+', '.join(untested)+' weeks. Live order forecasts for those horizons remain unvalidated.')
+    if metrics.get('quantile_support',{}).get('unsupported_nonzero_rows'):
+        st.warning('Some requested quantiles exceed the model probability grid and use its nearest endpoint. Review the economics, especially any zero holding costs.')
+    matched = metrics.get('matched_empirical_baseline')
+    if matched and matched.get('cost') is not None:
+        st.write('Additional comparison using the same availability information:')
+        st.dataframe(pd.DataFrame({'Method':['Historical demand quantile (52-week lookback)','Direct TabICL, same rows'],cost_label:[matched['cost'],matched['model_cost_same_rows']]}))
+        st.caption(matched['note'])
+        if matched['model_cost_same_rows'] > matched['cost']:
+            st.warning('The direct model cost more than the matched historical quantile baseline. Consider the historical target method and review product-level results.')
+    if selected:
+        st.write(f"Order policy: {selected['policy']}; weekly evaluation method: {selected['weekly_method']}.")
+        st.caption(selected['note'])
+        if selected.get('horizon_decisions'):
+            st.dataframe(pd.DataFrame.from_dict(selected['horizon_decisions'],orient='index')[['selected_method','rows','weeks','reason']])
+    if any(item.get('violating_quantile_pairs',0) for item in metrics.get('cumulative_horizon_consistency',{}).values()):
+        st.warning('Some separate cumulative models predict less demand at a longer horizon. Review the horizon consistency diagnostics before using the model targets.')
+    st.info(f"Targets use direct forecasts over lead time plus the selected review period. Inventory position: {policy.get('inventory_position_source', 'see run details')}; review period: {policy.get('review_period_weeks', 1)} weeks. All open orders are assumed to arrive in time. Requested quantiles are not guaranteed service levels; the weekly score does not establish operational savings.")
+    st.caption('Purchase orders are drafts. Confirm that stock is current and check open-order arrival dates before placing an order.')
     with st.expander('Run details'):
         st.code(result['log'])

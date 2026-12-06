@@ -28,10 +28,60 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(b.iloc[-1].lag_1, 100)
 
     def test_stockout_history_and_cost(self):
-        clean, flags = engine.cleaned_history([20]*8 + [0,0,20])
+        clean, flags = engine.cleaned_history([20]*8 + [0,0,20], infer_stockouts=True)
         self.assertEqual(flags.sum(), 2)
         self.assertTrue(np.isnan(clean.iloc[8]))
         self.assertEqual(engine.compute_inventory_cost(np.array([10,2]),np.array([5,5]),np.array([3,3]),np.array([1,1])),18)
+
+    def test_heuristic_boundary_flags_cannot_leak_into_cutoff_training_or_features(self):
+        sales = self.sales.copy()
+        cutoff = self.dates[55]
+        sales.loc[54:55, 'units_sold'] = 0.
+        changed = sales.copy()
+        changed.loc[changed.week_date >= cutoff, 'units_sold'] = 100.
+        full = engine.build_global_panel(sales, self.econ, stockout_mode='heuristic')
+        altered = engine.build_global_panel(changed, self.econ, stockout_mode='heuristic')
+        # Full-history label diagnostics are deliberately retrospective: the
+        # first zero can be flagged once the following zero becomes known.
+        self.assertTrue(full.loc[full.week_date == self.dates[54], 'suspected_stockout'].item())
+        self.assertFalse(altered.loc[altered.week_date == self.dates[54], 'suspected_stockout'].item())
+        # Forecast features never use that not-yet-observed following week.
+        columns = engine.FEATURES + ['baseline_raw_ma4', 'history_scale_52w']
+        pd.testing.assert_frame_equal(full.loc[full.week_date <= cutoff, columns],
+                                      altered.loc[altered.week_date <= cutoff, columns])
+        # Callers must truncate raw observations before constructing training
+        # labels. Filtering the full retrospective panel afterwards is unsafe.
+        fit = engine.build_global_panel(sales[sales.week_date < cutoff], self.econ,
+                                        stockout_mode='heuristic')
+        altered_fit = engine.build_global_panel(changed[changed.week_date < cutoff], self.econ,
+                                                stockout_mode='heuristic')
+        pd.testing.assert_frame_equal(fit, altered_fit)
+        self.assertFalse(fit.iloc[-1].suspected_stockout)
+        labels = engine.cumulative_training_frame(fit, 2, self.dates[52])
+        altered_labels = engine.cumulative_training_frame(altered_fit, 2, self.dates[52])
+        pd.testing.assert_frame_equal(labels, altered_labels)
+        self.assertEqual(labels.cumulative_demand.tolist(), [40., 20.])
+
+    def test_invalid_and_overflowing_inventory_costs_are_rejected(self):
+        for values in (([float('nan')],[1],[1],[1]), ([1],[-1],[1],[1]),
+                       ([1e308],[0],[1e308],[1])):
+            with self.assertRaises(ValueError):
+                engine.compute_inventory_cost(*values)
+        self.assertEqual(engine.compute_inventory_cost([10,2],[5,5],3,1),18)
+
+    def test_economics_metadata_cannot_overwrite_computed_sales_features(self):
+        extra=self.econ.assign(week_date=pd.Timestamp('2099-01-01'),actual_units=99999,
+                               lag_1=77777,history_scale_52w=66666)
+        expected=engine.build_global_panel(self.sales,self.econ,True)
+        actual=engine.build_global_panel(self.sales,extra,True)
+        pd.testing.assert_frame_equal(actual,expected)
+
+    def test_history_scale_uses_only_available_own_past_weeks(self):
+        row=engine.history_features([10.]*52+[0.]*2)
+        self.assertAlmostEqual(row['history_scale_52w'],1+500/52)
+        flagged=engine.history_features([100.,10.,0.],[True,False,False])
+        self.assertEqual(flagged['history_scale_52w'],6.)
+        self.assertEqual(engine.history_features([100.],[True])['history_scale_52w'],1.)
 
     def test_known_flags_preserve_real_zeros_and_mask_positive_censored_sales(self):
         sales = self.sales.copy()
@@ -43,7 +93,9 @@ class EngineTests(unittest.TestCase):
         self.assertFalse(panel.loc[self.dates[54], 'suspected_stockout'])
         self.assertTrue(panel.loc[self.dates[55], 'suspected_stockout'])
         self.assertEqual(panel.loc[self.dates[55], 'lag_1'], 0)
-        self.assertTrue(np.isnan(panel.loc[self.dates[56], 'lag_1']))
+        self.assertEqual(panel.loc[self.dates[56], 'lag_1_missing'], 1)
+        self.assertAlmostEqual(panel.loc[self.dates[56], 'lag_1'], 200/12)
+        self.assertEqual(panel.loc[self.dates[56], 'raw_lag_1'], 7)
         self.assertAlmostEqual(panel.loc[self.dates[56], 'ma_4w'], 20 / 3)
 
     def test_known_stockout_features_ignore_future_flags(self):
@@ -56,7 +108,57 @@ class EngineTests(unittest.TestCase):
         columns = engine.FEATURES + ['baseline_raw_ma4']
         pd.testing.assert_frame_equal(before.loc[before.week_date <= self.dates[55], columns].reset_index(drop=True),
                                       after.loc[after.week_date <= self.dates[55], columns].reset_index(drop=True))
-        self.assertTrue(np.isnan(after.loc[after.week_date == self.dates[56], 'lag_1'].iloc[0]))
+        self.assertEqual(after.loc[after.week_date == self.dates[56], 'lag_1_missing'].iloc[0], 1)
+        self.assertEqual(after.loc[after.week_date == self.dates[56], 'lag_1'].iloc[0], 20)
+
+    def test_unverified_zeros_are_preserved_and_local_fill_ignores_other_skus(self):
+        clean, flags = engine.cleaned_history([20]*8+[0,0])
+        self.assertFalse(flags.any())
+        self.assertEqual(clean.iloc[-1], 0)
+        a = self.sales.copy(); a['stockout'] = False
+        a.loc[55:, 'stockout'] = True
+        b = self.sales.assign(sku='B',units_sold=10000,stockout=False)
+        economics = pd.concat([self.econ, self.econ.assign(SKU='B')],ignore_index=True)
+        single = engine.build_global_panel(a,self.econ,True)
+        pooled = engine.build_global_panel(pd.concat([a,b]),economics,True)
+        expected = single.iloc[-1]
+        actual = pooled[pooled.sku=='A'].iloc[-1]
+        self.assertEqual(actual.lag_1,20)
+        self.assertEqual(actual.lag_1_missing,1)
+        self.assertEqual(actual.raw_lag_1,20)
+        pd.testing.assert_series_equal(expected[engine.FEATURES], actual[engine.FEATURES],check_names=False)
+
+    def test_cumulative_labels_end_before_fit_cutoff(self):
+        cutoff = self.dates[56]
+        def labels(sales):
+            panel = engine.build_global_panel(sales[sales.week_date<cutoff],self.econ)
+            return engine.cumulative_training_frame(panel,3,self.dates[52])
+        original = labels(self.sales)
+        changed = self.sales.copy(); changed.loc[56:, 'units_sold']=10000
+        pd.testing.assert_frame_equal(original,labels(changed))
+        self.assertEqual(original.week_date.tolist(),[self.dates[52],self.dates[53]])
+        self.assertEqual(original.cumulative_demand.tolist(),[60,60])
+        self.assertTrue((original.week_date+pd.Timedelta(weeks=2)<cutoff).all())
+
+    def test_history_series_index_and_zero_shortage_penalty(self):
+        clean,flags=engine.cleaned_history(pd.Series([10.,20.,30.],index=[10,11,12]),[False,True,False])
+        self.assertEqual(clean.iloc[0],10)
+        self.assertTrue(pd.isna(clean.iloc[1]))
+        self.assertEqual(clean.iloc[2],30)
+        self.assertEqual(flags.tolist(),[False,True,False])
+        self.assertEqual(engine.selected_quantile(np.full(len(engine.ALPHAS),100.),0),0)
+        self.assertEqual(engine.safety_stock_target([10,20,30,40],0),0)
+
+    def test_invalid_model_outputs_do_not_make_purchase_orders(self):
+        frame=engine.build_global_panel(self.sales,self.econ).tail(1)
+        class Model:
+            def predict(self,*args,**kwargs): return self.values
+        model=Model()
+        for values in (np.full((1,len(engine.ALPHAS)),np.nan),np.ones((2,3)),
+                       np.arange(len(engine.ALPHAS))[::-1][None,:]):
+            model.values=values
+            with self.assertRaisesRegex(ValueError,'invalid|non-finite|crossing'):
+                engine.predict_quantiles(model,frame)
 
     def test_stockout_flags_require_explicit_values(self):
         from io import BytesIO
@@ -125,6 +227,37 @@ class EngineTests(unittest.TestCase):
                 engine.load_workbook(path)
 
 class PipelineTests(unittest.TestCase):
+    def test_primary_cumulative_coverage_excludes_censoring_without_truth(self):
+        import json,sys,types
+        from unittest.mock import patch
+        class Model:
+            def __init__(self,**kwargs): pass
+            def fit(self,*args): return self
+            def predict(self,features,output_type,alphas):
+                return np.full((len(features),len(alphas)),100.)
+        dates=pd.date_range('2023-01-02',periods=80,freq='7D')
+        sales=pd.DataFrame({'Week_Date':dates,'SKU_Code':'001','Units_Sold':20,'Stockout':False})
+        sales.loc[76,'Stockout']=True
+        econ=pd.DataFrame([{'SKU':'001','Unit_Cost':10,'Unit_Margin_Stockout_Cost':5,
+            'Weekly_Holding_Cost':.2,'Lead_Time_Weeks':2,'On_Hand_Stock':3}])
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/'sales.xlsx'
+            with pd.ExcelWriter(source) as writer:
+                sales.to_excel(writer,sheet_name='Sales_Export',index=False)
+                econ.to_excel(writer,sheet_name='SKU_Economics',index=False)
+            with patch.dict(sys.modules,{'tabicl':types.SimpleNamespace(TabICLRegressor=Model)}):
+                engine.run_stockzero(source,8,Path(tmp)/'observed.xlsx')
+                truth=pd.DataFrame({'sku':'001','week_date':dates,'true_demand':20,
+                                    'injected_stockout':sales.Stockout})
+                truth.to_csv(source.with_name('sales_ground_truth.csv'),index=False)
+                engine.run_stockzero(source,8,Path(tmp)/'truth.xlsx')
+            observed=json.loads((Path(tmp)/'observed_metrics.json').read_text())
+            truth=json.loads((Path(tmp)/'truth_metrics.json').read_text())
+            self.assertEqual(observed['cumulative_protection_period']['origins'],3)
+            self.assertEqual(observed['selected_policy']['protection_origins'],3)
+            self.assertEqual(truth['cumulative_protection_period']['origins'],6)
+            self.assertEqual(truth['selected_policy']['protection_origins'],6)
+
     def test_explicit_stockout_excludes_censored_training_targets_and_is_reported(self):
         import json
         import sys
@@ -287,9 +420,11 @@ class PipelineTests(unittest.TestCase):
 
         class FakeRegressor:
             def __init__(self, **kwargs): pass
-            def fit(self, features, target): return self
+            def fit(self, features, target):
+                self.scale=float(target.mean())/20
+                return self
             def predict(self, features, output_type, alphas):
-                return np.tile(np.linspace(20, 30, len(alphas)), (len(features), 1))
+                return np.tile(np.linspace(20, 30, len(alphas))*self.scale, (len(features), 1))
 
         dates = pd.date_range('2023-01-02', periods=62, freq='7D')
         sales = pd.DataFrame({'Week_Date': dates, 'SKU_Code': 'A', 'Units_Sold': 20})
@@ -324,6 +459,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(metrics['purchase_order_policy']['review_period_weeks'], review)
                 self.assertEqual(metrics['purchase_order_policy']['inventory_position_source'], 'provided')
             self.assertGreater(targets[1], targets[0])
+            self.assertAlmostEqual(targets[1]/targets[0],1.5)
             for invalid in (-1, 2, 0.0, True):
                 with self.assertRaisesRegex(ValueError, 'Review period'):
                     engine.run_stockzero(str(source), review_period_weeks=invalid)

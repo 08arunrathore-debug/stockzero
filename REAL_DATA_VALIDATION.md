@@ -1,5 +1,7 @@
 # Data needed for real-world replenishment validation
 
+For current investigation results, including the optional normalization candidate and its failures, see [IMPROVEMENT_RESULTS.md](IMPROVEMENT_RESULTS.md). The previous controlled workbook reruns are preserved in [RETEST_RESULTS.md](RETEST_RESULTS.md). The operational data requirements below still apply; fixing arithmetic does not supply missing inventory history.
+
 The current product is an experimental forecast and purchase-order aid. UCI Online Retail II has transaction sales but not the operational records needed to establish its inventory performance. FreshRetailNet has hourly stockout annotations but uses normalized sales and does not supply the full order, receipt and inventory history needed for this policy. Neither supports a verified savings claim.
 
 For a historical, chronological evaluation, provide or map records from the same business, SKUs and locations:

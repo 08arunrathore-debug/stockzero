@@ -1,5 +1,7 @@
 # StockZero Phase 1 Build & Testing Plan
 
+> Historical design document: the embedded scripts below predate the formula and evaluation audit and must not be used as current runnable code or outreach evidence. Use the repository's [engine](2_stockzero_engine.py), [README](README.md), and [controlled retest results](RETEST_RESULTS.md). The corrected implementation has different stockout handling, cumulative forecasts, policy options, costs and validation limits. Preserve the review comments below as design history.
+
 Here is the complete **Phase 1 build & testing plan** for **StockZero**, including the exact verified `TabICLv2` API, the best real-world datasets for testing, and **ready-to-run Python scripts** designed to run smoothly on an 8 GB RAM laptop CPU.
 
 ---

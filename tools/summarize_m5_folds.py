@@ -33,7 +33,7 @@ def main():
                         'model_median_coverage':metrics['calibration']['0.5']['observed_coverage'],
                         'model_target_coverage':float((details['Scoring Demand'] <= details['Model Target']).mean()),
                         'baseline_target_coverage':float((details['Scoring Demand'] <= details['Cost-aware Baseline Target']).mean()),
-                        'mean_service_level':float(details['Applied Service Level'].mean())})
+                        'mean_requested_quantile':float(details['Requested Quantile' if 'Requested Quantile' in details else 'Applied Service Level'].mean())})
         for sku, group in details.groupby('SKU'):
             b = group['Baseline Shortage Cost'].sum() + group['Baseline Holding Cost'].sum()
             m = group['Model Shortage Cost'].sum() + group['Model Holding Cost'].sum()

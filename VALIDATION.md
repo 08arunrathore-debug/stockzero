@@ -1,5 +1,9 @@
 # Phase 1 synthetic validation
 
+The [6 December investigation](IMPROVEMENT_RESULTS.md) adds a controlled scale-normalization experiment and current validation fixes. Its candidate remains optional; historical figures below are preserved.
+
+**Historical results:** the figures below describe earlier code and assumptions. The December formula audit found premature rounding of UCI holding costs and unsupported square-root horizon aggregation. Current code preserves UCI cost precision, defaults to weekly review, uses direct cumulative-demand models, and retains unverified zeros. Earlier UCI costs and old simulation tables must not be used as current corrected results. See [the formula audit](FORMULA_AUDIT.md) and [controlled workbook reruns](RETEST_RESULTS.md) when evaluating the revised implementation. The original outputs were preserved for comparison.
+
 A single 40-SKU, 104-week synthetic dataset was evaluated on an eight-week rolling one-week holdout. The model was fit at the split and predictions used only sales available before each forecast. Demand scoring used the generator's uncensored test-only ground truth. These figures are simulations on one synthetic fixture, not demonstrated business savings.
 
 - Offline checkpoint: `tabicl-regressor-v2-20260212.ckpt`; SHA-256 `0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a`.

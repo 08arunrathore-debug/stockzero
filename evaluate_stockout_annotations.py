@@ -50,7 +50,9 @@ def evaluate(rows):
     week = week[week.days.eq(7)].sort_values(['store_id','product_id','week']).copy()
     flags = pd.Series(False,index=week.index)
     for _,group in week.groupby(['store_id','product_id']):
-        _, suspected = engine.cleaned_history(group.sales.to_numpy())
+        # This diagnostic intentionally measures the legacy heuristic. The
+        # production default now preserves zeros unless availability is known.
+        _, suspected = engine.cleaned_history(group.sales.to_numpy(), infer_stockouts=True)
         flags.loc[group.index] = suspected.to_numpy()
     actual = week.annotated.to_numpy(dtype=bool); predicted = flags.to_numpy(dtype=bool)
     eligible = week.sales.eq(0).to_numpy() & actual
