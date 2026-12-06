@@ -1,0 +1,128 @@
+"""Serializable contracts. Quantities are integer base quanta; money is Decimal."""
+from dataclasses import asdict, dataclass, field, is_dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+import hashlib
+import json
+import re
+
+TABLES = ('products', 'locations', 'sales_events', 'demand_periods',
+          'inventory_snapshots', 'suppliers', 'supplier_items',
+          'purchase_order_lines', 'receipts', 'customer_commitments',
+          'inventory_movements', 'availability', 'economics', 'planning_policies')
+
+
+def series_key(sku,location):
+    """Escape separators so distinct product/location pairs cannot collide."""
+    return '|'.join(str(v).replace('\\','\\\\').replace('|','\\|') for v in (sku,location))
+
+
+def currency_code(value):
+    result=str(value).strip().upper()
+    if not re.fullmatch('[A-Z]{3}',result):raise ValueError('Currency must be three ASCII letters')
+    return result
+
+
+def decimal(value, name='value', *, nonnegative=True):
+    if isinstance(value, bool) or value is None:
+        raise ValueError(f'{name} must be a finite decimal')
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f'{name} must be a finite decimal') from exc
+    if not result.is_finite() or (nonnegative and result < 0):
+        raise ValueError(f'{name} must be finite' + (' and nonnegative' if nonnegative else ''))
+    return result
+
+
+def quanta(value, name='quantity', *, positive=False):
+    result = decimal(value, name)
+    if result != result.to_integral_value() or (positive and result == 0) or result > 10**15:
+        raise ValueError(f'{name} must be integer base quanta in the supported range')
+    return int(result)
+
+
+def timestamp(value):
+    if isinstance(value, datetime):
+        result = value
+    elif isinstance(value, date):
+        result = datetime.combine(value, datetime.min.time())
+    else:
+        try:
+            result = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        except (ValueError, TypeError) as exc:
+            raise ValueError('Use an ISO date/time with a declared source timezone') from exc
+    return result.replace(tzinfo=timezone.utc) if result.tzinfo is None else result.astimezone(timezone.utc)
+
+
+def serialize(value):
+    if is_dataclass(value):
+        value = asdict(value)
+    if isinstance(value, dict):
+        return {str(k): serialize(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [serialize(v) for v in value]
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    if isinstance(value, float):
+        import math
+        if not math.isfinite(value):
+            raise ValueError('JSON cannot contain non-finite numbers')
+    return value
+
+
+@dataclass
+class Issue:
+    severity: str
+    code: str
+    message: str
+    table: str = ''
+    source_ref: str = ''
+    sku_id: str = ''
+    location_id: str = ''
+
+
+@dataclass
+class QualityReport:
+    mode: str
+    as_of: str
+    issues: list = field(default_factory=list)
+    capabilities: dict = field(default_factory=dict)
+    schema_version: str = '2.0'
+
+    @property
+    def valid(self):
+        return not any(i.severity == 'ERROR' for i in self.issues)
+
+
+@dataclass
+class CanonicalDataset:
+    tables: dict = field(default_factory=dict)
+    provenance: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+    assumptions: list = field(default_factory=list)
+    schema_version: str = '2.0'
+
+    def __post_init__(self):
+        if self.schema_version != '2.0' or set(self.tables) - set(TABLES):
+            raise ValueError('Unsupported schema version or canonical table')
+        for name in TABLES:
+            self.tables.setdefault(name, [])
+            if not isinstance(self.tables[name], list):
+                raise ValueError(f'{name} must contain records')
+
+    def __getitem__(self, name):
+        return self.tables[name]
+
+    @property
+    def run_id(self):
+        return hashlib.sha256(json.dumps(serialize(self), sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()[:24]
+
+    def to_dict(self):
+        return serialize(self)
+
+    @classmethod
+    def from_dict(cls, value):
+        return cls(**value)

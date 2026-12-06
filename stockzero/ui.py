@@ -1,0 +1,207 @@
+"""Experimental local import/review workflow, separate from the legacy model UI."""
+import hashlib
+import json
+import base64
+from datetime import date,timedelta
+import pandas as pd
+import streamlit as st
+
+from stockzero.domain.schemas import TABLES,serialize,CanonicalDataset
+from stockzero.forecasting import forecast,ForecastBundle
+from stockzero.replenishment.policy import PlanResult
+from stockzero.jobs import LocalJob
+from stockzero.ingestion.pipeline import REQUIRED,ALIASES,inspect_sources,suggest_mappings,normalize_sources,headers,parse_date
+from stockzero.ingestion.validation import validate_dataset
+from stockzero.replenishment.policy import plan_replenishment
+from stockzero.reporting import review_plan,export_workbook
+from stockzero.storage import LocalStore
+
+
+def _clear(*keys):
+    for key in keys:st.session_state.pop('p2_'+key,None)
+
+
+def _start(action,payload,signature):
+    st.session_state['p2_job']=(LocalJob(action,payload),action,signature)
+    st.rerun()
+
+
+@st.fragment(run_every=1)
+def _job_panel():
+    pending=st.session_state.get('p2_job')
+    if not pending:return
+    job,action,signature=pending
+    if job.poll() is None:
+        st.info(f'{action.title()} running locally. Peak memory so far: {job.peak_rss_mib:.1f} MiB. Limit: 120 seconds / 1400 MiB.')
+        if st.button('Cancel current operation',key='p2_cancel_job'):
+            job.cancel();job.cleanup();st.session_state.pop('p2_job',None);st.rerun()
+        return
+    try:
+        value,metrics=job.result();store=LocalStore()
+        if action=='import':
+            data=CanonicalDataset.from_dict(value);st.session_state['p2_dataset']=data;st.session_state['p2_import_signature']=signature
+            store.save('datasets',data.run_id,value)
+            for index,source in enumerate(data.provenance):store.save('profiles',signature[:20]+str(index),{'profile':{'schema_version':'2.0','confirmed':True,'tables':[source['mapping']]},'rules':source['rules']})
+        elif action=='forecast':
+            bundle=ForecastBundle(**value);st.session_state['p2_bundle']=bundle;st.session_state['p2_forecast_signature']=signature
+            store.save('forecasts',bundle.run_id,value)
+        elif action=='plan':
+            plan=PlanResult(**value);st.session_state['p2_plan']=plan;st.session_state['p2_plan_signature']=signature;store.save('plans',plan.run_id,value)
+        st.session_state['p2_last_job_metrics']=metrics
+    except (ValueError,OSError) as exc:st.session_state['p2_job_error']=str(exc)
+    finally:st.session_state.pop('p2_job',None)
+    st.rerun()
+
+
+def render():
+    st.write('Import local Excel or CSV files, review their meaning, and forecast at their original daily, weekly or monthly frequency.')
+    st.caption('Experimental Phase 2. The original TabICL workflow is available under Weekly TabICL. This workflow currently uses historical and sparse-demand baselines. Supplier orders remain local drafts.')
+    store=LocalStore()
+    _job_panel()
+    if st.session_state.get('p2_job_error'):st.error(st.session_state.pop('p2_job_error'))
+    if st.session_state.get('p2_last_job_metrics'):st.caption('Last local operation: '+json.dumps(st.session_state['p2_last_job_metrics']))
+    uploads=st.file_uploader('Source files',type=['csv','xlsx','xls'],accept_multiple_files=True,key='p2_sources')
+    profile_upload=st.file_uploader('Saved mapping profile (optional)',type=['json'],key='p2_profile')
+    if not uploads:
+        st.info('Upload sales history first. Inventory, supplier terms, open orders and commitments can be supplied as additional tables. Forecasting does not require prices or stock.')
+        _history(store);return
+    try:
+        if sum(f.size for f in uploads)>100*1024**2:raise ValueError('Combined source limit: 100 MiB')
+        sources=[(f.name,f.getvalue()) for f in uploads]
+        inspection=inspect_sources(sources);suggestions=suggest_mappings(inspection)['tables']
+        loaded_rules={}
+        if profile_upload:
+            if len(profile_upload.getvalue())>1024**2:raise ValueError('Profile exceeds 1 MiB')
+            uploaded_settings=json.loads(profile_upload.getvalue())
+            profile=uploaded_settings.get('profile',uploaded_settings)
+            loaded_rules=uploaded_settings.get('rules',{})
+            st.info('Saved mappings still require confirmation. Schema drift will block import.')
+        else:
+            selections=[]
+            st.subheader('Map tables')
+            for index,table in enumerate(inspection['tables']):
+                with st.expander(table['source_name']+' / '+table['sheet'],expanded=index==0):
+                    st.dataframe(pd.DataFrame(table['preview'][:12]),hide_index=True)
+                    target=st.selectbox('Use as', ['Ignore']+list(TABLES),index=1+list(TABLES).index('demand_periods') if index==0 else 0,key=f'p2_target_{index}')
+                    if target=='Ignore':continue
+                    header=st.number_input('Header row',min_value=1,max_value=max(1,len(table['preview'])),value=1,key=f'p2_header_{index}')
+                    header_rows=st.number_input('Header levels',1,min(5,len(table['preview'])-header+1),1,key=f'p2_header_levels_{index}')
+                    table_range=st.text_input('Table range (optional A1 range)',key=f'p2_range_{index}')
+                    header_selection={'header_row':header,'header_rows':header_rows}
+                    if table_range:header_selection['range']=table_range
+                    display_rows=[table.get('header_metadata',{}).get(str(n+1),{}).get('headers',r) for n,r in enumerate(table['preview'])]
+                    columns,_,_,_=headers({'rows':display_rows,'merged_ranges':table.get('merged_ranges',[])},header_selection)
+                    if len([v for v in columns if v])!=len(set(v for v in columns if v)):
+                        st.error('Duplicate headers. Use a confirmed profile with a precise table range.');continue
+                    suggested=next((s.get('suggestions',{}) for s in suggestions if s['source_name']==table['source_name'] and s['sheet']==table['sheet'] and s['header_row']==header),{})
+                    mapping={}
+                    optional={
+                        'demand_periods':['location_id','coverage','availability_state','known_at'],
+                        'sales_events':['location_id','source_event_id','event_type','linked_event_id','known_at','uom'],
+                        'inventory_snapshots':['location_id','stock_basis','unusable','reserved','initial_backlog','known_at'],
+                        'supplier_items':['location_id','unit_price','currency','pack_size','order_multiple','moq','line_cap','total_cap','allow_split','purchase_to_base','purchase_uom','lead_unit','confirmed','effective_from','effective_to','known_at','min_order_value','fixed_order_fee'],
+                        'purchase_order_lines':['location_id','eta','cancelled_qty','known_at'],
+                        'receipts':['known_at','rejected_qty','closure_qty'],
+                        'customer_commitments':['location_id','known_at','status'],
+                        'availability':['location_id','known_at']}
+                    fields=list(dict.fromkeys(REQUIRED[target]+optional.get(target,[])))
+                    layout=st.selectbox('Demand layout',['long','wide'],key=f'p2_layout_{index}') if target=='demand_periods' else 'long'
+                    if layout=='wide':fields=[f for f in fields if f not in ('quantity','period_start')]
+                    for field in fields:
+                        choices=['']+[c for c in columns if c]
+                        proposal=suggested.get(field,{});candidate=proposal.get('source_column') if proposal.get('preselect') else None
+                        if field in columns:candidate=field
+                        selected=st.selectbox(field+(' *' if field in REQUIRED[target] else ''),choices,index=choices.index(candidate) if candidate in choices else 0,key=f'p2_map_{index}_{field}')
+                        if selected:mapping[field]=selected
+                    defaults=json.loads(st.text_area('Confirmed constants for this table (JSON)',value='{}',key=f'p2_defaults_{index}',help='Use only facts you confirm, such as stock_basis, location_id, currency or supplier rules. Prices are per base quantum.'))
+                    selection={'source_name':table['source_name'],'sheet':table['sheet'],'target':target,**header_selection,'columns':mapping,'defaults':defaults,'layout':layout,
+                        'schema_fingerprint':table.get('header_metadata',{}).get(str(header),{}).get('fingerprint') or hashlib.sha256(json.dumps(table['preview'][header-1],default=str).encode()).hexdigest()}
+                    if layout=='wide':
+                        proposed={}
+                        for column in columns:
+                            try:proposed[column]=parse_date(column,{}).split('T')[0]
+                            except (ValueError,TypeError):pass
+                        selection['period_columns']=json.loads(st.text_area('Wide date columns mapped to native period starts (JSON)',value=json.dumps(proposed,indent=2),key=f'p2_wide_dates_{index}'))
+                    selections.append(selection)
+            profile={'schema_version':'2.0','confirmed':True,'tables':selections}
+        with st.expander('Import semantics',expanded=True):
+            location=st.text_input('Single location ID (leave blank if mapped)',value=loaded_rules.get('single_location_id',''),key='p2_location')
+            location_confirmed=st.checkbox('All unmapped rows belong to this location',value=loaded_rules.get('single_location_confirmed',False),key='p2_location_confirmed')
+            base_uom=st.text_input('Confirmed base unit (for example piece or kg quantum)',value=loaded_rules.get('base_uom',''),key='p2_uom')
+            frequency=st.selectbox('Native history frequency',['W','D','MS'],index=['W','D','MS'].index(loaded_rules.get('frequency','W')),key='p2_frequency')
+            timezone=st.text_input('Source business timezone',value=loaded_rules.get('timezone','UTC'),key='p2_timezone')
+            date_format=st.selectbox('Text date convention',['auto','dmy','mdy'],index=['auto','dmy','mdy'].index(loaded_rules.get('date_format','auto')),key='p2_date_format')
+            complete=st.checkbox('Each supplied period is complete; absent periods remain unknown',value=loaded_rules.get('complete_extract',False),key='p2_complete')
+            rules_text=st.text_area('Additional confirmed import rules (JSON)',value='{}',key='p2_rules',help='For wide files use a saved profile with explicit period_columns. Returns, cancellations, locale and unit conversions require explicit rules.')
+            rules={**(uploaded_settings.get('rules',{}) if profile_upload else {}),**json.loads(rules_text),'single_location_id':location,'single_location_confirmed':location_confirmed,
+                   'base_uom':base_uom or 'UNCONFIRMED','frequency':frequency,'timezone':timezone,'date_format':date_format,'complete_extract':complete}
+            confirmed=st.checkbox('I reviewed the mappings, units, dates, coverage and event meanings',key='p2_confirm')
+        signature=hashlib.sha256(json.dumps({'files':[(n,hashlib.sha256(b).hexdigest()) for n,b in sources],'profile':profile,'rules':rules},sort_keys=True).encode()).hexdigest()
+        if st.session_state.get('p2_import_signature')!=signature:_clear('dataset','bundle','plan','reviewed','forecast_signature','plan_signature')
+        st.download_button('Download mapping and rules',json.dumps({'profile':profile,'rules':rules},indent=2),'stockzero_import_settings.json','application/json')
+        # Saved profile files can contain either a profile or the downloaded wrapper.
+        if st.button('Validate and import',disabled=not confirmed or 'p2_job' in st.session_state):
+            _start('import',{'sources':[(n,base64.b64encode(b).decode()) for n,b in sources],'profile':{**profile,'confirmed':True},'rules':rules},signature)
+        data=st.session_state.get('p2_dataset')
+        if data is None:return
+        st.subheader('Import review')
+        st.dataframe(pd.DataFrame([{'table':k,'records':len(v)} for k,v in data.tables.items() if v]),hide_index=True)
+        if data.warnings:st.dataframe(pd.DataFrame(data.warnings),hide_index=True)
+        st.json([p.get('reconciliation',{}) for p in data.provenance],expanded=False)
+        today=date.today();default_origin=today-timedelta(days=today.weekday()) if frequency=='W' else today.replace(day=1) if frequency=='MS' else today
+        as_of=st.text_input('Planning origin (ISO boundary in UTC)',value=default_origin.isoformat(),key='p2_origin')
+        horizon=st.number_input('Forecast native periods',1,104,16,key='p2_horizon')
+        method=st.selectbox('Forecast method',['empirical','mean4','last','ses','sba','tsb','seasonal','auto'],key='p2_method')
+        manual_text=st.text_area('Manual forecasts for new items (optional JSON keyed SKU|location)',value='{}',key='p2_manual')
+        config={'method':method,'n_paths':128,'frequency':frequency,'timezone':timezone,'manual':json.loads(manual_text)}
+        forecast_signature=hashlib.sha256(json.dumps([data.run_id,as_of,horizon,config],sort_keys=True).encode()).hexdigest()
+        if st.session_state.get('p2_forecast_signature')!=forecast_signature:_clear('bundle','plan','reviewed')
+        quality=validate_dataset(data,'forecast',as_of)
+        st.caption(f'{sum("FORECAST_ONLY" in c["flags"] for c in quality.capabilities.values())} series pass forecast-only input checks. Missing periods and stockouts do not become zero demand.')
+        if st.button('Forecast imported history',disabled='p2_job' in st.session_state):
+            _start('forecast',{'dataset':data.to_dict(),'horizon':horizon,'config':config,'as_of':as_of},forecast_signature)
+        bundle=st.session_state.get('p2_bundle')
+        if bundle:
+            st.dataframe(pd.DataFrame([{k:v for k,v in s.items() if k in ('sku_id','location_id','status','method','usable_observations','missing_periods','censored_periods','calibration_status','reason_codes')} for s in bundle.series]),hide_index=True)
+            chart_rows=[{'period':at,'series':s['sku_id']+' / '+s['location_id'],'forecast':s['point'][i]} for s in bundle.series if s['status']=='FORECAST' for i,at in enumerate(s['period_starts'])]
+            if chart_rows:st.line_chart(pd.DataFrame(chart_rows),x='period',y='forecast',color='series')
+            st.download_button('Download forecasts JSON',json.dumps(bundle.to_dict(),ensure_ascii=False),'stockzero_forecasts.json','application/json')
+            st.subheader('Draft replenishment')
+            st.caption('Stock must be reconciled at the origin. Supplier pack, price basis, calendar and lead time must be confirmed. Missing policy data blocks orders and leaves forecasts available.')
+            service=st.number_input('Requested cycle service target (scenario estimate)',min_value=.01,max_value=.999,value=.95,step=.01,key='p2_service')
+            absence=st.multiselect('Confirmed absent records', ['purchase_order_lines','customer_commitments'],key='p2_absence')
+            policy_extra=st.text_area('Planning policy (JSON)',value='{}',key='p2_policy',help='Set review_periods, reservations_strategy, shortage_mode, preferred_supplier_id or currency budgets only when confirmed. Allocation requires allocation_utility.')
+            policy={**json.loads(policy_extra),'service_target':service,'confirmed_absence':absence}
+            overrides=st.text_area('Quantity edits with reasons (JSON keyed SKU|location)',value='{}',key='p2_overrides')
+            policy['overrides']=json.loads(overrides)
+            plan_signature=hashlib.sha256(json.dumps([bundle.run_id,policy],sort_keys=True).encode()).hexdigest()
+            if st.session_state.get('p2_plan_signature')!=plan_signature:_clear('plan','reviewed')
+            if st.button('Plan and revalidate quantities',disabled='p2_job' in st.session_state):
+                _start('plan',{'dataset':data.to_dict(),'forecasts':bundle.to_dict(),'policy':policy},plan_signature)
+            plan=st.session_state.get('p2_plan')
+            if plan:
+                st.dataframe(pd.DataFrame([{k:l.get(k) for k in ('sku_id','location_id','supplier_id','raw_required_qty','feasible_qty','purchase_qty','purchase_uom','currency','estimated_total','status','reason_codes')} for l in plan.lines]),hide_index=True)
+                with st.expander('Inventory projection'):st.dataframe(pd.DataFrame(plan.projections),hide_index=True)
+                with st.expander('Planning exceptions'):st.json(plan.quality,expanded=False)
+                reviewer=st.text_input('Local reviewer',key='p2_reviewer');reason=st.text_input('Review notes',key='p2_review_reason')
+                accept_partial=st.checkbox('I accept the displayed partial quantities and uncovered demand',key='p2_accept_partial')
+                if st.button('Record review and prepare draft export',disabled=not reviewer.strip() or not reason.strip()):
+                    reviewed=review_plan(plan,reviewer,reason,accept_partial);blob=export_workbook(reviewed,bundle,data)
+                    st.session_state['p2_reviewed']=(reviewed,blob);store.save('plans',reviewed.run_id,reviewed.to_dict())
+                reviewed=st.session_state.get('p2_reviewed')
+                if reviewed:
+                    st.download_button('Download reviewed draft workbook',reviewed[1],f'stockzero_phase2_{reviewed[0].run_id}.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        _history(store)
+    except (ValueError,KeyError,TypeError,OSError,json.JSONDecodeError) as exc:st.error(str(exc))
+
+
+def _history(store):
+    with st.expander('Local run history'):
+        st.caption('Records are stored on this computer. Deletion removes the selected saved JSON record; original files and downloads are not changed.')
+        kind=st.selectbox('Record type',['datasets','forecasts','plans','profiles','simulations'],key='p2_history_kind')
+        records=store.list(kind)
+        if records:
+            selected=st.selectbox('Saved record',records,key='p2_history_record')
+            st.download_button('Download saved record',json.dumps(store.load(kind,selected),ensure_ascii=False,indent=2),selected+'.json','application/json')
+            if st.button('Delete selected saved record'):store.delete(kind,selected);st.rerun()
+        else:st.write('No saved records in this category.')

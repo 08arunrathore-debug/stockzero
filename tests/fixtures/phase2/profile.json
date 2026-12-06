@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0",
+  "confirmed": true,
+  "tables": [
+    {"source_name": "sales.csv", "sheet": "CSV", "target": "demand_periods", "header_row": 1,
+     "columns": {"sku_id": "SKU", "location_id": "Warehouse", "period_start": "Week", "quantity": "Sold"}},
+    {"source_name": "inventory.csv", "sheet": "CSV", "target": "inventory_snapshots", "header_row": 1,
+     "columns": {"sku_id": "SKU", "location_id": "Warehouse", "as_of": "Snapshot", "on_hand": "Physical", "stock_basis": "Stock Basis"}},
+    {"source_name": "supplier.csv", "sheet": "CSV", "target": "supplier_items", "header_row": 1,
+     "columns": {"sku_id": "SKU", "location_id": "Warehouse", "supplier_id": "Vendor", "lead": "Lead", "pack_size": "Pack", "order_multiple": "Multiple", "moq": "MOQ", "purchase_to_base": "Case Pieces", "unit_price": "Case Price", "currency": "Currency", "confirmed": "Confirmed"},
+     "defaults": {"lead_unit": "calendar_days", "purchase_uom": "case"}, "rules": {"price_basis": "purchase_uom"}},
+    {"source_name": "orders.csv", "sheet": "CSV", "target": "purchase_order_lines", "header_row": 1,
+     "columns": {"sku_id": "SKU", "location_id": "Warehouse", "supplier_id": "Vendor", "po_line_id": "PO", "order_at": "Placed", "ordered_qty": "Ordered", "eta": "ETA", "status": "Status"}},
+    {"source_name": "receipts.csv", "sheet": "CSV", "target": "receipts", "header_row": 1,
+     "columns": {"receipt_id": "Receipt", "po_line_id": "PO", "receipt_at": "Received", "accepted_qty": "Accepted"}}
+  ]
+}

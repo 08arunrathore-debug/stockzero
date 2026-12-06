@@ -5,3 +5,5 @@ numpy
 openpyxl
 scipy
 streamlit
+defusedxml==0.7.1
+xlrd==2.0.2

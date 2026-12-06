@@ -1,0 +1,77 @@
+"""Versioned local CLI; the original numbered scripts remain supported."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+import os
+
+from stockzero.domain.schemas import CanonicalDataset,serialize
+from stockzero.forecasting import ForecastBundle,forecast
+from stockzero.ingestion.pipeline import inspect_sources,suggest_mappings,normalize_sources
+from stockzero.ingestion.validation import validate_dataset
+from stockzero.replenishment.policy import PlanResult,plan_replenishment
+from stockzero.replenishment.optimizer import optimize_candidates
+from stockzero.reporting import review_plan,export_workbook
+from stockzero.simulation import simulate
+from stockzero.storage import LocalStore,read_json,write_json
+
+
+def _json_option(value):return read_json(value) if value else {}
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(prog='python -m stockzero',description='Local experimental Phase 2 workflow. No model download or automatic purchasing.')
+    sub=parser.add_subparsers(dest='command',required=True)
+    p=sub.add_parser('inspect');p.add_argument('sources',nargs='+');p.add_argument('--profile');p.add_argument('--output')
+    p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
+    p=sub.add_parser('validate');p.add_argument('dataset');p.add_argument('--mode',choices=['forecast','basic','advanced'],default='forecast');p.add_argument('--as-of',required=True);p.add_argument('--policy');p.add_argument('--output')
+    p=sub.add_parser('forecast');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--horizon',type=int,default=16);p.add_argument('--config');p.add_argument('--output',required=True)
+    p=sub.add_parser('plan');p.add_argument('dataset');p.add_argument('--forecast',required=True);p.add_argument('--policy',required=True);p.add_argument('--output',required=True)
+    p=sub.add_parser('backtest');p.add_argument('dataset');p.add_argument('--actuals',required=True);p.add_argument('--policy',required=True);p.add_argument('--config',required=True);p.add_argument('--output',required=True)
+    p=sub.add_parser('optimize');p.add_argument('request');p.add_argument('--output',required=True)
+    p=sub.add_parser('export');p.add_argument('plan');p.add_argument('--forecast');p.add_argument('--dataset');p.add_argument('--reviewer',required=True);p.add_argument('--reason',required=True);p.add_argument('--accept-partial',action='store_true');p.add_argument('--output',required=True)
+    p=sub.add_parser('history');p.add_argument('action',choices=['list','delete']);p.add_argument('kind',choices=['profiles','datasets','forecasts','plans','simulations']);p.add_argument('--id');p.add_argument('--store',default='.stockzero')
+    args=parser.parse_args(argv)
+    try:
+        command=args.command
+        if command=='inspect':
+            inspection=inspect_sources(args.sources);value={'inspection':inspection,'suggestions':suggest_mappings(inspection,_json_option(args.profile))}
+        elif command=='import':value=normalize_sources(args.sources,read_json(args.profile),read_json(args.rules)).to_dict()
+        elif command=='validate':
+            settings=_json_option(args.policy)
+            value=serialize(validate_dataset(CanonicalDataset.from_dict(read_json(args.dataset)),args.mode,args.as_of,settings.get('confirmed_absence',()),settings.get('max_snapshot_age_days',0),settings))
+        elif command=='forecast':value=forecast(CanonicalDataset.from_dict(read_json(args.dataset)),args.horizon,_json_option(args.config),args.as_of).to_dict()
+        elif command=='plan':value=plan_replenishment(CanonicalDataset.from_dict(read_json(args.dataset)),ForecastBundle(**read_json(args.forecast)),read_json(args.policy)).to_dict()
+        elif command=='backtest':value=simulate(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.actuals),read_json(args.policy),read_json(args.config))
+        elif command=='optimize':value=optimize_candidates(**read_json(args.request)).to_dict()
+        elif command=='export':
+            plan=review_plan(PlanResult(**read_json(args.plan)),args.reviewer,args.reason,args.accept_partial)
+            data=CanonicalDataset.from_dict(read_json(args.dataset)) if args.dataset else None
+            bundle=ForecastBundle(**read_json(args.forecast)) if args.forecast else None
+            blob=export_workbook(plan,bundle,data);path=Path(args.output)
+            path.parent.mkdir(parents=True,exist_ok=True)
+            if path.is_symlink():raise ValueError('SYMLINK_OUTPUT_REJECTED')
+            fd,temporary=tempfile.mkstemp(dir=path.parent,prefix='.stockzero-')
+            try:
+                with os.fdopen(fd,'wb') as stream:stream.write(blob);stream.flush();os.fsync(stream.fileno())
+                os.chmod(temporary,0o600);os.replace(temporary,path)
+            finally:
+                if os.path.exists(temporary):os.unlink(temporary)
+            write_json(path.with_suffix('.manifest.json'),plan.to_dict());return 0
+        else:
+            store=LocalStore(args.store)
+            if args.action=='delete':
+                if not args.id:raise ValueError('--id is required for deletion')
+                store.delete(args.kind,args.id);value={'deleted':args.id}
+            else:value={'records':store.list(args.kind)}
+        if getattr(args,'output',None):write_json(args.output,value)
+        else:print(json.dumps(serialize(value),ensure_ascii=False,indent=2,allow_nan=False))
+        if command=='validate' and any(i['severity']=='ERROR' for i in value['issues']):return 2
+        return 0
+    except (ValueError,KeyError,TypeError,OSError) as exc:
+        # CLI errors name the cause; raw customer rows are never logged.
+        print(f'{type(exc).__name__}: {exc}',file=sys.stderr);return 2
+
+
+if __name__=='__main__':raise SystemExit(main())

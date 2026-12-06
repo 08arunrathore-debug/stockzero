@@ -1,0 +1,13 @@
+# Optional native TabICLForecaster research spike; not required by the app.
+-r requirements-lock.txt
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+formulaic==1.2.2
+interface-meta==2.0.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+patsy==1.0.3
+pyparsing==3.3.3
+statsmodels==0.15.0
+wrapt==2.6.0.dev1

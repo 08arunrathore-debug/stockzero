@@ -10,3 +10,4 @@ outputs/
 models/*.ckpt
 models/*.part
 .tmp/
+.stockzero/

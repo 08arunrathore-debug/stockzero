@@ -1,6 +1,12 @@
-# StockZero Phase 1
+# StockZero
 
 A CPU forecasting experiment for weekly inventory demand. See [the plan](PHASE_1_PLAN.md) for scope and review notes.
+
+## Experimental Phase 2
+
+The local app now offers **Phase 2 import and planning** alongside the original **Weekly TabICL** workflow. It supports confirmed multi-file CSV/XLSX/XLS imports, forecast-only use without invented economics, dated supplier-constrained draft orders, reviewed exports and local history. Run `python -m stockzero --help` for the separate CLI.
+
+Start with the [import guide](IMPORT_GUIDE.md), [data contract](DATA_CONTRACT.md) and [policy guide](POLICY_GUIDE.md). [Executed results](PHASE_2_RESULTS.md) report 196 passing tests, 22 saved forecast inputs, raw UCI/M5 parser checks and CPU/native-export measurements. The log-transform model candidate was rejected for default promotion. [Package progress](PHASE_2_PROGRESS.md) lists unfinished technical and customer-pilot gates; full Phase 2 and production readiness are not claimed.
 
 ## Setup and synthetic run
 

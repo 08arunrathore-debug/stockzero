@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_MODEL = ROOT / 'models' / 'tabicl-regressor-v2-20260212.ckpt'
 st.set_page_config(page_title='StockZero', page_icon='📦', layout='centered')
 st.title('StockZero')
+workflow=st.radio('Workflow',['Weekly TabICL','Phase 2 import and planning'],horizontal=True)
+if workflow=='Phase 2 import and planning':
+    from stockzero.ui import render
+    render()
+    st.stop()
 st.write('Forecast weekly demand and create a purchase order from your sales workbook.')
 st.caption('Runs locally. Results are estimates; check stock and supplier details before ordering.')
 

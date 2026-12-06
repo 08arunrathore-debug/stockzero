@@ -1,0 +1,136 @@
+"""Bounded candidate MILP. Every returned incumbent is rechecked with Decimal.
+
+Scores must use one explicitly declared common utility unit. Currency budgets
+are independent; currencies are never converted or summed into one budget.
+Optimality applies only to the supplied, finite candidate set.
+"""
+from dataclasses import dataclass
+from decimal import Decimal
+import math
+
+import numpy as np
+from scipy.optimize import Bounds,LinearConstraint,milp
+from scipy.sparse import lil_matrix
+
+from stockzero.domain.schemas import decimal,quanta,serialize,currency_code
+from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision
+
+
+@dataclass
+class Allocation:
+    status: str
+    selected: list
+    currency_totals: dict
+    supplier_totals: dict
+    objective: str | None
+    diagnostics: dict
+
+    def to_dict(self):return serialize(self)
+
+
+def _prepare(items):
+    if not items or len(items)>1000:raise ValueError('RESOURCE_LIMIT: require 1–1000 items')
+    prepared=[];keys=set()
+    for item in items:
+        key=str(item['key'])
+        if key in keys:raise ValueError('DUPLICATE_ITEM')
+        keys.add(key)
+        rule=SupplierRule.from_record(item['rule']);context=OrderContext(**item.get('context',{}))
+        if not rule.confirmed or rule.unit_price is None:raise ValueError('CONFIRMED_PRICES_REQUIRED')
+        candidates=[];quantities=set()
+        for c in item['candidates']:
+            quantity=quanta(c['quantity']);score=decimal(c['score'],'candidate score',nonnegative=False)
+            if quantity in quantities:raise ValueError('DUPLICATE_CANDIDATE')
+            quantities.add(quantity);decision=constrain_order(quantity,rule,context)
+            if decision.feasible_qty!=quantity or verify_decision(decision,rule,context):raise ValueError('INVALID_CANDIDATE')
+            candidates.append({'quantity':quantity,'score':score,'cost':decision.estimated_total or Decimal(0),
+                               'decision':decision.to_dict()})
+        if 0 not in quantities:raise ValueError('ZERO_CANDIDATE_REQUIRED')
+        prepared.append({'key':key,'rule':rule,'context':context,'candidates':candidates})
+    if sum(len(i['candidates']) for i in prepared)>5000:raise ValueError('RESOURCE_LIMIT: maximum 5000 candidates')
+    return prepared
+
+
+def verify_allocation(items,selected,budgets,supplier_policies):
+    """Independent exact feasibility check; never trust solver tolerance alone."""
+    budgets,supplier_policies=_limits(budgets,supplier_policies)
+    prepared=_prepare(items);errors=[];totals={};supplier_totals={};score=Decimal(0)
+    selected_by={s['key']:s for s in selected}
+    if len(selected_by)!=len(selected) or set(selected_by)!={i['key'] for i in prepared}:errors.append('ITEM_SELECTION_MISMATCH')
+    for item in prepared:
+        selected_item=selected_by.get(item['key'])
+        if selected_item is None:continue
+        matches=[c for c in item['candidates'] if c['quantity']==selected_item.get('quantity')]
+        if len(matches)!=1:errors.append('CANDIDATE_NOT_FOUND');continue
+        candidate=matches[0];rule=item['rule'];score+=candidate['score']
+        if not candidate['quantity']:continue
+        currency=rule.currency;group=f'{rule.supplier_id}|{currency}'
+        supplier_totals[group]=supplier_totals.get(group,Decimal(0))+candidate['cost']
+        totals[currency]=totals.get(currency,Decimal(0))+candidate['cost']
+    for group,value in supplier_totals.items():
+        config=supplier_policies.get(group,{})
+        minimum=decimal(config.get('min_value',0));fee=decimal(config.get('fixed_fee',0))
+        if value<minimum:errors.append('SUPPLIER_MINIMUM_VALUE')
+        currency=group.rsplit('|',1)[1];totals[currency]=totals.get(currency,Decimal(0))+fee
+    for currency,maximum in budgets.items():
+        if totals.get(currency,Decimal(0))>decimal(maximum):errors.append('CURRENCY_BUDGET')
+    return errors,totals,supplier_totals,score
+
+
+def _limits(budgets,policies):
+    clean_budgets={};clean_policies={}
+    for code,value in budgets.items():
+        key=currency_code(code)
+        if key in clean_budgets:raise ValueError('DUPLICATE_CURRENCY_BUDGET')
+        clean_budgets[key]=decimal(value)
+    for group,value in policies.items():
+        supplier,code=group.rsplit('|',1);key=supplier+'|'+currency_code(code)
+        if key in clean_policies:raise ValueError('DUPLICATE_SUPPLIER_CURRENCY_POLICY')
+        clean_policies[key]=value
+    return clean_budgets,clean_policies
+
+
+def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit=None,time_limit=5,solver=None):
+    if not utility_unit:raise ValueError('COMMON_UTILITY_UNIT_REQUIRED: do not compare different currencies as one cost')
+    if not math.isfinite(time_limit) or not 0<time_limit<=60:raise ValueError('Time limit must be in (0,60] seconds')
+    budgets,supplier_policies=_limits(budgets or {},supplier_policies or {});prepared=_prepare(items)
+    columns=[]
+    for i,item in enumerate(prepared):
+        for candidate in item['candidates']:columns.append((i,candidate))
+    groups=sorted({f"{i['rule'].supplier_id}|{i['rule'].currency}" for i in prepared})
+    group_indices={g:len(columns)+n for n,g in enumerate(groups)};nvars=len(columns)+len(groups)
+    rows=[];lower=[];upper=[]
+    def add(coefficients,lo,hi):rows.append(coefficients);lower.append(lo);upper.append(hi)
+    for i,item in enumerate(prepared):add({n:1 for n,(index,c) in enumerate(columns) if index==i},1,1)
+    for group in groups:
+        gi=group_indices[group];positive={n:1 for n,(i,c) in enumerate(columns) if c['quantity'] and f"{prepared[i]['rule'].supplier_id}|{prepared[i]['rule'].currency}"==group}
+        add({**positive,gi:-len(prepared)},-np.inf,0)
+        add({**positive,gi:-1},0,np.inf)
+        config=supplier_policies.get(group,{})
+        costs={n:float(c['cost']) for n,(i,c) in enumerate(columns) if c['quantity'] and f"{prepared[i]['rule'].supplier_id}|{prepared[i]['rule'].currency}"==group}
+        add({**costs,gi:-float(decimal(config.get('min_value',0)))},0,np.inf)
+    for currency,budget in budgets.items():
+        costs={n:float(c['cost']) for n,(i,c) in enumerate(columns) if prepared[i]['rule'].currency==currency}
+        costs.update({gi:float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0))) for group,gi in group_indices.items() if group.rsplit('|',1)[1]==currency})
+        add(costs,-np.inf,float(decimal(budget)))
+    matrix=lil_matrix((len(rows),nvars),dtype=float)
+    for r,coefficients in enumerate(rows):
+        for c,value in coefficients.items():matrix[r,c]=value
+    objective=np.zeros(nvars)
+    for n,(_,candidate) in enumerate(columns):objective[n]=-float(candidate['score'])
+    result=(solver or milp)(objective,integrality=np.ones(nvars),bounds=Bounds(np.zeros(nvars),np.ones(nvars)),
+        constraints=LinearConstraint(matrix.tocsr(),lower,upper),options={'time_limit':time_limit,'mip_rel_gap':0})
+    diagnostic={'solver_status':int(result.status),'message':str(result.message),'utility_unit':utility_unit,
+                'candidate_count':len(columns),'optimality_scope':'supplied candidates only','time_limit_seconds':time_limit}
+    vector=getattr(result,'x',None)
+    if result.status not in (0,1) or vector is None:
+        return Allocation('NO_VERIFIED_SOLUTION',[],{},{},None,diagnostic)
+    if len(vector)!=nvars or not np.isfinite(vector).all() or (abs(vector-np.rint(vector))>1e-6).any():
+        return Allocation('REJECTED_INVALID_INCUMBENT',[],{},{},None,diagnostic)
+    selected=[{'key':prepared[i]['key'],'quantity':c['quantity']} for n,(i,c) in enumerate(columns) if vector[n]>.5]
+    errors,totals,supplier_totals,score=verify_allocation(items,selected,budgets,supplier_policies)
+    if errors:
+        diagnostic['verification_errors']=errors
+        return Allocation('REJECTED_INVALID_INCUMBENT',[],{},{},None,diagnostic)
+    return Allocation('OPTIMAL_WITHIN_CANDIDATES' if result.status==0 else 'VERIFIED_TIME_LIMIT_INCUMBENT',
+                      selected,serialize(totals),serialize(supplier_totals),str(score),diagnostic)

@@ -1,0 +1,8 @@
+{
+  "complete_extract": true,
+  "frequency": "W",
+  "timezone": "UTC",
+  "base_uom": "piece",
+  "single_location_confirmed": true,
+  "single_location_id": "A"
+}
