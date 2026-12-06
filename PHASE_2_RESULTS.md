@@ -1,6 +1,6 @@
 # Phase 2 implementation and research results
 
-6 December 2026. This is an experimental technical increment, not a completed production release. [Package status and remaining gates](PHASE_2_PROGRESS.md) track the full supplied specification. The earlier demand-evaluation fixes are committed as `dfea6eb`; the original default neural model has not been silently replaced.
+6 December 2026. This is an experimental technical increment, not a completed production release. [Package status and remaining gates](PHASE_2_PROGRESS.md) track the full supplied specification. The earlier demand-evaluation fixes are committed as `425d5ec` (original local `dfea6eb` before synchronizing the remote README update); the original default neural model has not been silently replaced.
 
 ## What changed
 

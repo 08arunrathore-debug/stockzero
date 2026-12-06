@@ -2,7 +2,7 @@
 
 Scope: [the supplied Phase 2 specification](PHASE_2_PLAN.md). Technical completion and customer pilot acceptance are separate. No automatic purchasing or ERP write-back is authorized or implemented. The new workflow is opt-in and the complete M4/M5 release is **not finished**.
 
-Baseline: source commit `2a60e57`; reviewed fixes committed as `dfea6eb`. Before Phase 2, 155 deterministic tests passed, 22 paired forecast scenarios ran, 16 full engine exports passed, and LibreOffice verified 740 order/value formulas. See [investigation](IMPROVEMENT_RESULTS.md). The normalized candidate remains optional after its failed guard.
+Baseline: source commit `2a60e57`; reviewed fixes committed as `425d5ec` (rebased from local `dfea6eb` to preserve the remote README update). Before Phase 2, 155 deterministic tests passed, 22 paired forecast scenarios ran, 16 full engine exports passed, and LibreOffice verified 740 order/value formulas. See [investigation](IMPROVEMENT_RESULTS.md). The normalized candidate remains optional after its failed guard.
 
 | Package | Status | Evidence / remaining work |
 |---|---|---|
