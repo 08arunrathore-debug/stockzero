@@ -1,0 +1,230 @@
+{
+  "schema_version": "2.0",
+  "confirmed": false,
+  "tables": [
+    {
+      "source_name": "products.csv",
+      "sheet": "CSV",
+      "target": "products",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "base_uom": "base_uom",
+        "name": "name",
+        "quantity_scale": "quantity_scale"
+      }
+    },
+    {
+      "source_name": "sales_events.csv",
+      "sheet": "CSV",
+      "target": "sales_events",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "event_at": "event_at",
+        "quantity": "quantity",
+        "location_id": "location_id",
+        "source_event_id": "source_event_id",
+        "source_system": "source_system",
+        "event_type": "event_type",
+        "linked_event_id": "linked_event_id",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "demand_periods.csv",
+      "sheet": "CSV",
+      "target": "demand_periods",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "period_start": "period_start",
+        "quantity": "quantity",
+        "location_id": "location_id",
+        "period_end": "period_end",
+        "frequency": "frequency",
+        "coverage": "coverage",
+        "availability_state": "availability_state",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "inventory_snapshots.csv",
+      "sheet": "CSV",
+      "target": "inventory_snapshots",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "as_of": "as_of",
+        "on_hand": "on_hand",
+        "location_id": "location_id",
+        "stock_basis": "stock_basis",
+        "unusable": "unusable",
+        "reserved": "reserved",
+        "initial_backlog": "initial_backlog",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "supplier_items.csv",
+      "sheet": "CSV",
+      "target": "supplier_items",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "supplier_id": "supplier_id",
+        "lead": "lead",
+        "location_id": "location_id",
+        "lead_unit": "lead_unit",
+        "pack_size": "pack_size",
+        "order_multiple": "order_multiple",
+        "moq": "moq",
+        "line_cap": "line_cap",
+        "total_cap": "total_cap",
+        "allow_split": "allow_split",
+        "purchase_uom": "purchase_uom",
+        "purchase_to_base": "purchase_to_base",
+        "unit_price": "unit_price",
+        "currency": "currency",
+        "confirmed": "confirmed",
+        "effective_from": "effective_from",
+        "effective_to": "effective_to",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "purchase_order_lines.csv",
+      "sheet": "CSV",
+      "target": "purchase_order_lines",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "supplier_id": "supplier_id",
+        "po_line_id": "po_line_id",
+        "order_at": "order_at",
+        "ordered_qty": "ordered_qty",
+        "status": "status",
+        "location_id": "location_id",
+        "eta": "eta",
+        "cancelled_qty": "cancelled_qty",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "receipts.csv",
+      "sheet": "CSV",
+      "target": "receipts",
+      "header_row": 1,
+      "columns": {
+        "receipt_id": "receipt_id",
+        "po_line_id": "po_line_id",
+        "receipt_at": "receipt_at",
+        "accepted_qty": "accepted_qty",
+        "rejected_qty": "rejected_qty",
+        "closure_qty": "closure_qty",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "customer_commitments.csv",
+      "sheet": "CSV",
+      "target": "customer_commitments",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "commitment_id": "commitment_id",
+        "due_at": "due_at",
+        "open_qty": "open_qty",
+        "location_id": "location_id",
+        "status": "status",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "inventory_movements.csv",
+      "sheet": "CSV",
+      "target": "inventory_movements",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "movement_id": "movement_id",
+        "event_at": "event_at",
+        "quantity": "quantity",
+        "movement_type": "movement_type",
+        "location_id": "location_id",
+        "reservation_id": "reservation_id",
+        "transfer_id": "transfer_id",
+        "counterpart_location_id": "counterpart_location_id",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "economics.csv",
+      "sheet": "CSV",
+      "target": "economics",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "currency": "currency",
+        "location_id": "location_id",
+        "unit_cost": "unit_cost",
+        "holding_cost": "holding_cost",
+        "stockout_cost": "stockout_cost",
+        "holding_period": "holding_period",
+        "effective_from": "effective_from",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "availability.csv",
+      "sheet": "CSV",
+      "target": "availability",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "period_start": "period_start",
+        "availability_state": "availability_state",
+        "location_id": "location_id",
+        "period_end": "period_end",
+        "known_at": "known_at"
+      }
+    },
+    {
+      "source_name": "suppliers.csv",
+      "sheet": "CSV",
+      "target": "suppliers",
+      "header_row": 1,
+      "columns": {
+        "supplier_id": "supplier_id",
+        "name": "name",
+        "currency": "currency"
+      }
+    },
+    {
+      "source_name": "locations.csv",
+      "sheet": "CSV",
+      "target": "locations",
+      "header_row": 1,
+      "columns": {
+        "location_id": "location_id",
+        "business_timezone": "business_timezone"
+      }
+    },
+    {
+      "source_name": "planning_policies.csv",
+      "sheet": "CSV",
+      "target": "planning_policies",
+      "header_row": 1,
+      "columns": {
+        "sku_id": "sku_id",
+        "location_id": "location_id",
+        "review_periods": "review_periods",
+        "service_target": "service_target",
+        "shortage_mode": "shortage_mode",
+        "commitment_strategy": "commitment_strategy",
+        "effective_from": "effective_from",
+        "known_at": "known_at"
+      }
+    }
+  ]
+}

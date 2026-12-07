@@ -1,0 +1,2641 @@
+{
+  "baseline_commit": "7e1283706364dc1c72a3ac3f2255042a8cca273a",
+  "baseline_suite": {
+    "result": "OK",
+    "seconds": 58.693,
+    "tests": 196
+  },
+  "code_sha256": {
+    "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
+    "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "stockzero/cli.py": "03abc8c4807f65e76a63f18fa59fc8f8d02f3827770e7c5a57c3457b1d903cb9",
+    "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
+    "stockzero/domain/contracts.py": "3ae35abd5773941fc3a93d68e8074ae41801e564b489760dd42d0eeb1dee9909",
+    "stockzero/domain/schemas.py": "fa0c0dde4c615f4eba1236a121da3a56784354b7544a0c9f2edf2bf4cb4ecd09",
+    "stockzero/evaluation.py": "f280e3ffa4ac2257ff073659b2c43dfd8471b2398baa693e64d8c03d8f534947",
+    "stockzero/forecasting/__init__.py": "971f348f7316e04d95b656680dfcde96bb8ad343751baa059e4fb80d6f77a398",
+    "stockzero/forecasting/baselines.py": "db86e87f96e4d191f48320091a198dc111438404efa0df361a3c932c49217efb",
+    "stockzero/forecasting/calibration.py": "763f644f4bdb8efe2d0d74d15c8283c87b24c814cb798b764fb34bfd392ecc2f",
+    "stockzero/forecasting/interface.py": "a55d380b7c1aafcf053cac66edc4a767a9db333b80e03fc47b3bb809b7352aab",
+    "stockzero/forecasting/neural.py": "847788db490be12017c893ada6c19d4b07668374c7d7c20184deec19705c9aeb",
+    "stockzero/forecasting/transforms.py": "7682a080dff378c3cc16ebf775a6bc99db69f8e40a982dc0ec3f80c68be1ece5",
+    "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
+    "stockzero/ingestion/pipeline.py": "5d55f22af2060613ddd6613c4c33ba1b18be91537ea31fcf1725aa1520a542c1",
+    "stockzero/ingestion/profiles.py": "616ac48deba864ebfa331f994dafd249ae4ae838b9ae0f4c3a92baa44d711663",
+    "stockzero/ingestion/readers.py": "af637e9c362c1756f64c75e6def36ef728598f21e6b305f2816c253eb10767f7",
+    "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
+    "stockzero/jobs.py": "4ea3da52d5c30e0143d1a123f3c646e0ab5559d07f7d4474bd7bbe509bbf173f",
+    "stockzero/legacy.py": "f0fe2ba85ad0d0497291ed980a25a6e86d3fc2c294c49f0aa30c5a63509f95fc",
+    "stockzero/manifest.py": "3af9e6f234d8c38799de19b260e12cd6313fc5f702c2e58163c4301fe7f38d4b",
+    "stockzero/offline.py": "43322c8e0da63ab26d0fa884f0ba43376fc9f3edd4f4bffc2b58f1f21af47be6",
+    "stockzero/replenishment/__init__.py": "c75f48244b013a0ad3450c40db4f74aca63403fc37a4e863ab88ecf06da64e65",
+    "stockzero/replenishment/constraints.py": "9f38236ccc0b7a9be4490ad5c93b6455f6a5bf920a7f05f014a64bb7d54057f5",
+    "stockzero/replenishment/lead_time.py": "b7030f00cf7515702787cc2de0c5af13c5f075cf730efa91fd85b3eee1c3ca20",
+    "stockzero/replenishment/optimizer.py": "74a560a4f072935ab9532901afb0ad4302a1293c18c104727f6c964d234d3a68",
+    "stockzero/replenishment/policy.py": "e29d61f8c7b5ac1f452cbc20957c28111c5a34fcec0d9da4e28e330ed5bd2201",
+    "stockzero/replenishment/projection.py": "ed16b572b818f4af6209e43df00d02e274e8ac0a67b07ba064f72eec8e6e455c",
+    "stockzero/reporting.py": "922383aa41bf36142c72806487d877b4f759f905ecf3a68cfec81330ad45ba22",
+    "stockzero/simulation.py": "e00c114c0495961d7852c10d4bdf7c9d722457e12485f2ff706bafd14795f358",
+    "stockzero/storage.py": "68b453a08dbd9c4e39e8f0029f52a961f22c7ddf5add710c1e5e5fc99bf1d085",
+    "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
+    "stockzero/ui.py": "49e68ef5445bc2ed50f56a741f8c886d980ffe84ae4792d344a1a6e012801ab4",
+    "stockzero/worker.py": "482e93dc09b09d9fb66e0baf2dd6a8e7775f3128c3f5ca6d29a453c3c7ee3262"
+  },
+  "dependency_license_inventory": [
+    {
+      "declared_license_excerpt": "Copyright (c) 2015-2025, Vega-Altair Developers",
+      "installed_version": "6.3.0",
+      "locked_version": "6.3.0",
+      "package": "altair"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "4.16.0",
+      "locked_version": "4.16.0",
+      "package": "anyio"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "26.1.0",
+      "locked_version": "26.1.0",
+      "package": "attrs"
+    },
+    {
+      "declared_license_excerpt": "MPL-2.0",
+      "installed_version": "2026.11.20",
+      "locked_version": "2026.11.20",
+      "package": "certifi"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "3.5.3",
+      "locked_version": "3.5.3",
+      "package": "charset-normalizer"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "8.5.1",
+      "locked_version": "8.5.1",
+      "package": "click"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.1.3",
+      "locked_version": "3.1.3",
+      "package": "cloudpickle"
+    },
+    {
+      "declared_license_excerpt": "License :: OSI Approved :: MIT License",
+      "installed_version": "2.0.1",
+      "locked_version": "2.0.1",
+      "package": "duckdb"
+    },
+    {
+      "declared_license_excerpt": "PSFL",
+      "installed_version": "0.7.1",
+      "locked_version": "0.7.1",
+      "package": "defusedxml"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "0.8.2",
+      "locked_version": "0.8.2",
+      "package": "einops"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2.0.0",
+      "locked_version": "2.0.0",
+      "package": "et-xmlfile"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "4.3.2",
+      "locked_version": "4.3.2",
+      "package": "filelock"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "2026.9.0",
+      "locked_version": "2026.9.0",
+      "package": "fsspec"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "0.16.0",
+      "locked_version": "0.16.0",
+      "package": "h11"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "1.8.0",
+      "locked_version": "1.8.0",
+      "package": "hf-xet"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "2.16.2",
+      "locked_version": "2.16.2",
+      "package": "httpcore2"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "2.16.2",
+      "locked_version": "2.16.2",
+      "package": "httpx2"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "2.5.0",
+      "locked_version": "2.5.0",
+      "package": "huggingface-hub"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.20",
+      "locked_version": "3.20",
+      "package": "idna"
+    },
+    {
+      "declared_license_excerpt": "License :: OSI Approved :: BSD License",
+      "installed_version": "2.2.0",
+      "locked_version": "2.2.0",
+      "package": "itsdangerous"
+    },
+    {
+      "declared_license_excerpt": "License :: OSI Approved :: BSD License",
+      "installed_version": "3.1.6",
+      "locked_version": "3.1.6",
+      "package": "jinja2"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "1.6.0",
+      "locked_version": "1.6.0",
+      "package": "joblib"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "4.26.0",
+      "locked_version": "4.26.0",
+      "package": "jsonschema"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2025.9.1",
+      "locked_version": "2025.9.1",
+      "package": "jsonschema-specifications"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.0.4",
+      "locked_version": "3.0.4",
+      "package": "markupsafe"
+    },
+    {
+      "declared_license_excerpt": "BSD",
+      "installed_version": "1.3.0",
+      "locked_version": "1.3.0",
+      "package": "mpmath"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2.29.0",
+      "locked_version": "2.29.0",
+      "package": "narwhals"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.7",
+      "locked_version": "3.7",
+      "package": "networkx"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "installed_version": "2.5.5",
+      "locked_version": "2.5.5",
+      "package": "numpy"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "3.1.5",
+      "locked_version": "3.1.5",
+      "package": "openpyxl"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0 OR BSD-2-Clause",
+      "installed_version": "26.4",
+      "locked_version": "26.4",
+      "package": "packaging"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.1.1",
+      "locked_version": "3.1.1",
+      "package": "pandas"
+    },
+    {
+      "declared_license_excerpt": "MIT-CMU",
+      "installed_version": "13.0.0",
+      "locked_version": "13.0.0",
+      "package": "pillow"
+    },
+    {
+      "declared_license_excerpt": "3-Clause BSD License",
+      "installed_version": "7.36.2",
+      "locked_version": "7.36.2",
+      "package": "protobuf"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "7.2.2",
+      "locked_version": "7.2.2",
+      "package": "psutil"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "26.0.1",
+      "locked_version": "26.0.1",
+      "package": "pyarrow"
+    },
+    {
+      "declared_license_excerpt": "Apache License 2.0",
+      "installed_version": "0.9.3",
+      "locked_version": "0.9.3",
+      "package": "pydeck"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "4.0.0",
+      "locked_version": "4.0.0",
+      "package": "python-dateutil"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "0.0.34",
+      "locked_version": "0.0.34",
+      "package": "python-multipart"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "6.0.4",
+      "locked_version": "6.0.4",
+      "package": "pyyaml"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "0.37.0",
+      "locked_version": "0.37.0",
+      "package": "referencing"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "2.34.2",
+      "locked_version": "2.34.2",
+      "package": "requests"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2026.9.1",
+      "locked_version": "2026.9.1",
+      "package": "rpds-py"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "1.9.1",
+      "locked_version": "1.9.1",
+      "package": "scikit-learn"
+    },
+    {
+      "declared_license_excerpt": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",
+      "installed_version": "1.18.1",
+      "locked_version": "1.18.1",
+      "package": "scipy"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "84.2.1",
+      "locked_version": "84.2.1",
+      "package": "setuptools"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "1.10.0",
+      "locked_version": "1.10.0",
+      "package": "starlette"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "1.67.0",
+      "locked_version": "1.67.0",
+      "package": "streamlit"
+    },
+    {
+      "declared_license_excerpt": "BSD",
+      "installed_version": "1.14.0",
+      "locked_version": "1.14.0",
+      "package": "sympy"
+    },
+    {
+      "declared_license_excerpt": "BSD 3-Clause License",
+      "installed_version": "2.2.0",
+      "locked_version": "2.2.0",
+      "package": "tabicl"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "3.8.0",
+      "locked_version": "3.8.0",
+      "package": "threadpoolctl"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "installed_version": "2.15.0+cpu",
+      "locked_version": "2.15.0+cpu",
+      "package": "torch"
+    },
+    {
+      "declared_license_excerpt": "MPL-2.0 AND MIT",
+      "installed_version": "4.70.1",
+      "locked_version": "4.70.1",
+      "package": "tqdm"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "0.10.5",
+      "locked_version": "0.10.5",
+      "package": "truststore"
+    },
+    {
+      "declared_license_excerpt": "PSF-2.0",
+      "installed_version": "4.16.0",
+      "locked_version": "4.16.0",
+      "package": "typing-extensions"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "2026.6",
+      "locked_version": "2026.6",
+      "package": "tzdata"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2.8.0",
+      "locked_version": "2.8.0",
+      "package": "urllib3"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "0.55.0",
+      "locked_version": "0.55.0",
+      "package": "uvicorn"
+    },
+    {
+      "declared_license_excerpt": "Apache-2.0",
+      "installed_version": "7.1.1",
+      "locked_version": "7.1.1",
+      "package": "watchdog"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "17.4",
+      "locked_version": "17.4",
+      "package": "websockets"
+    },
+    {
+      "declared_license_excerpt": "BSD",
+      "installed_version": "2.0.2",
+      "locked_version": "2.0.2",
+      "package": "xlrd"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "1.4.0",
+      "locked_version": "1.4.0",
+      "package": "contourpy"
+    },
+    {
+      "declared_license_excerpt": "Copyright (c) 2015, matplotlib project",
+      "installed_version": "0.12.1",
+      "locked_version": "0.12.1",
+      "package": "cycler"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "4.69.1",
+      "locked_version": "4.69.1",
+      "package": "fonttools"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "1.2.2",
+      "locked_version": "1.2.2",
+      "package": "formulaic"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "2.0.1",
+      "locked_version": "2.0.1",
+      "package": "interface-meta"
+    },
+    {
+      "declared_license_excerpt": "=========================",
+      "installed_version": "1.5.1",
+      "locked_version": "1.5.1",
+      "package": "kiwisolver"
+    },
+    {
+      "declared_license_excerpt": "License agreement for matplotlib versions 1.3.0 and later",
+      "installed_version": "3.11.2",
+      "locked_version": "3.11.2",
+      "package": "matplotlib"
+    },
+    {
+      "declared_license_excerpt": "2-clause BSD",
+      "installed_version": "1.0.3",
+      "locked_version": "1.0.3",
+      "package": "patsy"
+    },
+    {
+      "declared_license_excerpt": "MIT",
+      "installed_version": "3.3.3",
+      "locked_version": "3.3.3",
+      "package": "pyparsing"
+    },
+    {
+      "declared_license_excerpt": "BSD-3-Clause",
+      "installed_version": "0.15.0",
+      "locked_version": "0.15.0",
+      "package": "statsmodels"
+    },
+    {
+      "declared_license_excerpt": "BSD-2-Clause",
+      "installed_version": "2.6.0.dev1",
+      "locked_version": "2.6.0.dev1",
+      "package": "wrapt"
+    }
+  ],
+  "forecast_methods": [
+    {
+      "bias": 2.038572607260726,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 3.258333333333333,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.2469059405940595,
+      "mase": 0.9338265835678808,
+      "mase_rows": 48,
+      "method": "empirical",
+      "rows": 48,
+      "seconds": 0.29318113399494905,
+      "undefined": [],
+      "wape": 0.4778965562590415,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 0.7708333333333334,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 1.8499999999999996,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 4.020833333333333,
+      "mase": 0.7266533434977517,
+      "mase_rows": 48,
+      "method": "last",
+      "rows": 48,
+      "seconds": 0.28682807099539787,
+      "undefined": [],
+      "wape": 0.36622390891840606,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 3.4166666666666665,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 3.327083333333333,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.552083333333333,
+      "mase": 0.9756289177598495,
+      "mase_rows": 48,
+      "method": "mean4",
+      "rows": 48,
+      "seconds": 0.3075571269946522,
+      "undefined": [],
+      "wape": 0.5056925996204934,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 3.323039604995414,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 3.910386493472356,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.917450440893675,
+      "mase": 1.0388288997305148,
+      "mase_rows": 48,
+      "method": "ses",
+      "rows": 48,
+      "seconds": 0.3643098229949828,
+      "undefined": [],
+      "wape": 0.5389708181459135,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 2.583351489825226,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 3.901608205309349,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.683674685281527,
+      "mase": 0.9981163448967578,
+      "mase_rows": 48,
+      "method": "sba",
+      "rows": 48,
+      "seconds": 0.3199881929976982,
+      "undefined": [],
+      "wape": 0.5176781497030614,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 3.3373211583047273,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 3.9052781554260996,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.93491161642572,
+      "mase": 1.042264044579673,
+      "mase_rows": 48,
+      "method": "tsb",
+      "rows": 48,
+      "seconds": 0.34482832699723076,
+      "undefined": [],
+      "wape": 0.5405612098452269,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 2.5,
+      "cumulative_p90_h4_coverage": 0.5833333333333334,
+      "cumulative_p90_h4_pinball": 5.416666666666667,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.916666666666667,
+      "mase": 1.046132971563632,
+      "mase_rows": 48,
+      "method": "seasonal",
+      "rows": 48,
+      "seconds": 0.2760515830013901,
+      "undefined": [],
+      "wape": 0.538899430740038,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 3.813982756785869,
+      "cumulative_p90_h4_coverage": 0.8333333333333334,
+      "cumulative_p90_h4_pinball": 5.019011514909974,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 6.112716995395869,
+      "mase": 1.0616654294203716,
+      "mase_rows": 48,
+      "method": "auto",
+      "rows": 48,
+      "seconds": 1.9152243940043263,
+      "undefined": [],
+      "wape": 0.5567560071707812,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 1.7589028074812052,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 2.403133551448518,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 4.116641653677783,
+      "mase": 0.735798524544431,
+      "mase_rows": 48,
+      "method": "tabicl_regression",
+      "rows": 48,
+      "seconds": 75.46235364000313,
+      "undefined": [],
+      "wape": 0.37495028344693276,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 1.5885631442070007,
+      "cumulative_p90_h4_coverage": 1.0,
+      "cumulative_p90_h4_pinball": 2.7422111698160503,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 4.7487207253774,
+      "mase": 0.8275829809502943,
+      "mase_rows": 48,
+      "method": "tabicl_native",
+      "rows": 48,
+      "seconds": 38.20092441699671,
+      "undefined": [],
+      "wape": 0.4325210527857974,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 1.826611703596054,
+      "cumulative_p90_h4_coverage": 0.9166666666666666,
+      "cumulative_p90_h4_pinball": 2.495151607195536,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 4.148194217815612,
+      "mase": 0.735976512287409,
+      "mase_rows": 48,
+      "method": "tabicl_direct",
+      "rows": 48,
+      "seconds": 66.65646395600197,
+      "undefined": [],
+      "wape": 0.3778241412811184,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 1.69997528837042,
+      "cumulative_p90_h4_coverage": 0.9166666666666666,
+      "cumulative_p90_h4_pinball": 3.1345297029702963,
+      "dataset": "synthetic_six_patterns",
+      "failure_count": 0,
+      "mae": 5.2269834656733005,
+      "mase": 0.912573458194052,
+      "mase_rows": 48,
+      "method": "empirical_adjusted",
+      "rows": 48,
+      "seconds": 0.6708468860015273,
+      "undefined": [],
+      "wape": 0.4760819854882703,
+      "wape_denominator": 527.0
+    },
+    {
+      "bias": 2.6128093826463394,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 0,
+      "mae": 6.115943205345379,
+      "mase": 1.0265640383130827,
+      "mase_rows": 46,
+      "method": "empirical",
+      "paired_empirical_mae": 6.1159432053453795,
+      "paired_method_mae": 6.1159432053453795,
+      "paired_rows": 46,
+      "rows": 46,
+      "seconds": 0.6885226860031253,
+      "undefined": [],
+      "wape": 0.677911776978042,
+      "wape_denominator": 415.0
+    },
+    {
+      "bias": 6.5,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 0,
+      "mae": 9.456521739130435,
+      "mase": 1.5437723105711338,
+      "mase_rows": 46,
+      "method": "last",
+      "paired_empirical_mae": 6.1159432053453795,
+      "paired_method_mae": 9.456521739130435,
+      "paired_rows": 46,
+      "rows": 46,
+      "seconds": 0.5870422270018025,
+      "undefined": [],
+      "wape": 1.0481927710843373,
+      "wape_denominator": 415.0
+    },
+    {
+      "bias": 3.1449275362318843,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 0,
+      "mae": 6.757246376811593,
+      "mase": 1.1426518179239271,
+      "mase_rows": 46,
+      "method": "mean4",
+      "paired_empirical_mae": 6.1159432053453795,
+      "paired_method_mae": 6.757246376811594,
+      "paired_rows": 46,
+      "rows": 46,
+      "seconds": 0.6161626140019507,
+      "undefined": [],
+      "wape": 0.7489959839357427,
+      "wape_denominator": 415.0
+    },
+    {
+      "bias": 3.127385775670865,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 0,
+      "mae": 6.747352498817911,
+      "mase": 1.0564284182559547,
+      "mase_rows": 46,
+      "method": "ses",
+      "paired_empirical_mae": 6.1159432053453795,
+      "paired_method_mae": 6.747352498817909,
+      "paired_rows": 46,
+      "rows": 46,
+      "seconds": 0.9696841210025013,
+      "undefined": [],
+      "wape": 0.7478993131219852,
+      "wape_denominator": 415.0
+    },
+    {
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 30,
+      "method": "sba",
+      "paired_empirical_mae": null,
+      "paired_method_mae": null,
+      "paired_rows": 0,
+      "seconds": 0.45242585700179916
+    },
+    {
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 30,
+      "method": "tsb",
+      "paired_empirical_mae": null,
+      "paired_method_mae": null,
+      "paired_rows": 0,
+      "seconds": 0.39901709200057667
+    },
+    {
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 30,
+      "method": "seasonal",
+      "paired_empirical_mae": null,
+      "paired_method_mae": null,
+      "paired_rows": 0,
+      "seconds": 0.4739628890019958
+    },
+    {
+      "bias": 2.539457662086899,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 0,
+      "mae": 5.951199687809581,
+      "mase": 0.990954924280291,
+      "mase_rows": 46,
+      "method": "auto",
+      "paired_empirical_mae": 6.1159432053453795,
+      "paired_method_mae": 5.951199687809581,
+      "paired_rows": 46,
+      "rows": 46,
+      "seconds": 1.3740413690029527,
+      "undefined": [],
+      "wape": 0.6596510497331102,
+      "wape_denominator": 415.0
+    },
+    {
+      "bias": 7.075022121553734,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 20,
+      "mae": 9.518055711265824,
+      "mase": 1.3658538788317367,
+      "mase_rows": 26,
+      "method": "tabicl_regression",
+      "paired_empirical_mae": 7.5106247918747915,
+      "paired_method_mae": 9.518055711265824,
+      "paired_rows": 26,
+      "rows": 26,
+      "seconds": 47.61804008800391,
+      "undefined": [],
+      "wape": 1.3376726945562778,
+      "wape_denominator": 185.0
+    },
+    {
+      "bias": 7.052088939226591,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 20,
+      "mae": 9.236625359608578,
+      "mase": 1.3789042842499901,
+      "mase_rows": 26,
+      "method": "tabicl_native",
+      "paired_empirical_mae": 7.5106247918747915,
+      "paired_method_mae": 9.236625359608578,
+      "paired_rows": 26,
+      "rows": 26,
+      "seconds": 29.67803940200247,
+      "undefined": [],
+      "wape": 1.298120320809854,
+      "wape_denominator": 185.0
+    },
+    {
+      "bias": 4.659124203646056,
+      "dataset": "FreshRetailNet_fixed_prefix",
+      "failure_count": 9,
+      "mae": 6.381910801519577,
+      "mase": 0.9933737869150377,
+      "mase_rows": 39,
+      "method": "tabicl_direct",
+      "paired_empirical_mae": 6.008548396048397,
+      "paired_method_mae": 6.381910801519577,
+      "paired_rows": 39,
+      "rows": 39,
+      "seconds": 39.0765898499958,
+      "undefined": [],
+      "wape": 0.8028855524492371,
+      "wape_denominator": 310.0
+    }
+  ],
+  "fresh_public_protocol": {
+    "calibration_reason": "five origins per series cannot establish tail support",
+    "config": {
+      "alphas": [
+        0.1,
+        0.5,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "batch_size": 1,
+      "cache": false,
+      "estimators": 4,
+      "max_train_rows": 512,
+      "model_path": "models/tabicl-regressor-v2-20260212.ckpt",
+      "n_jobs": 1,
+      "n_paths": 128,
+      "seed": 31415
+    },
+    "dataset_sha256": "4c46cbda9a4281c6b32bb06ebef1dec2d5856cdd325600b46e1e50e580ce6b17",
+    "fit_calibration": false,
+    "methods": [
+      "empirical",
+      "last",
+      "mean4",
+      "ses",
+      "sba",
+      "tsb",
+      "seasonal",
+      "auto",
+      "tabicl_regression",
+      "tabicl_native",
+      "tabicl_direct"
+    ],
+    "script_sha256": "787bdff6b2c85d39ecac971623d16560dab896b8c6e0ddac74b4dc41f024fa47",
+    "selection": "none; no final-test tuning or promotion",
+    "source_manifest": {
+      "calibration_origins": [
+        "2024-05-27T00:00:00+08:00",
+        "2024-05-30T00:00:00+08:00",
+        "2024-06-02T00:00:00+08:00",
+        "2024-06-05T00:00:00+08:00",
+        "2024-06-08T00:00:00+08:00"
+      ],
+      "censored_days": 551,
+      "cohort": [
+        [
+          0,
+          38
+        ],
+        [
+          0,
+          834
+        ],
+        [
+          0,
+          411
+        ],
+        [
+          0,
+          686
+        ],
+        [
+          0,
+          580
+        ],
+        [
+          0,
+          596
+        ],
+        [
+          0,
+          740
+        ],
+        [
+          0,
+          379
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          600
+        ]
+      ],
+      "final_origins": [
+        "2024-06-11T00:00:00+08:00",
+        "2024-06-17T00:00:00+08:00",
+        "2024-06-23T00:00:00+08:00"
+      ],
+      "horizon": 3,
+      "labels": "covered observed normalized sales, exclude any stockout-annotated day; not latent demand",
+      "rows": 900,
+      "source_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d"
+    },
+    "targets": "recorded normalized sales, complete uncensored labels only"
+  },
+  "limitations": [
+    "No real customer savings or operational acceptance.",
+    "Public FreshRetail quantities are normalized values, not physical purchase units.",
+    "Neural eligibility varies; compare paired rows only. Direct cumulative backend is diagnostic only.",
+    "5000-series forecasting rejected; larger neural cohorts rejected above40 by default.",
+    "Import benchmark excludes large JSON transport/storage limits.",
+    "Code hashes describe the measured states; subsequent integration edits require regression testing."
+  ],
+  "neural_flow": {
+    "basis": "synthetic operating facts; integration only",
+    "methods": {
+      "tabicl_direct": {
+        "reason": [
+          "DIRECT_CUMULATIVE_REQUIRES_JOINT_PATHS"
+        ],
+        "status": "diagnostic_only_correctly_blocked",
+        "worker": {
+          "peak_rss_mib": 648.96484375,
+          "wall_seconds": 5.741188492997026
+        }
+      },
+      "tabicl_native": {
+        "checkpoint": {
+          "backend_package": "tabicl",
+          "batch_size": 1,
+          "cache": false,
+          "checkpoint_filename": "tabicl-regressor-v2-20260212.ckpt",
+          "checkpoint_sha256": "0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a",
+          "device": "cpu",
+          "estimators": 4,
+          "features_version": "TabICLForecaster-2.2.0-temporal-defaults",
+          "n_jobs": 1,
+          "offline": true,
+          "package_version": "2.2.0",
+          "seed": 31415
+        },
+        "currency": "INR",
+        "estimated_total": "24",
+        "feasible_qty": 12,
+        "status": "worker_plan_review_export_passed",
+        "worker": {
+          "peak_rss_mib": 678.4921875,
+          "wall_seconds": 3.8332666310016066
+        }
+      },
+      "tabicl_regression": {
+        "checkpoint": {
+          "backend_package": "tabicl",
+          "batch_size": 1,
+          "cache": false,
+          "checkpoint_filename": "tabicl-regressor-v2-20260212.ckpt",
+          "checkpoint_sha256": "0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a",
+          "device": "cpu",
+          "estimators": 4,
+          "features_version": "canonical-native-lags-v1",
+          "last_feature_origin_position": 63,
+          "last_label_position": 63,
+          "n_jobs": 1,
+          "offline": true,
+          "package_version": "2.2.0",
+          "seed": 31415,
+          "training_rows": 420,
+          "transformation": "strict-origin mean scale1+historical mean; not promoted legacy scaler"
+        },
+        "currency": "INR",
+        "estimated_total": "24",
+        "feasible_qty": 12,
+        "status": "worker_plan_review_export_passed",
+        "worker": {
+          "peak_rss_mib": 640.4453125,
+          "wall_seconds": 5.876595577996341
+        }
+      }
+    }
+  },
+  "neural_performance": {
+    "cases": [
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 10,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 10,
+        "fit_including_checkpoint_load_seconds": 4.758917894992919,
+        "forecast_seconds": 19.35551831399789,
+        "forecast_series": 10,
+        "guard_only": false,
+        "historical_rows": 480,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.3538579270025366,
+        "inference_calls": 10,
+        "inference_seconds": 11.999304553013644,
+        "method": "tabicl_regression",
+        "monitored_wall_seconds": 22.45085847199516,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 664.02734375,
+        "peak_process_tree_rss_mib": 664.02734375,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 21.609780252001656
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 40,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 40,
+        "fit_including_checkpoint_load_seconds": 19.58676121901226,
+        "forecast_seconds": 77.57199017400126,
+        "forecast_series": 40,
+        "guard_only": false,
+        "historical_rows": 1920,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.3089213499988546,
+        "inference_calls": 40,
+        "inference_seconds": 47.83096553996438,
+        "method": "tabicl_regression",
+        "monitored_wall_seconds": 80.61898277900036,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 670.4609375,
+        "peak_process_tree_rss_mib": 670.4609375,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 79.79602106300445
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 10,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 10,
+        "fit_including_checkpoint_load_seconds": 4.633252242994786,
+        "forecast_seconds": 14.89472612299869,
+        "forecast_series": 10,
+        "guard_only": false,
+        "historical_rows": 480,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.2394142379998812,
+        "inference_calls": 10,
+        "inference_seconds": 6.819396600018081,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 17.97472644499794,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 13.28515625,
+        "peak_main_rss_mib": 706.63671875,
+        "peak_process_tree_rss_mib": 719.921875,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 17.03235979100282
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 40,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 40,
+        "fit_including_checkpoint_load_seconds": 17.967682584014256,
+        "forecast_seconds": 57.9087145720041,
+        "forecast_series": 40,
+        "guard_only": false,
+        "historical_rows": 1920,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.2461264899975504,
+        "inference_calls": 40,
+        "inference_seconds": 27.59154375000071,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 61.03835353600152,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 13.2265625,
+        "peak_main_rss_mib": 709.31640625,
+        "peak_process_tree_rss_mib": 722.54296875,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 60.07023919100175
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 10,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 10,
+        "fit_including_checkpoint_load_seconds": 5.176586325986136,
+        "forecast_seconds": 19.72847370999807,
+        "forecast_series": 10,
+        "guard_only": false,
+        "historical_rows": 480,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.2310310479952022,
+        "inference_calls": 10,
+        "inference_seconds": 12.02339201101131,
+        "method": "tabicl_direct",
+        "monitored_wall_seconds": 22.689305541003705,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 667.59375,
+        "peak_process_tree_rss_mib": 667.59375,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 21.840493805000733
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 40,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 40,
+        "fit_including_checkpoint_load_seconds": 18.901856461015996,
+        "forecast_seconds": 76.83833432199754,
+        "forecast_series": 40,
+        "guard_only": false,
+        "historical_rows": 1920,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.2224090390009223,
+        "inference_calls": 40,
+        "inference_seconds": 47.777641931977996,
+        "method": "tabicl_direct",
+        "monitored_wall_seconds": 79.85117294800148,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 667.62890625,
+        "peak_process_tree_rss_mib": 667.62890625,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 78.97380628599785
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 1,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 1,
+        "fit_including_checkpoint_load_seconds": 0.5062524579989258,
+        "forecast_seconds": 1.9890159529968514,
+        "forecast_series": 1,
+        "guard_only": false,
+        "historical_rows": 48,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.2090194379998138,
+        "inference_calls": 1,
+        "inference_seconds": 1.2257065509984386,
+        "method": "tabicl_regression",
+        "monitored_wall_seconds": 4.997729686998355,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 636.671875,
+        "peak_process_tree_rss_mib": 636.671875,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 4.170725222000328
+      },
+      {
+        "batch_size": 1,
+        "cache": "repr",
+        "count": 1,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 1,
+        "fit_including_checkpoint_load_seconds": 0.9811303960013902,
+        "forecast_seconds": 1.740794821002055,
+        "forecast_series": 1,
+        "guard_only": false,
+        "historical_rows": 48,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.300145111999882,
+        "inference_calls": 1,
+        "inference_seconds": 0.4937491800010321,
+        "method": "tabicl_regression",
+        "monitored_wall_seconds": 4.765277298000001,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 632.85546875,
+        "peak_process_tree_rss_mib": 632.85546875,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 3.965105574003246
+      },
+      {
+        "batch_size": 1,
+        "cache": "true",
+        "count": 1,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 1,
+        "fit_including_checkpoint_load_seconds": 1.3378801889994065,
+        "forecast_seconds": 1.6841676269978052,
+        "forecast_series": 1,
+        "guard_only": false,
+        "historical_rows": 48,
+        "history_periods": 48,
+        "horizon": 3,
+        "import_seconds": 1.309449857006257,
+        "inference_calls": 1,
+        "inference_seconds": 0.08138166400021873,
+        "method": "tabicl_regression",
+        "monitored_wall_seconds": 4.717540010999073,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 631.859375,
+        "peak_process_tree_rss_mib": 631.859375,
+        "reasons": [],
+        "status": "PASSED",
+        "wall_seconds": 3.8707429739952204
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 100,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 0,
+        "fit_including_checkpoint_load_seconds": 0.0,
+        "forecast_seconds": 0.0023832490041968413,
+        "guard_only": true,
+        "historical_rows": 100,
+        "history_periods": 1,
+        "horizon": 3,
+        "import_seconds": 1.231693453999469,
+        "inference_calls": 0,
+        "inference_seconds": 0.0,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 2.9344108770019375,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 396.5546875,
+        "peak_process_tree_rss_mib": 396.5546875,
+        "reason": "NEURAL_SERIES_RESOURCE_LIMIT: use bounded explicitly selected cohorts",
+        "status": "RESOURCE_REJECTED",
+        "wall_seconds": 2.1271144099955563
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 500,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 0,
+        "fit_including_checkpoint_load_seconds": 0.0,
+        "forecast_seconds": 0.010714983996876981,
+        "guard_only": true,
+        "historical_rows": 500,
+        "history_periods": 1,
+        "horizon": 3,
+        "import_seconds": 1.2059979159967043,
+        "inference_calls": 0,
+        "inference_seconds": 0.0,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 3.0533492649992695,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 395.8203125,
+        "peak_process_tree_rss_mib": 395.8203125,
+        "reason": "NEURAL_SERIES_RESOURCE_LIMIT: use bounded explicitly selected cohorts",
+        "status": "RESOURCE_REJECTED",
+        "wall_seconds": 2.2365540520040668
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 1000,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 0,
+        "fit_including_checkpoint_load_seconds": 0.0,
+        "forecast_seconds": 0.020931659993948415,
+        "guard_only": true,
+        "historical_rows": 1000,
+        "history_periods": 1,
+        "horizon": 3,
+        "import_seconds": 1.2221638480041292,
+        "inference_calls": 0,
+        "inference_seconds": 0.0,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 3.069282962998841,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 396.16796875,
+        "peak_process_tree_rss_mib": 396.16796875,
+        "reason": "NEURAL_SERIES_RESOURCE_LIMIT: use bounded explicitly selected cohorts",
+        "status": "RESOURCE_REJECTED",
+        "wall_seconds": 2.2049948739950196
+      },
+      {
+        "batch_size": 1,
+        "cache": "false",
+        "count": 5000,
+        "estimators": 4,
+        "exit_code": 0,
+        "fit_calls": 0,
+        "fit_including_checkpoint_load_seconds": 0.0,
+        "forecast_seconds": 0.11026212399883661,
+        "guard_only": true,
+        "historical_rows": 5000,
+        "history_periods": 1,
+        "horizon": 3,
+        "import_seconds": 1.2486739809974097,
+        "inference_calls": 0,
+        "inference_seconds": 0.0,
+        "method": "tabicl_native",
+        "monitored_wall_seconds": 3.46330424399639,
+        "n_jobs": 1,
+        "network_attempts": [],
+        "peak_children_rss_mib": 0.0,
+        "peak_main_rss_mib": 401.58203125,
+        "peak_process_tree_rss_mib": 401.58203125,
+        "reason": "SERIES_RESOURCE_LIMIT",
+        "status": "RESOURCE_REJECTED",
+        "wall_seconds": 2.666264849998697
+      }
+    ],
+    "checkpoint_sha256": "0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a",
+    "hardware": {
+      "cpu_count": 4,
+      "machine_memory_mib": 7222.875,
+      "physical_cores": 2,
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43"
+    },
+    "protocol": {
+      "cache_workload": "1SKU48weeksH3",
+      "counts": [
+        10,
+        40
+      ],
+      "memory_mib": 1400,
+      "rss_note": "sampled RSS sum across fresh child tree; shared pages may be counted more than once",
+      "seed": 482,
+      "serial": true,
+      "timeout_seconds": 240,
+      "unsupported_count_guard": 40
+    }
+  },
+  "performance": {
+    "benchmarks": [
+      {
+        "algorithm_seconds": 0.05619726999429986,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "peak_process_rss_mib": 170.73046875,
+        "peak_process_tree_rss_mib": 170.73046875,
+        "reconciled": true,
+        "requested_size": 1000,
+        "scope": "Core ingestion and reconciliation, not JSON storage or GUI transport capacity",
+        "status": "PASSED",
+        "task": "import",
+        "transactions": 1000,
+        "wall_seconds": 1.9899239020014647
+      },
+      {
+        "algorithm_seconds": 0.537184190005064,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "peak_process_rss_mib": 188.76171875,
+        "peak_process_tree_rss_mib": 188.76171875,
+        "reconciled": true,
+        "requested_size": 10000,
+        "scope": "Core ingestion and reconciliation, not JSON storage or GUI transport capacity",
+        "status": "PASSED",
+        "task": "import",
+        "transactions": 10000,
+        "wall_seconds": 1.6470762370008742
+      },
+      {
+        "algorithm_seconds": 5.304901775001781,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "peak_process_rss_mib": 339.9921875,
+        "peak_process_tree_rss_mib": 339.9921875,
+        "reconciled": true,
+        "requested_size": 100000,
+        "scope": "Core ingestion and reconciliation, not JSON storage or GUI transport capacity",
+        "status": "PASSED",
+        "task": "import",
+        "transactions": 100000,
+        "wall_seconds": 6.521296307997545
+      },
+      {
+        "algorithm_seconds": 15.230232706002425,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "peak_process_rss_mib": 592.3359375,
+        "peak_process_tree_rss_mib": 592.3359375,
+        "reconciled": true,
+        "requested_size": 250000,
+        "scope": "Core ingestion and reconciliation, not JSON storage or GUI transport capacity",
+        "status": "PASSED",
+        "task": "import",
+        "transactions": 250000,
+        "wall_seconds": 16.92555207500118
+      },
+      {
+        "algorithm_seconds": 0.034092125002644025,
+        "batch_size": 1,
+        "historical_rows": 520,
+        "history_periods": 52,
+        "horizon": 8,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "n_paths": 32,
+        "peak_process_rss_mib": 174.22265625,
+        "peak_process_tree_rss_mib": 174.22265625,
+        "requested_size": 10,
+        "skus": 10,
+        "status": "PASSED",
+        "task": "forecast",
+        "wall_seconds": 1.1516796950018033
+      },
+      {
+        "algorithm_seconds": 0.08034942899394082,
+        "batch_size": 1,
+        "historical_rows": 2080,
+        "history_periods": 52,
+        "horizon": 8,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "n_paths": 32,
+        "peak_process_rss_mib": 176.64453125,
+        "peak_process_tree_rss_mib": 176.64453125,
+        "requested_size": 40,
+        "skus": 40,
+        "status": "PASSED",
+        "task": "forecast",
+        "wall_seconds": 1.2147172589975526
+      },
+      {
+        "algorithm_seconds": 0.1806394739978714,
+        "batch_size": 1,
+        "historical_rows": 5200,
+        "history_periods": 52,
+        "horizon": 8,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "n_paths": 32,
+        "peak_process_rss_mib": 180.93359375,
+        "peak_process_tree_rss_mib": 180.93359375,
+        "requested_size": 100,
+        "skus": 100,
+        "status": "PASSED",
+        "task": "forecast",
+        "wall_seconds": 1.324348791000375
+      },
+      {
+        "algorithm_seconds": 0.8656141489991569,
+        "batch_size": 1,
+        "historical_rows": 26000,
+        "history_periods": 52,
+        "horizon": 8,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "n_paths": 32,
+        "peak_process_rss_mib": 208.7890625,
+        "peak_process_tree_rss_mib": 208.7890625,
+        "requested_size": 500,
+        "skus": 500,
+        "status": "PASSED",
+        "task": "forecast",
+        "wall_seconds": 2.1472419550045743
+      },
+      {
+        "algorithm_seconds": 1.6360337829974014,
+        "batch_size": 1,
+        "historical_rows": 52000,
+        "history_periods": 52,
+        "horizon": 8,
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "n_paths": 32,
+        "peak_process_rss_mib": 244.9296875,
+        "peak_process_tree_rss_mib": 244.9296875,
+        "requested_size": 1000,
+        "skus": 1000,
+        "status": "PASSED",
+        "task": "forecast",
+        "wall_seconds": 3.1213805559964385
+      },
+      {
+        "limits": {
+          "rss_mib": 1400,
+          "seconds": 120
+        },
+        "peak_process_rss_mib": 415.54296875,
+        "peak_process_tree_rss_mib": 415.54296875,
+        "reason": "SERIES_RESOURCE_LIMIT",
+        "requested_size": 5000,
+        "status": "REJECTED",
+        "task": "forecast",
+        "wall_seconds": 7.152990337999654
+      }
+    ],
+    "hardware": {
+      "logical_cpus": 4,
+      "physical_memory_mib": 7222.875,
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43"
+    },
+    "manifest": {
+      "code_sha256": {
+        "currencies.py": "9ee5ba339aec213071bac000af8512e2b9568e6343af75992d5758f77f45c164",
+        "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
+        "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+        "stockzero/cli.py": "03abc8c4807f65e76a63f18fa59fc8f8d02f3827770e7c5a57c3457b1d903cb9",
+        "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
+        "stockzero/domain/contracts.py": "3ae35abd5773941fc3a93d68e8074ae41801e564b489760dd42d0eeb1dee9909",
+        "stockzero/domain/schemas.py": "fa0c0dde4c615f4eba1236a121da3a56784354b7544a0c9f2edf2bf4cb4ecd09",
+        "stockzero/evaluation.py": "f280e3ffa4ac2257ff073659b2c43dfd8471b2398baa693e64d8c03d8f534947",
+        "stockzero/forecasting/__init__.py": "971f348f7316e04d95b656680dfcde96bb8ad343751baa059e4fb80d6f77a398",
+        "stockzero/forecasting/baselines.py": "db86e87f96e4d191f48320091a198dc111438404efa0df361a3c932c49217efb",
+        "stockzero/forecasting/calibration.py": "763f644f4bdb8efe2d0d74d15c8283c87b24c814cb798b764fb34bfd392ecc2f",
+        "stockzero/forecasting/interface.py": "a55d380b7c1aafcf053cac66edc4a767a9db333b80e03fc47b3bb809b7352aab",
+        "stockzero/forecasting/neural.py": "847788db490be12017c893ada6c19d4b07668374c7d7c20184deec19705c9aeb",
+        "stockzero/forecasting/transforms.py": "7682a080dff378c3cc16ebf775a6bc99db69f8e40a982dc0ec3f80c68be1ece5",
+        "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
+        "stockzero/ingestion/pipeline.py": "5d55f22af2060613ddd6613c4c33ba1b18be91537ea31fcf1725aa1520a542c1",
+        "stockzero/ingestion/profiles.py": "a00c20606d49028d1c9cd647ae1d7564827287a540a8709e93b4072b15f78dcf",
+        "stockzero/ingestion/readers.py": "af637e9c362c1756f64c75e6def36ef728598f21e6b305f2816c253eb10767f7",
+        "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
+        "stockzero/jobs.py": "d16559f2675b259d3ec69d93c17b2421cc6b08d0f52e7baa52e46efbdf890b5b",
+        "stockzero/legacy.py": "f0fe2ba85ad0d0497291ed980a25a6e86d3fc2c294c49f0aa30c5a63509f95fc",
+        "stockzero/manifest.py": "3af9e6f234d8c38799de19b260e12cd6313fc5f702c2e58163c4301fe7f38d4b",
+        "stockzero/offline.py": "43322c8e0da63ab26d0fa884f0ba43376fc9f3edd4f4bffc2b58f1f21af47be6",
+        "stockzero/replenishment/__init__.py": "c75f48244b013a0ad3450c40db4f74aca63403fc37a4e863ab88ecf06da64e65",
+        "stockzero/replenishment/constraints.py": "9f38236ccc0b7a9be4490ad5c93b6455f6a5bf920a7f05f014a64bb7d54057f5",
+        "stockzero/replenishment/lead_time.py": "b7030f00cf7515702787cc2de0c5af13c5f075cf730efa91fd85b3eee1c3ca20",
+        "stockzero/replenishment/optimizer.py": "bf2f62b2be72bcb83a0e6d8d905a239019dae167cd3065ffd0a18fc32def3c90",
+        "stockzero/replenishment/policy.py": "4ac59a9beed0f5f2c6d8579e9d059f83bdbf70fdf5ba0bf3171d56e3ea41b0a5",
+        "stockzero/replenishment/projection.py": "ed16b572b818f4af6209e43df00d02e274e8ac0a67b07ba064f72eec8e6e455c",
+        "stockzero/reporting.py": "b87b6b94488cec0dbc1d84b4af38a684b024e97b47566080145c79be82e46003",
+        "stockzero/simulation.py": "7821e8c2dbee21a926ebc87933584ed785e720af7ab9dce10594773f67743e45",
+        "stockzero/storage.py": "9962dad532519e23a56c829069a4a6d3e60a14baadf515e7c98c872afa63ac56",
+        "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
+        "stockzero/ui.py": "cda7336edc8114274ea6041a7ceefd1634199df149878e7c471c574d6561659d",
+        "stockzero/worker.py": "b9ee1de34b2f8ae91169de6588cbe1e483ce10e376f596414070bdcc3642ceb8"
+      },
+      "model_checkpoint": null,
+      "model_note": "Historical/manual baselines do not load a neural checkpoint; neural experiment tools record checkpoint hashes separately.",
+      "packages": {
+        "defusedxml": "0.7.1",
+        "numpy": "2.5.5",
+        "openpyxl": "3.1.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "streamlit": "1.67.0",
+        "tabicl": "2.2.0",
+        "torch": "2.15.0+cpu",
+        "xlrd": "2.0.2"
+      },
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "schema_version": "2.0"
+    },
+    "measurement": "20ms sampled isolated process/tree RSS; algorithm excludes input generation, wall includes process startup. Not whole-machine memory."
+  },
+  "promotion": "NOT_PROMOTED: insufficient independent policy/tail evidence; final outcomes must not be retuned",
+  "public_regressions": [
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 315700,
+      "old_imported_quantity": 315700,
+      "sha256": "3f5b61e5c46a0b6e70d5773702b7b68463dfea853cffe52dcff3c459db76c70d",
+      "workbook": "data/messy_sales_export.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 1569066,
+      "old_imported_quantity": 1569066,
+      "sha256": "894ec09faea299253fa91205a3c4e3c66055fdcc5918c78c983add4838f8599c",
+      "workbook": "data/uci_window_00.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 1431888,
+      "old_imported_quantity": 1431888,
+      "sha256": "69f5e3a68811d960955209925f0bfce1d9bd785f43652c66f4ec352ebb70aaf0",
+      "workbook": "data/uci_window_08.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 1286208,
+      "old_imported_quantity": 1286208,
+      "sha256": "40c934c74b64e80725d1bc27fff2b15e80b3ddbd9f97f7cf54c7d5b03d189dee",
+      "workbook": "data/uci_window_16.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 338391,
+      "old_imported_quantity": 338391,
+      "sha256": "7a0dee1b49df6d1374d4fdfa2ab20ddd8497cb781aa2dce79fb1df49e031d1b1",
+      "workbook": "output/m5_expanded/CA_1_2015-12-28.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 337337,
+      "old_imported_quantity": 337337,
+      "sha256": "4988e7d9f8a86c616073ddc358246d45741f79fabc7eb4c749366c694747d387",
+      "workbook": "output/m5_expanded/CA_1_2016-02-22.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 334422,
+      "old_imported_quantity": 334422,
+      "sha256": "acee504c2487de8a7a3198bb5c6c9ced78a49c09d3961a40e05965a60b5541c7",
+      "workbook": "output/m5_expanded/CA_1_2016-05-16.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 270134,
+      "old_imported_quantity": 270134,
+      "sha256": "7620dfb4b1e30dc7e1526566753d860aabdd1a5db161f10004b7fbae9a195378",
+      "workbook": "output/m5_expanded/TX_1_2015-12-28.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 269826,
+      "old_imported_quantity": 269826,
+      "sha256": "ac144c201ef7a81584ae314bdd018c08bef82a3871d366b8abdc9fa106f6f7ff",
+      "workbook": "output/m5_expanded/TX_1_2016-02-22.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 272012,
+      "old_imported_quantity": 272012,
+      "sha256": "214d0cddb3163f7758d46a0678276e67fea14e5241f8019553653aceb8a51379",
+      "workbook": "output/m5_expanded/TX_1_2016-05-16.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 196145,
+      "old_imported_quantity": 196145,
+      "sha256": "023b4288713644b7c6573642aed4787099cff477e4989d9306d114aa120e4fc9",
+      "workbook": "output/m5_expanded/WI_1_2015-12-28.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 195685,
+      "old_imported_quantity": 195685,
+      "sha256": "19952b7060d6461d1599a558bf84e9fb6eabaddd58dd4aee60ac8dad7fe22928",
+      "workbook": "output/m5_expanded/WI_1_2016-02-22.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 192328,
+      "old_imported_quantity": 192328,
+      "sha256": "4d3167fa30251c5cc308dbfe728c869cc5dd1b8a46690e6d92b42502bec7454f",
+      "workbook": "output/m5_expanded/WI_1_2016-05-16.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 217656,
+      "old_imported_quantity": 217656,
+      "sha256": "65753023fd5be4702d5cc4cef8922f50fcda9d106f7e5cf93b09de18c9053be2",
+      "workbook": "outputs/stockzero_regional_samples/m5_CA_1.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 182770,
+      "old_imported_quantity": 182770,
+      "sha256": "12434345d66b6cb81328cdd40cb194d280afa57ffb495748c8a08599dfcae7fe",
+      "workbook": "outputs/stockzero_regional_samples/m5_TX_1.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 120996,
+      "old_imported_quantity": 120996,
+      "sha256": "f2223916ee006c09865f554cf088cc0572b07f2184df74149610559dac6f8fb3",
+      "workbook": "outputs/stockzero_regional_samples/m5_WI_1.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 370487,
+      "old_imported_quantity": 370487,
+      "sha256": "d8d8f777594a14b6366f216f9a66e01ff0ebe345e8768cd20ce2cfc3a3a24c37",
+      "workbook": "reserved_inputs/CA_1_2014-12-29.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 341091,
+      "old_imported_quantity": 341091,
+      "sha256": "124b7a54b7b20a1220b599c8514b99bcb9addd804ebce2b23be237826333983d",
+      "workbook": "reserved_inputs/CA_1_2015-08-31.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 286846,
+      "old_imported_quantity": 286846,
+      "sha256": "8a5d9cb3c2b8a8fd6d97fcba574a0bd962363086d2498f472dc420d4835f2a9b",
+      "workbook": "reserved_inputs/TX_1_2014-12-29.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 274560,
+      "old_imported_quantity": 274560,
+      "sha256": "cbcbe4fa1e1f4674d7e8e221467a3d5764406528cab387bc1ff9ee43a92acd5b",
+      "workbook": "reserved_inputs/TX_1_2015-08-31.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 205442,
+      "old_imported_quantity": 205442,
+      "sha256": "03657b4683be62fdf739a9ad437f0ce822b6904c7bbef3fc6b74d108798a7dc3",
+      "workbook": "reserved_inputs/WI_1_2014-12-29.xlsx"
+    },
+    {
+      "metrics_unchanged": true,
+      "new_imported_quantity": 197544,
+      "old_imported_quantity": 197544,
+      "sha256": "f5f2ec9c94d7999a05b8c7150a59435f847291a49cae49a8187aa6249c47eb8d",
+      "workbook": "reserved_inputs/WI_1_2015-08-31.xlsx"
+    }
+  ],
+  "release": {
+    "golden_fixture": {
+      "INR_total": "6.0",
+      "base_unit_price": "0.5",
+      "purchase_cases": 1,
+      "quantity": 12,
+      "source_rows": 28
+    },
+    "native_export": {
+      "constant_boolean_rewrites": 11,
+      "engine": "LibreOffice Calc",
+      "formula_injection_executed": false,
+      "quantity_unchanged": true,
+      "sheets": 7,
+      "value_unchanged": true
+    },
+    "packages": {
+      "defusedxml": "0.7.1",
+      "numpy": "2.5.5",
+      "openpyxl": "3.1.5",
+      "pandas": "3.1.1",
+      "psutil": "7.2.2",
+      "scipy": "1.18.1",
+      "streamlit": "1.67.0",
+      "tabicl": "2.2.0",
+      "torch": "2.15.0+cpu",
+      "xlrd": "2.0.2"
+    },
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "process_peak_rss_mib": 541.15234375,
+    "simulation": {
+      "conservation_passed": true,
+      "costs_by_currency": {
+        "INR": {
+          "holding": "10.1",
+          "ordering": "0",
+          "shortage": "245",
+          "terminal": "-1.4",
+          "total": "253.7"
+        }
+      },
+      "fill_rate": 0.7541899441340782,
+      "periods": 20,
+      "terminal_accounting": "explicit values applied"
+    },
+    "wall_seconds": 48.601355104001414
+  },
+  "security": {
+    "known_advisory_ids": [],
+    "limitations": [
+      "A zero-match response is not proof that a dependency has no vulnerabilities.",
+      "Public-version queries cover indexed upstream advisories, not independent CPU build provenance or binary analysis.",
+      "Only exact entries in the supplied lockfiles are queried; platform-specific installation is a separate check."
+    ],
+    "packages": [
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "6.3.0",
+        "locked_version": "6.3.0",
+        "package": "altair",
+        "queried_version": "6.3.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.16.0",
+        "locked_version": "4.16.0",
+        "package": "anyio",
+        "queried_version": "4.16.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "26.1.0",
+        "locked_version": "26.1.0",
+        "package": "attrs",
+        "queried_version": "26.1.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2026.11.20",
+        "locked_version": "2026.11.20",
+        "package": "certifi",
+        "queried_version": "2026.11.20"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.5.3",
+        "locked_version": "3.5.3",
+        "package": "charset-normalizer",
+        "queried_version": "3.5.3"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "8.5.1",
+        "locked_version": "8.5.1",
+        "package": "click",
+        "queried_version": "8.5.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.1.3",
+        "locked_version": "3.1.3",
+        "package": "cloudpickle",
+        "queried_version": "3.1.3"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.4.0",
+        "locked_version": "1.4.0",
+        "package": "contourpy",
+        "queried_version": "1.4.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.12.1",
+        "locked_version": "0.12.1",
+        "package": "cycler",
+        "queried_version": "0.12.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.7.1",
+        "locked_version": "0.7.1",
+        "package": "defusedxml",
+        "queried_version": "0.7.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.0.1",
+        "locked_version": "2.0.1",
+        "package": "duckdb",
+        "queried_version": "2.0.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.8.2",
+        "locked_version": "0.8.2",
+        "package": "einops",
+        "queried_version": "0.8.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.0.0",
+        "locked_version": "2.0.0",
+        "package": "et-xmlfile",
+        "queried_version": "2.0.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.3.2",
+        "locked_version": "4.3.2",
+        "package": "filelock",
+        "queried_version": "4.3.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.69.1",
+        "locked_version": "4.69.1",
+        "package": "fonttools",
+        "queried_version": "4.69.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.2.2",
+        "locked_version": "1.2.2",
+        "package": "formulaic",
+        "queried_version": "1.2.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2026.9.0",
+        "locked_version": "2026.9.0",
+        "package": "fsspec",
+        "queried_version": "2026.9.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.16.0",
+        "locked_version": "0.16.0",
+        "package": "h11",
+        "queried_version": "0.16.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.8.0",
+        "locked_version": "1.8.0",
+        "package": "hf-xet",
+        "queried_version": "1.8.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.16.2",
+        "locked_version": "2.16.2",
+        "package": "httpcore2",
+        "queried_version": "2.16.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.16.2",
+        "locked_version": "2.16.2",
+        "package": "httpx2",
+        "queried_version": "2.16.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.5.0",
+        "locked_version": "2.5.0",
+        "package": "huggingface-hub",
+        "queried_version": "2.5.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.20",
+        "locked_version": "3.20",
+        "package": "idna",
+        "queried_version": "3.20"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.0.1",
+        "locked_version": "2.0.1",
+        "package": "interface-meta",
+        "queried_version": "2.0.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.2.0",
+        "locked_version": "2.2.0",
+        "package": "itsdangerous",
+        "queried_version": "2.2.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.1.6",
+        "locked_version": "3.1.6",
+        "package": "jinja2",
+        "queried_version": "3.1.6"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.6.0",
+        "locked_version": "1.6.0",
+        "package": "joblib",
+        "queried_version": "1.6.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.26.0",
+        "locked_version": "4.26.0",
+        "package": "jsonschema",
+        "queried_version": "4.26.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2025.9.1",
+        "locked_version": "2025.9.1",
+        "package": "jsonschema-specifications",
+        "queried_version": "2025.9.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.5.1",
+        "locked_version": "1.5.1",
+        "package": "kiwisolver",
+        "queried_version": "1.5.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.0.4",
+        "locked_version": "3.0.4",
+        "package": "markupsafe",
+        "queried_version": "3.0.4"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.11.2",
+        "locked_version": "3.11.2",
+        "package": "matplotlib",
+        "queried_version": "3.11.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.3.0",
+        "locked_version": "1.3.0",
+        "package": "mpmath",
+        "queried_version": "1.3.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.29.0",
+        "locked_version": "2.29.0",
+        "package": "narwhals",
+        "queried_version": "2.29.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.7",
+        "locked_version": "3.7",
+        "package": "networkx",
+        "queried_version": "3.7"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.5.5",
+        "locked_version": "2.5.5",
+        "package": "numpy",
+        "queried_version": "2.5.5"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.1.5",
+        "locked_version": "3.1.5",
+        "package": "openpyxl",
+        "queried_version": "3.1.5"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "26.4",
+        "locked_version": "26.4",
+        "package": "packaging",
+        "queried_version": "26.4"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.1.1",
+        "locked_version": "3.1.1",
+        "package": "pandas",
+        "queried_version": "3.1.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.0.3",
+        "locked_version": "1.0.3",
+        "package": "patsy",
+        "queried_version": "1.0.3"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "13.0.0",
+        "locked_version": "13.0.0",
+        "package": "pillow",
+        "queried_version": "13.0.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "7.36.2",
+        "locked_version": "7.36.2",
+        "package": "protobuf",
+        "queried_version": "7.36.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "7.2.2",
+        "locked_version": "7.2.2",
+        "package": "psutil",
+        "queried_version": "7.2.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "26.0.1",
+        "locked_version": "26.0.1",
+        "package": "pyarrow",
+        "queried_version": "26.0.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.9.3",
+        "locked_version": "0.9.3",
+        "package": "pydeck",
+        "queried_version": "0.9.3"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.3.3",
+        "locked_version": "3.3.3",
+        "package": "pyparsing",
+        "queried_version": "3.3.3"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.0.0",
+        "locked_version": "4.0.0",
+        "package": "python-dateutil",
+        "queried_version": "4.0.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.0.34",
+        "locked_version": "0.0.34",
+        "package": "python-multipart",
+        "queried_version": "0.0.34"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "6.0.4",
+        "locked_version": "6.0.4",
+        "package": "pyyaml",
+        "queried_version": "6.0.4"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.37.0",
+        "locked_version": "0.37.0",
+        "package": "referencing",
+        "queried_version": "0.37.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.34.2",
+        "locked_version": "2.34.2",
+        "package": "requests",
+        "queried_version": "2.34.2"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2026.9.1",
+        "locked_version": "2026.9.1",
+        "package": "rpds-py",
+        "queried_version": "2026.9.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.9.1",
+        "locked_version": "1.9.1",
+        "package": "scikit-learn",
+        "queried_version": "1.9.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.18.1",
+        "locked_version": "1.18.1",
+        "package": "scipy",
+        "queried_version": "1.18.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "84.2.1",
+        "locked_version": "84.2.1",
+        "package": "setuptools",
+        "queried_version": "84.2.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.10.0",
+        "locked_version": "1.10.0",
+        "package": "starlette",
+        "queried_version": "1.10.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.15.0",
+        "locked_version": "0.15.0",
+        "package": "statsmodels",
+        "queried_version": "0.15.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.67.0",
+        "locked_version": "1.67.0",
+        "package": "streamlit",
+        "queried_version": "1.67.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "1.14.0",
+        "locked_version": "1.14.0",
+        "package": "sympy",
+        "queried_version": "1.14.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.2.0",
+        "locked_version": "2.2.0",
+        "package": "tabicl",
+        "queried_version": "2.2.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "3.8.0",
+        "locked_version": "3.8.0",
+        "package": "threadpoolctl",
+        "queried_version": "3.8.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.15.0+cpu",
+        "locked_version": "2.15.0+cpu",
+        "package": "torch",
+        "queried_version": "2.15.0+cpu"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "upstream public version",
+        "installed_version": "2.15.0+cpu",
+        "locked_version": "2.15.0+cpu",
+        "package": "torch",
+        "queried_version": "2.15.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.70.1",
+        "locked_version": "4.70.1",
+        "package": "tqdm",
+        "queried_version": "4.70.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.10.5",
+        "locked_version": "0.10.5",
+        "package": "truststore",
+        "queried_version": "0.10.5"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "4.16.0",
+        "locked_version": "4.16.0",
+        "package": "typing-extensions",
+        "queried_version": "4.16.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2026.6",
+        "locked_version": "2026.6",
+        "package": "tzdata",
+        "queried_version": "2026.6"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.8.0",
+        "locked_version": "2.8.0",
+        "package": "urllib3",
+        "queried_version": "2.8.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "0.55.0",
+        "locked_version": "0.55.0",
+        "package": "uvicorn",
+        "queried_version": "0.55.0"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "7.1.1",
+        "locked_version": "7.1.1",
+        "package": "watchdog",
+        "queried_version": "7.1.1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "17.4",
+        "locked_version": "17.4",
+        "package": "websockets",
+        "queried_version": "17.4"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.6.0.dev1",
+        "locked_version": "2.6.0.dev1",
+        "package": "wrapt",
+        "queried_version": "2.6.0.dev1"
+      },
+      {
+        "advisories": [],
+        "continuation": null,
+        "coverage": "exact distribution version",
+        "installed_version": "2.0.2",
+        "locked_version": "2.0.2",
+        "package": "xlrd",
+        "queried_version": "2.0.2"
+      }
+    ],
+    "queried_packages": 72,
+    "queries": 73,
+    "recorded_at": "2026-12-07T01:35:03.730858+00:00",
+    "source": "https://api.osv.dev/v1/querybatch",
+    "status": "NO_INDEXED_MATCHES"
+  },
+  "suite": {
+    "environment": "fresh Linux requirements-lock installation",
+    "result": "OK",
+    "seconds": 43.689,
+    "tests": 257
+  },
+  "synthetic_adjustment_guards": {
+    "mae_ratio": 0.9962030051336306,
+    "per_pattern": [
+      {
+        "mae_ratio": 1.0070687357197272,
+        "pattern": "stable"
+      },
+      {
+        "mae_ratio": 1.224874906845523,
+        "pattern": "seasonal"
+      },
+      {
+        "mae_ratio": 1.033262927631777,
+        "pattern": "intermittent"
+      },
+      {
+        "mae_ratio": 0.5552637363643859,
+        "pattern": "declining"
+      },
+      {
+        "mae_ratio": 0.8906355515090026,
+        "pattern": "spikes"
+      },
+      {
+        "mae_ratio": 1.0206680653286089,
+        "pattern": "persistent"
+      }
+    ]
+  },
+  "synthetic_protocol": {
+    "accuracy_guards": {
+      "absolute_p90_coverage_error_max": 0.1,
+      "aggregate_mae_ratio_max": 1.05,
+      "per_pattern_mae_ratio_max": 1.25
+    },
+    "calibration_origins": [
+      160,
+      162,
+      164,
+      166,
+      168,
+      170,
+      172,
+      174,
+      176,
+      178,
+      180,
+      182,
+      184,
+      186,
+      188,
+      190,
+      192,
+      194,
+      196,
+      198
+    ],
+    "candidate": "empirical marginal residual adjustment",
+    "candidate_fit_method": "empirical",
+    "config": {
+      "alphas": [
+        0.1,
+        0.5,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "batch_size": 1,
+      "cache": false,
+      "estimators": 4,
+      "lookback": 104,
+      "max_train_rows": 512,
+      "model_path": "models/tabicl-regressor-v2-20260212.ckpt",
+      "n_jobs": 1,
+      "n_paths": 128,
+      "seed": 31415
+    },
+    "development_origins": [
+      112,
+      116
+    ],
+    "final_test_origins": [
+      232,
+      236
+    ],
+    "frequency": "W",
+    "freshness": "Chronological holdout; resource/point-contract rerun after initial diagnostics, therefore regression evidence, not an untouched promotion test",
+    "frozen_before_outcomes": true,
+    "generator_seeds": [
+      731829,
+      731830,
+      731831,
+      731832,
+      731833,
+      731834
+    ],
+    "generator_sha256": "5fe2774bf96ea6aee88403fb6219acd8c7bfdd8c7802510bdcc9eed41c1f3af4",
+    "history_periods": 240,
+    "horizon": 4,
+    "label_basis": "new independently generated observed uncensored integer demand; synthetic scenarios only",
+    "methods": [
+      "empirical",
+      "last",
+      "mean4",
+      "ses",
+      "sba",
+      "tsb",
+      "seasonal",
+      "auto",
+      "tabicl_regression",
+      "tabicl_native",
+      "tabicl_direct"
+    ],
+    "patterns": [
+      "stable",
+      "seasonal",
+      "intermittent",
+      "declining",
+      "spikes",
+      "persistent"
+    ],
+    "promotion_requires": "independent policy-cost/service tests and adequate tail support; this experiment alone cannot promote",
+    "schema_version": "1.0",
+    "selection": "none; report all methods; no default promotion",
+    "validation_origins": [
+      212,
+      216
+    ]
+  }
+}

@@ -13,9 +13,15 @@ from stockzero.ingestion.pipeline import normalize_sources
 from stockzero.replenishment.policy import plan_replenishment
 from stockzero.simulation import simulate
 from stockzero.storage import read_json,write_json
+from stockzero.offline import local_processing
 
 
 def run(request):
+    with local_processing():
+        return _run_local(request)
+
+
+def _run_local(request):
     action=request['action'];p=request['payload']
     if action=='import':return normalize_sources([(name,base64.b64decode(blob,validate=True)) for name,blob in p['sources']],p['profile'],p['rules']).to_dict()
     data=CanonicalDataset.from_dict(p['dataset'])
@@ -46,4 +52,6 @@ if __name__=='__main__':
         maximum=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         result['metrics']={'peak_rss_mib':maximum/(1024**2 if sys.platform=='darwin' else 1024)}
     except ImportError:result['metrics']={'peak_rss_mib':None}
-    write_json(sys.argv[2],result)
+    try:write_json(sys.argv[2],result)
+    except ValueError as exc:
+        write_json(sys.argv[2],{'error':str(exc)[:1000]})

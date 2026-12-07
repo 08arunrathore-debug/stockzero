@@ -1,5 +1,7 @@
 # Phase 2 implementation and research results
 
+**7 December 2026 update:** [The completion report](PHASE_2_FINAL_REPORT.md) supersedes the implementation-status and platform gaps below. The independently reproduced baseline was196 tests; the latest full count/CI is recorded there and in [compact evidence](validation/phase2_completion/summary.json). Canonical neural backends, richer contracts/import profiles, empirical leads, expected-cost candidates, operational replay and pilot preparation are implemented for the documented scope. [New model comparisons](FORECAST_MODEL_COMPARISON.md) and [calibration results](FORECAST_CALIBRATION_REPORT.md) retain failures and no-promotion decisions. [Security](SECURITY_AUDIT.md) now includes exact/upstream CPU PyTorch advisory queries, and [resource results](PERFORMANCE_BENCHMARKS.md) include40-series real neural runs. The following6 December results remain a historical record; they are not overwritten as if the newer evidence had already existed.
+
 6 December 2026. This is an experimental technical increment, not a completed production release. [Package status and remaining gates](PHASE_2_PROGRESS.md) track the full supplied specification. The earlier demand-evaluation fixes are committed as `425d5ec` (original local `dfea6eb` before synchronizing the remote README update); the original default neural model has not been silently replaced.
 
 ## What changed
@@ -77,3 +79,7 @@ The [native TabICL documentation](https://tabicl.readthedocs.io/en/latest/tutori
 Full public reruns require the existing saved input/checkpoint manifests. CI explicitly uses `--fixture-only`, not a silent skip of unavailable public inputs. Optional native forecasting uses the separate research lockfile and an explicit local model path. Local output includes code/input/checkpoint hashes, package versions, forecasts, calibration detail, receipts/stock ledgers and native export checks under `output/phase2_20261206/`. Generated data, customer records, weights, temporary environments and `.venv/` are deliberately excluded from Git.
 
 Full Phase 2 completion still requires the technical gates in [the progress table](PHASE_2_PROGRESS.md) and the external customer shadow pilot. It is not honest to claim every format, every policy scenario, 16/16 model wins or production readiness from this evidence.
+
+## Final local completion validation,7 December2026
+
+257 tests passed in43.689s in a new lockfile installation;196 original tests and61 new tests, no failures/skips. All22 exposed imports retained identical quantities and empirical calibration metrics. Real local-checkpoint regression/native worker→plan→review→export passed; direct cumulative planning was correctly blocked. The latest small evidence, source hashes, numerical comparisons, limitations and observed publication/CI are in [the final report](PHASE_2_FINAL_REPORT.md).

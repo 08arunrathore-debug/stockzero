@@ -17,7 +17,12 @@ class LocalJob:
         self.folder=Path(tempfile.mkdtemp(prefix='stockzero-job-'));os.chmod(self.folder,0o700)
         self.response=self.folder/'response.json';self.started=time.monotonic();self.timeout=timeout;self.max_rss=max_rss_mib
         self.peak_rss_mib=0;self.stopped_reason=None;self.closed=False
-        request=self.folder/'request.json';write_json(request,{'action':action,'payload':payload,'parent_pid':os.getpid(),'limits':{'timeout':timeout,'max_rss_mib':max_rss_mib}})
+        request=self.folder/'request.json'
+        try:
+            write_json(request,{'action':action,'payload':payload,'parent_pid':os.getpid(),'limits':{'timeout':timeout,'max_rss_mib':max_rss_mib}},maximum=150*1024**2)
+        except Exception:
+            shutil.rmtree(self.folder,ignore_errors=True);self.closed=True
+            raise
         env={**os.environ,'OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','HF_HUB_OFFLINE':'1'}
         self.process=subprocess.Popen([sys.executable,'-m','stockzero.worker',str(request),str(self.response)],
             cwd=Path(__file__).resolve().parents[1],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env=env)

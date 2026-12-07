@@ -10,6 +10,16 @@ from stockzero.domain.schemas import serialize
 def read_json(path,maximum=50*1024**2):
     path=Path(path)
     if path.stat().st_size>maximum:raise ValueError('JSON_RESOURCE_LIMIT')
+    return parse_json(path.read_bytes(),maximum)
+
+
+def parse_json(value,maximum=50*1024**2):
+    """Use identical strict JSON semantics for files and GUI configuration."""
+    if isinstance(value,bytes):
+        if len(value)>maximum:raise ValueError('JSON_RESOURCE_LIMIT')
+        value=value.decode('utf-8')
+    if not isinstance(value,str):raise ValueError('JSON_TEXT_REQUIRED')
+    if len(value.encode('utf-8'))>maximum:raise ValueError('JSON_RESOURCE_LIMIT')
     def no_duplicates(pairs):
         result={}
         for key,value in pairs:
@@ -17,10 +27,10 @@ def read_json(path,maximum=50*1024**2):
             result[key]=value
         return result
     def no_constants(value):raise ValueError('NON_FINITE_JSON')
-    return json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=no_duplicates,parse_constant=no_constants)
+    return json.loads(value,object_pairs_hook=no_duplicates,parse_constant=no_constants)
 
 
-def write_json(path,value):
+def write_json(path,value,maximum=50*1024**2):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     if path.is_symlink():raise ValueError('SYMLINK_OUTPUT_REJECTED')
     descriptor,temporary=tempfile.mkstemp(prefix='.stockzero-',dir=path.parent)
@@ -28,6 +38,8 @@ def write_json(path,value):
         with os.fdopen(descriptor,'w',encoding='utf-8') as stream:
             json.dump(serialize(value),stream,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)
             stream.write('\n');stream.flush();os.fsync(stream.fileno())
+        if os.stat(temporary).st_size>maximum:
+            raise ValueError(f'JSON_RESOURCE_LIMIT: result exceeds {maximum} bytes; reduce the selected cohort or split the import')
         os.chmod(temporary,0o600);os.replace(temporary,path)
     finally:
         if os.path.exists(temporary):os.unlink(temporary)

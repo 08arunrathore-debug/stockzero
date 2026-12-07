@@ -15,20 +15,30 @@ from stockzero.replenishment.optimizer import optimize_candidates
 from stockzero.reporting import review_plan,export_workbook
 from stockzero.simulation import simulate
 from stockzero.storage import LocalStore,read_json,write_json
+from stockzero.offline import local_processing
 
 
 def _json_option(value):return read_json(value) if value else {}
 
 
 def main(argv=None):
+    with local_processing():
+        return _main(argv)
+
+
+def _main(argv=None):
     parser=argparse.ArgumentParser(prog='python -m stockzero',description='Local experimental Phase 2 workflow. No model download or automatic purchasing.')
     sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('inspect');p.add_argument('sources',nargs='+');p.add_argument('--profile');p.add_argument('--output')
     p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('validate');p.add_argument('dataset');p.add_argument('--mode',choices=['forecast','basic','advanced'],default='forecast');p.add_argument('--as-of',required=True);p.add_argument('--policy');p.add_argument('--output')
     p=sub.add_parser('forecast');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--horizon',type=int,default=16);p.add_argument('--config');p.add_argument('--output',required=True)
+    p.add_argument('--method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'])
+    p.add_argument('--model-path');p.add_argument('--estimators',type=int);p.add_argument('--cache',choices=['false','repr','true'])
+    p.add_argument('--fallback-method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal'])
     p=sub.add_parser('plan');p.add_argument('dataset');p.add_argument('--forecast',required=True);p.add_argument('--policy',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('backtest');p.add_argument('dataset');p.add_argument('--actuals',required=True);p.add_argument('--policy',required=True);p.add_argument('--config',required=True);p.add_argument('--output',required=True)
+    p.add_argument('--mode',choices=['counterfactual','historical_replay'])
     p=sub.add_parser('optimize');p.add_argument('request');p.add_argument('--output',required=True)
     p=sub.add_parser('export');p.add_argument('plan');p.add_argument('--forecast');p.add_argument('--dataset');p.add_argument('--reviewer',required=True);p.add_argument('--reason',required=True);p.add_argument('--accept-partial',action='store_true');p.add_argument('--output',required=True)
     p=sub.add_parser('history');p.add_argument('action',choices=['list','delete']);p.add_argument('kind',choices=['profiles','datasets','forecasts','plans','simulations']);p.add_argument('--id');p.add_argument('--store',default='.stockzero')
@@ -41,9 +51,17 @@ def main(argv=None):
         elif command=='validate':
             settings=_json_option(args.policy)
             value=serialize(validate_dataset(CanonicalDataset.from_dict(read_json(args.dataset)),args.mode,args.as_of,settings.get('confirmed_absence',()),settings.get('max_snapshot_age_days',0),settings))
-        elif command=='forecast':value=forecast(CanonicalDataset.from_dict(read_json(args.dataset)),args.horizon,_json_option(args.config),args.as_of).to_dict()
+        elif command=='forecast':
+            config=_json_option(args.config)
+            for key in ('method','model_path','estimators','fallback_method'):
+                if getattr(args,key) is not None:config[key]=getattr(args,key)
+            if args.cache is not None:config['cache']={'false':False,'repr':'repr','true':True}[args.cache]
+            value=forecast(CanonicalDataset.from_dict(read_json(args.dataset)),args.horizon,config,args.as_of).to_dict()
         elif command=='plan':value=plan_replenishment(CanonicalDataset.from_dict(read_json(args.dataset)),ForecastBundle(**read_json(args.forecast)),read_json(args.policy)).to_dict()
-        elif command=='backtest':value=simulate(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.actuals),read_json(args.policy),read_json(args.config))
+        elif command=='backtest':
+            config=read_json(args.config)
+            if args.mode:config['mode']=args.mode
+            value=simulate(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.actuals),read_json(args.policy),config)
         elif command=='optimize':value=optimize_candidates(**read_json(args.request)).to_dict()
         elif command=='export':
             plan=review_plan(PlanResult(**read_json(args.plan)),args.reviewer,args.reason,args.accept_partial)

@@ -4,9 +4,18 @@ A CPU forecasting experiment for weekly inventory demand. See [the plan](PHASE_1
 
 ## Experimental Phase 2
 
-The local app now offers **Phase 2 import and planning** alongside the original **Weekly TabICL** workflow. It supports confirmed multi-file CSV/XLSX/XLS imports, forecast-only use without invented economics, dated supplier-constrained draft orders, reviewed exports and local history. Run `python -m stockzero --help` for the separate CLI.
+The local app now offers **Phase 2 import and planning** alongside the original **Weekly TabICL** workflow. It supports confirmed multi-table CSV/XLSX/XLS imports, forecast-only use without invented economics, statistical or explicit local TabICL backends, dated supplier-constrained draft orders, cost-aware candidate allocation, operational replay, reviewed exports and local history. Run `python -m stockzero --help` for the separate CLI.
 
-Start with the [import guide](IMPORT_GUIDE.md), [data contract](DATA_CONTRACT.md) and [policy guide](POLICY_GUIDE.md). [Executed results](PHASE_2_RESULTS.md) report 196 passing tests, 22 saved forecast inputs, raw UCI/M5 parser checks and CPU/native-export measurements. The log-transform model candidate was rejected for default promotion. [Package progress](PHASE_2_PROGRESS.md) lists unfinished technical and customer-pilot gates; full Phase 2 and production readiness are not claimed.
+Start with the [import guide](IMPORT_GUIDE.md), [data contract](DATA_CONTRACT.md), [policy guide](POLICY_GUIDE.md) and [customer onboarding](CUSTOMER_ONBOARDING.md). The [completion report](PHASE_2_FINAL_REPORT.md) records the latest deterministic suite, fresh Linux installation, 22 unchanged regression inputs, real-checkpoint integration and native spreadsheet checks. [Model comparisons](FORECAST_MODEL_COMPARISON.md) include a new fixed-prefix FreshRetail holdout: neural methods lose to empirical on comparable rows, so no default is promoted. [Package progress](PHASE_2_PROGRESS.md) separates tested scope, experimental methods, unresolved calibration/platform gates and the external customer pilot. Production readiness is not claimed.
+
+Canonical forecasting requires an already installed trusted checkpoint; processing does not auto-download. Native forecasting additionally needs the pinned optional extras:
+
+```bash
+pip install -r requirements-forecast-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python -m stockzero forecast canonical.json --as-of 2026-12-07 --horizon 8 --method tabicl_regression --model-path models/tabicl-regressor-v2-20260212.ckpt --cache false --output forecast.json
+```
+
+`tabicl_native` uses the installed native API. `tabicl_direct` is a cumulative diagnostic and is blocked from purchasing because it has no joint paths. Ineligible models return a reason unless an explicit fallback is selected. See [resource measurements](PERFORMANCE_BENCHMARKS.md): 40 neural series and 1,000 statistical series were measured on bounded workloads; 5,000-series forecasting is rejected. The app also downloads [blank intake templates](pilot/templates/README.txt), which contain no fabricated business records.
 
 ## Setup and synthetic run
 

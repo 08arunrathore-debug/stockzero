@@ -1,0 +1,11 @@
+{
+  "timezone": "UTC",
+  "date_format": "auto",
+  "frequency": "W",
+  "complete_extract": false,
+  "base_uom": "UNCONFIRMED",
+  "single_location_confirmed": false,
+  "hidden_rows": "reject",
+  "hidden_columns": "reject",
+  "note": "These are unconfirmed starting settings. Set timezone, frequency, coverage and units from actual source meaning."
+}

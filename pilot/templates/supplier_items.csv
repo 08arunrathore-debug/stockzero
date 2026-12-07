@@ -1,0 +1,1 @@
+sku_id,supplier_id,lead,location_id,lead_unit,pack_size,order_multiple,moq,line_cap,total_cap,allow_split,purchase_uom,purchase_to_base,unit_price,currency,confirmed,effective_from,effective_to,known_at
