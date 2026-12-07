@@ -41,7 +41,7 @@ Cache variants were compared on only one short series; small memory differences 
 
 ## Matched before/after regression workload
 
-The release reproducer uses156 history periods, H16. Same1,000-SKU empirical workload:20.728s before versus4.147s after, principally from grouping history once. These release measurements ran in a multi-stage process and are not isolated microbenchmarks. Cumulative process peak increased from409.3 to541.2MiB with broader contracts/evaluation/export state; no reduction in total peak is claimed.100k import took4.173s before and4.955s after additional validation. This is an explicit validation cost.
+The release reproducer uses156 history periods, H16. Same1,000-SKU empirical workload:20.728s before versus8.224s after, principally from grouping history once. These release measurements ran in a multi-stage process and are not isolated microbenchmarks. Cumulative process peak increased from409.3 to541.6MiB with broader contracts/evaluation/export state; no reduction in total peak is claimed.100k import took4.173s before and5.406s after additional validation. This is an explicit validation cost.
 
 Fresh Linux lockfile installation, pip check, deterministic tests and platform CLI/worker smoke passed. Windows execution is tracked separately in [the final report](PHASE_2_FINAL_REPORT.md); no unexecuted platform or arbitrary large workbook is certified.
 

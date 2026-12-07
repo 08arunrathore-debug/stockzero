@@ -48,9 +48,10 @@ Dependencies: existing locked CPU PyTorch/TabICL; native forecast extras remain 
 - Unsupported fill-rate objectives no longer risk being interpreted as cycle-service targets; they block with an actionable reason. Allocation failures preserve prior blocking causes.
 - Discounted purchase-unit display and model provenance were incomplete in Excel; selected tiers and checkpoint metadata now travel with the matching reviewed plan/bundle/dataset.
 - Strict GUI JSON and atomic size bounds now match CLI/history semantics; oversized result writes cannot leave a saved record that cannot be read.
+- Counterfactual initial-state construction could subtract unusable/reserved components twice from an already-available snapshot. It now matches live planning and historical replay; the independent stock10−demand8=ending2 check covers all three paths.
 
 The baseline GitHub success was subsequently independently fetched through the connected GitHub tool, avoiding the unauthenticated rate limit. Final tests, new public data, benchmark/CI evidence and unresolved scopes are recorded in [the final report](PHASE_2_FINAL_REPORT.md). No unsupported customer readiness claim closes the open gates.
 
-Final fresh-install regression: **257 tests passed in43.689s**, zero failures/skips. This adds61 independent completion tests to the196-test baseline. Linux source compilation, AST checks, pip consistency, CLI/worker smoke and the22-case/native release reproducer also passed. Full recorded evidence is linked from the final report.
+Final fresh-install regression: **258 tests passed in52.506s**, zero failures/skips. This adds62 independent completion tests to the196-test baseline. Linux source compilation, AST checks, pip consistency, CLI/worker smoke and the22-case/native release reproducer also passed. Full recorded evidence is linked from the final report.
 
 Publication verification: implementation `f4416bb` was pushed without environments/weights/raw artifacts; [GitHub run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded on Linux and Windows smoke. The final report and structured CI evidence record exact scope; no configured-only test is represented as execution.

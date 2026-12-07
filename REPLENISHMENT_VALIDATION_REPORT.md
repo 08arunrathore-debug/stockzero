@@ -36,6 +36,7 @@ The final integration test count is recorded in the root results report after al
 - Monday review/Tuesday supplier order: initial physical pipeline remains zero; only the Tuesday placement creates pipeline, and a later receipt cannot repair Monday's earlier shortage.
 - Twenty independent randomized three-line expected-cost tables were checked by exhaustive enumeration with supplier goods minima/maxima, fee and currency budget. A separate36-line three-currency instance selects the independently known minimum in each currency. Unknown supplier-policy keys and unsupported fill-rate targets fail explicitly.
 - Two products with identical unmet demand retain separate lost-sales/backorder execution under per-series policies. Two INR4 order lines at the same supplier/time incur exactly one INR3 supplier fee, totaling INR11; overlapping per-line/shared fee settings fail rather than double count. Missing cost definitions are listed as unvalued series.
+- Available opening stock10 with already-excluded unusable/reserved metadata fulfills demand8 and ends at2 in both counterfactual execution and actual replay, matching the live zero-order decision and supplied boundary snapshot. Physical components are not subtracted twice. This final audit defect was fixed with a hand-calculated three-path regression.
 
 These are deterministic synthetic arithmetic and regression checks. Existing randomized quantity/projection cases remain intact. The 22 already-exposed public forecasting scenarios remain development/regression evidence, not independent purchasing validation.
 

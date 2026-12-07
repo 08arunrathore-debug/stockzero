@@ -179,10 +179,12 @@ def simulate(dataset,actual_periods,policy,config=None):
         if not snapshots:raise ValueError('INITIAL_SNAPSHOT_REQUIRED')
         stock=max(snapshots,key=lambda r:timestamp(r['as_of']))
         if timestamp(stock['as_of'])!=origin:raise ValueError('INITIAL_SNAPSHOT_MUST_MATCH_ORIGIN')
-        reserved=quanta(stock.get('reserved') or 0)
+        if stock.get('stock_basis') not in ('physical','available'):raise ValueError('STOCK_BASIS_REQUIRED')
+        reserved=quanta(stock.get('reserved') or 0) if stock['stock_basis']=='physical' else 0
         initial_policy=_effective_policy(current,sku,loc,origin,policy)
         if reserved and initial_policy.get('reservations_strategy')!='commitments':raise ValueError('SIMULATION_RESERVED_STOCK_REQUIRES_COMMITMENT_ACCOUNTING')
-        states[(sku,loc)]=InventoryState(quanta(stock['on_hand'])-quanta(stock.get('unusable') or 0),quanta(stock.get('initial_backlog') or 0),reserved)
+        usable=quanta(stock['on_hand'])-(quanta(stock.get('unusable') or 0) if stock['stock_basis']=='physical' else 0)
+        states[(sku,loc)]=InventoryState(usable,quanta(stock.get('initial_backlog') or 0),reserved)
     current.tables['inventory_snapshots']=[]
     times=sorted({timestamp(r['period_start']) for r in order});ledger=[];decisions=[];history_trace=[];plans=[]
     horizon=quanta(config.get('horizon',16),'horizon',positive=True)

@@ -48,7 +48,7 @@ Every row names implemented behavior, executed acceptance evidence, remaining li
 | Optimization | Weighted coverage only | Explicit currency-separated finite-candidate expected-cost objective;20 random exhaustive and36-line structured checks |
 | Usability/reporting | Basic five-file review flow | Neural/multi-table/hidden/simulation/objective controls, templates, eligibility/quality/allocation explanations and checkpoint provenance |
 | Security/platform | CPU Torch skipped by earlier advisory tool; Linux existing env | OSV exact/upstream CPU queries, offline processing guard, strict GUI JSON, atomic size bounds, fresh Linux install, Windows smoke workflow |
-| Performance |1,000SKU matched empirical release workload20.728s |4.147s for same156-week/H16 workload; broader validation raises whole-process peak409.3→541.2MiB |
+| Performance |1,000SKU matched empirical release workload20.728s |8.224s for same156-week/H16 workload; broader validation raises whole-process peak409.3→541.6MiB |
 | Test coverage |196 deterministic tests | Final count and exact run evidence below; independent new fixtures retained |
 | Readiness | Experimental decision support | Remains experimental decision support; no customer savings/pilot or universal model superiority |
 
@@ -56,7 +56,7 @@ Every row names implemented behavior, executed acceptance evidence, remaining li
 
 Executed on Linux7.0/glibc2.43, Python3.14.4, two physical/four logical CPUs,7,222.9MiB physical RAM. Locked packages include numpy2.5.5, pandas3.1.1, scipy1.18.1, openpyxl3.1.5, Streamlit1.67.0, TabICL2.2.0 and CPU torch2.15.0+cpu. Native extras were installed from the separate forecast lock. The local model hash is recorded in [model evidence](FORECAST_MODEL_COMPARISON.md).
 
-The final fresh-install regression passed **257 tests in43.689s**, with no failures or skips:196 original tests plus61 new tests. An earlier fresh-install run passed250 tests; additional cost, storage, profile and simulation-accounting checks were then added and the full suite rerun. Publication hashes and observed CI are recorded below. No expectations were removed or weakened to hide failures. The first real-neural integration fixture correctly failed because explicit multiple/MOQ/display price were absent; those synthetic facts were supplied and the shared validation remained strict.
+The final fresh-install regression passed **258 tests in52.506s**, with no failures or skips:196 original tests plus62 new tests. An earlier fresh-install run passed250 tests; additional cost, storage, profile and simulation-accounting checks were then added and the full suite rerun. Publication hashes and observed CI are recorded below. No expectations were removed or weakened to hide failures. The first real-neural integration fixture correctly failed because explicit multiple/MOQ/display price were absent; those synthetic facts were supplied and the shared validation remained strict.
 
 Executed commands:
 
@@ -100,3 +100,7 @@ No hidden fallback, retrospective oracle model choice, fabricated business recor
 Implementation commits: `c655688` (contracts/import) and `144d20a` (forecasting/planning/simulation). Integration commit `f4416bb91535e9c8edfd89bf816f85474cc87f48` contains the shared UI/CLI, worker security, pilot preparation and evidence and was pushed to main. The working tree and upstream were synchronized. CI run [47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) completed successfully on this exact implementation commit. Linux passed all257 tests in35.450s, pip consistency, compilation, AST checks, native LibreOffice fixture export, CLI/worker smoke and core OSV checks (61 packages/62 queries, NO_INDEXED_MATCHES). Windows passed installation, pip consistency, compilation, AST checks,6 selected security/template tests in0.073s, and CLI import→forecast→plan→review→export plus worker success/cancellation/cleanup. [Structured CI evidence](validation/phase2_completion/ci.json) retains job/step outcomes. These CI checks do not download a checkpoint or public datasets; local real-model/public evidence is separate. Virtual environments, weights, raw datasets and generated workbooks were excluded.
 
 Live browser inspection was attempted but the browser access host was unavailable. Streamlit AppTest and CLI/worker integration passed; no visual or small-screen browser audit is claimed from that attempt.
+
+## Opening-stock correction after publication
+
+The final consistency review found that counterfactual initial state subtracted unusable/reserved metadata from an already-available snapshot. Simulation now shares the physical-versus-available interpretation of the live planner and historical replay. A hand reference with available10, demand8 and ending2 passes all three paths. The full fresh-install regression passed **258 tests in52.506s**, and the22-input/native release reproducer passed again with unchanged quantities/calibration metrics. The257-test CI evidence above remains tied to its exact earlier commit; the corrected source is being published and its separate CI outcome will be checked.

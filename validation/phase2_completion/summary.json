@@ -35,7 +35,7 @@
     "stockzero/replenishment/policy.py": "e29d61f8c7b5ac1f452cbc20957c28111c5a34fcec0d9da4e28e330ed5bd2201",
     "stockzero/replenishment/projection.py": "ed16b572b818f4af6209e43df00d02e274e8ac0a67b07ba064f72eec8e6e455c",
     "stockzero/reporting.py": "922383aa41bf36142c72806487d877b4f759f905ecf3a68cfec81330ad45ba22",
-    "stockzero/simulation.py": "e00c114c0495961d7852c10d4bdf7c9d722457e12485f2ff706bafd14795f358",
+    "stockzero/simulation.py": "1b7eda1cd0103927d59a383ffccb9bed7ed76e386c2151186fb2268c29d219bb",
     "stockzero/storage.py": "68b453a08dbd9c4e39e8f0029f52a961f22c7ddf5add710c1e5e5fc99bf1d085",
     "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
     "stockzero/ui.py": "49e68ef5445bc2ed50f56a741f8c886d980ffe84ae4792d344a1a6e012801ab4",
@@ -1813,7 +1813,7 @@
       "xlrd": "2.0.2"
     },
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
-    "process_peak_rss_mib": 541.15234375,
+    "process_peak_rss_mib": 541.6328125,
     "simulation": {
       "conservation_passed": true,
       "costs_by_currency": {
@@ -1829,7 +1829,7 @@
       "periods": 20,
       "terminal_accounting": "explicit values applied"
     },
-    "wall_seconds": 48.601355104001414
+    "wall_seconds": 63.4056715379993
   },
   "security": {
     "known_advisory_ids": [],
@@ -2506,8 +2506,8 @@
   "suite": {
     "environment": "fresh Linux requirements-lock installation",
     "result": "OK",
-    "seconds": 43.689,
-    "tests": 257
+    "seconds": 52.506,
+    "tests": 258
   },
   "synthetic_adjustment_guards": {
     "mae_ratio": 0.9962030051336306,

@@ -82,6 +82,8 @@ Full Phase 2 completion still requires the technical gates in [the progress tabl
 
 ## Final local completion validation,7 December2026
 
-257 tests passed in43.689s in a new lockfile installation;196 original tests and61 new tests, no failures/skips. All22 exposed imports retained identical quantities and empirical calibration metrics. Real local-checkpoint regression/native worker→plan→review→export passed; direct cumulative planning was correctly blocked. The latest small evidence, source hashes, numerical comparisons, limitations and observed publication/CI are in [the final report](PHASE_2_FINAL_REPORT.md).
+258 tests passed in52.506s in a new lockfile installation;196 original tests and62 new tests, no failures/skips. All22 exposed imports retained identical quantities and empirical calibration metrics. Real local-checkpoint regression/native worker→plan→review→export passed; direct cumulative planning was correctly blocked. The latest small evidence, source hashes, numerical comparisons, limitations and observed publication/CI are in [the final report](PHASE_2_FINAL_REPORT.md).
 
 Publication CI [47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded on `f4416bb`: Linux257 tests/native export/core advisory checks, Windows6 tests and installation/CLI/worker smoke. [Structured platform evidence](validation/phase2_completion/ci.json) records the observed scope.
+
+A subsequent opening-snapshot consistency check fixed double subtraction of unusable/reserved metadata from already-available stock in counterfactual simulation. The258-test count above includes the hand-calculated live/simulation/replay reference; the22-input/native reproducer was rerun after that correction. Earlier CI evidence remains correctly bound to its original commit.

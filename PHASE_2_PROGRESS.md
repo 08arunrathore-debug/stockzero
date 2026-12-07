@@ -26,6 +26,6 @@ Status vocabulary: VERIFIED_SUPPORTED_SCOPE means implemented behavior passed it
 
 [Final report](PHASE_2_FINAL_REPORT.md) records test counts, commands, CI, before/after findings and unresolved gates. [Model comparison](FORECAST_MODEL_COMPARISON.md), [calibration](FORECAST_CALIBRATION_REPORT.md), [replenishment](REPLENISHMENT_VALIDATION_REPORT.md), [performance](PERFORMANCE_BENCHMARKS.md) and [security](SECURITY_AUDIT.md) separate implementation from measured evidence. Small public/synthetic aggregate evidence is committed under [validation/phase2_completion](validation/phase2_completion); raw records, weights, generated workbooks and environments are ignored.
 
-Executed final local suite: **257 tests passed**, zero failures/skips, in43.689s using a newly installed Linux lockfile environment. GitHub/platform observations are tracked in the final report.
+Executed final local suite: **258 tests passed**, zero failures/skips, in52.506s using a newly installed Linux lockfile environment. GitHub/platform observations are tracked in the final report.
 
 Observed publication CI: [run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded for implementation `f4416bb`: Linux257 full tests/native export/core advisory checks, and Windows6 tests plus installation/CLI/worker smoke. This does not close full Windows-native/macOS/GUI certification or P10/P16 gates.
