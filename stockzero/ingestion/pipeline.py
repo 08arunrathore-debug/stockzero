@@ -7,13 +7,17 @@ from difflib import SequenceMatcher
 from hashlib import sha256
 import json
 import re
+import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from openpyxl.utils.cell import get_column_letter
 
 import pandas as pd
 from date_parsing import parse_week_date
 from stockzero.domain.schemas import CanonicalDataset,TABLES,decimal,quanta,serialize,timestamp,currency_code
 from .readers import ImportLimits,read_tables,source_bytes,check_source
+from .profiles import bind_profile_evidence, profile_evidence, profile_drift, migrate_profile
+from stockzero.domain.contracts import validate_record
 
 ALIASES={
  'sku_id':['sku','sku code','stock code','item code','item','article no','product id','material code','artikelnummer','référence','codigo producto','商品コード'],
@@ -51,13 +55,14 @@ REQUIRED={
  'suppliers':['supplier_id'], 'locations':['location_id'], 'planning_policies':['sku_id'],
 }
 DATE_FIELDS={'event_at','known_at','as_of','order_at','eta','receipt_at','due_at','effective_from','effective_to','active_from','active_to','period_start','period_end'}
-QTY_FIELDS={'on_hand','unusable','reserved','initial_backlog','ordered_qty','cancelled_qty','accepted_qty','rejected_qty','closure_qty','open_qty','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','quantity_scale','lead','review_periods','capacity'}
-MONEY_FIELDS={'unit_price','purchase_unit_price','unit_cost','stockout_cost','holding_cost','min_order_value','fixed_order_fee','max_order_value'}
-BOOL_FIELDS={'confirmed','allow_split','coverage','constraints_confirmed','overreceipt_approved'}
+QTY_FIELDS={'on_hand','unusable','reserved','initial_backlog','ordered_qty','cancelled_qty','accepted_qty','rejected_qty','closure_qty','open_qty','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','quantity_scale','lead','review_periods','capacity','planning_paths','planning_horizon','minimum_lead_observations','max_cost_candidates','max_joint_scenarios','scenario_seed'}
+MONEY_FIELDS={'service_target','unit_price','purchase_unit_price','unit_cost','stockout_cost','holding_cost','min_order_value','fixed_order_fee','max_order_value'}
+BOOL_FIELDS={'confirmed','allow_split','coverage','constraints_confirmed','overreceipt_approved','lead_scenarios_confirmed'}
+JSON_FIELDS={'price_tiers','expected_costs','series_overrides','business_calendar','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','lead_time_scenarios_days'}
 
 
 def _name(value):
-    return re.sub(r'[^\w]+',' ',str(value).lower(),flags=re.UNICODE).replace('_',' ').strip()
+    return re.sub(r'[^\w]+',' ',unicodedata.normalize('NFKC',str(value)).casefold(),flags=re.UNICODE).replace('_',' ').strip()
 
 
 def headers(table,selection):
@@ -69,10 +74,13 @@ def headers(table,selection):
     if count>1:
         from openpyxl.utils.cell import range_boundaries
         for merged in table.get('merged_ranges',[]):
-            a,b,c,d=range_boundaries(merged)
-            if start<b<=start+count:
-                value=rows[b-1][a-1] if a<=len(rows[b-1]) else None
-                for column in range(a-1,min(c,width)):header_values[b-1-start][column]=value
+            if isinstance(merged,(tuple,list)):
+                b,d,a,c=merged;b+=1;a+=1
+            else:a,b,c,d=range_boundaries(merged)
+            if b<=start+count and d>=start+1:
+                value=rows[b-1][a-1] if b<=len(rows) and a<=len(rows[b-1]) else None
+                for header_index in range(max(b-1,start),min(d,start+count)):
+                    for column in range(a-1,min(c,width)):header_values[header_index-start][column]=value
     for col in range(width):
         parts=[]
         for r in header_values:
@@ -110,6 +118,15 @@ def inspect_sources(files,limits=None):
                     candidates.append(index+1)
                     header_metadata[str(index+1)]={'headers':[str(v).strip() if v is not None else '' for v in row],
                         'fingerprint':sha256(json.dumps(row,default=str).encode()).hexdigest()}
+            table_candidates=[]
+            for number in candidates:
+                row=table['rows'][number-1]
+                hits=sum(any(_name(v) in [_name(field),*[_name(a) for a in aliases]] for field,aliases in ALIASES.items()) for v in row if v not in (None,''))
+                if hits>=2:
+                    following=next((i for i in range(number,len(table['rows'])) if not any(v not in (None,'') for v in table['rows'][i])),len(table['rows']))
+                    from openpyxl.utils.cell import get_column_letter
+                    table_candidates.append({'header_row':number,'header_rows':1,'range':f'A{number}:{get_column_letter(max(1,len(row)))}{max(number,following)}','alias_matches':hits,'requires_confirmation':True})
+            table['table_candidates']=table_candidates
             sample=table.pop('rows')
             tables.append({**table,'preview':serialize([r[:limits.preview_columns] for r in sample]),
                            'header_candidates':candidates,'header_metadata':header_metadata})
@@ -129,7 +146,7 @@ def suggest_mappings(inspection,profile=None):
                 for col,value in enumerate(row):
                     if value is None:continue
                     text=_name(value)
-                    names=[_name(field),*aliases]
+                    names=[_name(field),*[_name(alias) for alias in aliases]]
                     exact=text in names
                     similarity=max(SequenceMatcher(None,text,alias).ratio() for alias in names)
                     # Scores are suggestion heuristics, not confidence probabilities.
@@ -155,10 +172,21 @@ def suggest_mappings(inspection,profile=None):
                         compatible=count/len(sample) if sample else None
                     suggestions[field]={'source_column':scored[0][1],'score':scored[0][0],
                         'margin':margin,'sample_nonempty':len(sample),'typed_compatibility':compatible,
-                        'preselect':scored[0][0]>=.9 and margin>=.15 and (compatible is None or compatible>=.9)}
+                        'preselect':scored[0][0]>=.9 and margin>=.15 and (compatible is None or compatible>=.9),
+                        'explanation':('Exact normalized alias match' if scored[0][0]==1 else 'Header spelling similarity suggestion')+
+                            ('; compatible sampled values' if compatible is not None and compatible>=.9 else '; sampled values need review' if compatible is not None else '; business meaning requires confirmation'),
+                        'ambiguity':'Competing header aliases require confirmation' if margin<.15 else ''}
             strength=sum(v['preselect'] for v in suggestions.values())
             if best is None or strength>best[0]:best=(strength,number,suggestions)
         _,number,suggestions=best
+        selected_columns=defaultdict(list)
+        for field,suggestion in suggestions.items():
+            if suggestion['preselect']:selected_columns[suggestion['source_column']].append(field)
+        for fields in selected_columns.values():
+            if len(fields)>1:
+                for field in fields:
+                    suggestions[field]['preselect']=False
+                    suggestions[field]['ambiguity']='Same column competes for several canonical meanings'
         fingerprint=table.get('header_metadata',{}).get(str(number),{}).get('fingerprint') or sha256(json.dumps(table['preview'][number-1],default=str).encode()).hexdigest()
         proposals.append({'source_name':table['source_name'],'sheet':table['sheet'],'header_row':number,
                           'schema_fingerprint':fingerprint,'suggestions':suggestions,'confirmed':False})
@@ -166,7 +194,10 @@ def suggest_mappings(inspection,profile=None):
         saved={(t['source_name'],t['sheet']):t for t in profile.get('tables',[])}
         for proposal in proposals:
             previous=saved.get((proposal['source_name'],proposal['sheet']))
-            proposal['profile_status']='MATCH' if previous and previous.get('schema_fingerprint')==proposal['schema_fingerprint'] else 'REVIEW_REQUIRED'
+            source_table=next(t for t in inspection['tables'] if (t['source_name'],t['sheet'])==(proposal['source_name'],proposal['sheet']))
+            drift=profile_drift(source_table,previous,profile.get('rules',{})) if previous else ['No saved mapping for this source table']
+            proposal['profile_drift_reasons']=drift
+            proposal['profile_status']='MATCH' if previous and previous.get('schema_fingerprint')==proposal['schema_fingerprint'] and not drift else 'REVIEW_REQUIRED'
     return {'schema_version':'2.0','tables':proposals,'confirmed':False}
 
 
@@ -239,10 +270,15 @@ def normalize_sources(files,confirmed_mapping,rules=None):
         tables=read_tables(source,{**options,'selected_sheets':[selection['sheet']]},limits)
         table=next((t for t in tables if t['sheet']==selection['sheet']),None)
         if table is None:raise ValueError('Mapped worksheet is unavailable')
+        if table.get('hidden') and options.get('include_hidden_sheets') is not True:raise ValueError('HIDDEN_SHEET_CONFIRMATION_REQUIRED')
+        for hidden_kind in ('hidden_rows','hidden_columns'):
+            if options.get(hidden_kind,'reject') not in ('include','exclude','reject'):raise ValueError('INVALID_HIDDEN_CELL_RULE: '+hidden_kind)
         names,left,right,first=headers(table,selection)
         fingerprint=sha256(json.dumps(table['rows'][int(selection.get('header_row',1))-1],default=str).encode()).hexdigest()
-        if selection.get('schema_fingerprint') and selection['schema_fingerprint']!=fingerprint:
+        if selection.get('schema_fingerprint') and selection['schema_fingerprint']!=fingerprint and selection.get('profile_review_confirmed') is not True:
             raise ValueError('PROFILE_DRIFT: headers changed; review mappings and units')
+        drift=profile_drift(table,selection,rules)
+        if drift and selection.get('profile_review_confirmed') is not True:raise ValueError('PROFILE_DRIFT: '+ '; '.join(drift))
         identity=sha256(json.dumps(serialize({'sha':table['source_sha256'],'selection':selection,'rules':options}),sort_keys=True).encode()).hexdigest()
         if identity in seen:continue
         seen.add(identity)
@@ -257,25 +293,39 @@ def normalize_sources(files,confirmed_mapping,rules=None):
         if selection.get('layout')=='wide':missing.discard('quantity');missing.discard('period_start')
         if missing:raise ValueError('Missing mappings: '+', '.join(sorted(missing)))
         positions={field:names.index(source_name)+left for field,source_name in columns.items()}
+        hidden_mapped={field for field,position in positions.items() if position+1 in table.get('hidden_columns',[])}
+        if hidden_mapped and options.get('hidden_columns','reject')!='include':
+            raise ValueError('HIDDEN_MAPPED_COLUMN: '+', '.join(sorted(hidden_mapped))+'; explicitly include hidden columns or remove those mappings')
+        if not selection.get('compatibility_evidence'):
+            dataset.warnings.append({'severity':'WARNING','code':'LEGACY_PROFILE_HEADER_ONLY','message':'Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks','table':target})
         end=len(table['rows'])
         if selection.get('range'):
             from openpyxl.utils.cell import range_boundaries
             end=min(end,range_boundaries(selection['range'])[3])
         totals={'source_records':0,'accepted_records':0,'rejected_records':0,'excluded_records':0,'duplicate_records':0,
                 'source_signed_quantity':Decimal(0),'accepted_signed_quantity':Decimal(0),'rejected_signed_quantity':Decimal(0),'excluded_signed_quantity':Decimal(0),'duplicate_signed_quantity':Decimal(0)}
-        controls={};unquantified=0
+        controls={};unquantified=0;record_details=[];record_preview_counts=defaultdict(int)
         for row_number,row in enumerate(table['rows'][first:end],first+1):
             if all(v is None or v=='' for v in row):continue
             totals['source_records']+=1
             ref=f"{table['source_sha256']}:{selection['sheet']}!R{row_number}"
             record={**defaults,**{field:row[position] if position<len(row) else None for field,position in positions.items()}}
-            raw_qty=Decimal(0);raw_fields={}
+            raw_qty=Decimal(0);raw_fields={};active_field=''
             def classify(category):
                 for field,value in raw_fields.items():controls[field][category]+=value
+                if record_preview_counts[category]<limits.preview_rows:
+                    record_details.append({'source_name':table['source_name'],'sheet':selection['sheet'],'row':row_number,'status':category,'source_ref':ref})
+                record_preview_counts[category]+=1
             try:
+                if row_number in table.get('hidden_rows',[]):
+                    hidden_rule=options.get('hidden_rows','reject')
+                    if hidden_rule=='reject':record['_reject_hidden']=True
+                    if hidden_rule=='exclude':
+                        # Quantity controls are parsed before exclusion below.
+                        record['_exclude_hidden']=True
                 if [str(v).strip() if v is not None else '' for v in row[left:right]]==names:
                     if options.get('allow_repeated_headers') is not True:raise ValueError('REPEATED_HEADER_REQUIRES_RULE')
-                    totals['excluded_records']+=1;continue
+                    totals['excluded_records']+=1;classify('excluded');continue
                 for field,transform in transforms.items():
                     values=[row[names.index(column)+left] for column in transform['columns']]
                     if any(v in (None,'') for v in values):raise ValueError('MISSING_TRANSFORM_INPUT')
@@ -286,20 +336,24 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                         record[field]=product
                     else:raise ValueError('UNSUPPORTED_TRANSFORM')
                 for field in QTY_FIELDS&set(record):
+                    active_field=field
                     control=controls.setdefault(field,{**{k:Decimal(0) for k in ('source','accepted','rejected','excluded','duplicate')},'unquantified_records':0})
                     if record[field] in (None,''):control['unquantified_records']+=1;continue
                     try:value=parse_number(record[field],options)
                     except ValueError:control['unquantified_records']+=1;raise
                     raw_fields[field]=value;control['source']+=value
                 if 'quantity' in record and record['quantity'] not in (None,''):
+                    active_field='quantity'
                     try:raw_qty=parse_number(record['quantity'],options)
                     except ValueError:unquantified+=1;raise
                     totals['source_signed_quantity']+=raw_qty
                 elif 'quantity' in record:unquantified+=1
+                if record.pop('_reject_hidden',False):raise ValueError('HIDDEN_ROW_CONFIRMATION_REQUIRED: explicitly include or exclude hidden data rows')
                 exclude=options.get('exclude_contains',{})
-                if any(any(term.casefold() in str(record.get(field,'')).casefold() for term in terms) for field,terms in exclude.items()):
+                if record.pop('_exclude_hidden',False) or any(any(term.casefold() in str(record.get(field,'')).casefold() for term in terms) for field,terms in exclude.items()):
                     totals['excluded_records']+=1;totals['excluded_signed_quantity']+=raw_qty;classify('excluded');continue
                 for field in required:
+                    active_field=field
                     if selection.get('layout')=='wide' and field in ('quantity','period_start'):continue
                     if record.get(field) in (None,''):raise ValueError(f'MISSING_{field.upper()}: missing values/formula caches are not zero')
                 for field in ('sku_id','supplier_id','location_id','source_event_id','linked_event_id','po_line_id','receipt_id','commitment_id','movement_id'):
@@ -307,6 +361,7 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                         value=record[field]
                         if value is None or value=='':
                             record[field]=None;continue
+                        if isinstance(value,bool):raise ValueError('INVALID_IDENTIFIER: boolean is not an exact product/entity ID')
                         if isinstance(value,(int,float)):
                             dataset.warnings.append({'severity':'WARNING','code':'NUMERIC_IDENTIFIER','message':'Numeric identifiers may have lost leading zeros','source_ref':ref,'sku_id':str(record.get('sku_id',''))})
                             value=str(int(value)) if value==int(value) else str(value)
@@ -318,15 +373,24 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                     if options.get('single_location_confirmed') is not True:raise ValueError('LOCATION_CONFIRMATION_REQUIRED')
                     record['location_id']=options.get('single_location_id','default')
                     if not record['location_id']:raise ValueError('EMPTY_LOCATION_ID')
+                source_zone=record.get('business_timezone') or record.get('timezone') or options.get('timezone','UTC')
+                ZoneInfo(source_zone)
+                row_options={**options,'timezone':source_zone}
                 for field,value in list(record.items()):
+                    active_field=field
                     if value in (None,''):
                         record[field]=None;continue
-                    if field in DATE_FIELDS:record[field]=parse_date(value,options)
+                    if field in DATE_FIELDS:record[field]=parse_date(value,row_options)
+                    elif field=='week_start':record[field]=quanta(parse_number(value,options),field)
                     elif field=='currency':record[field]=currency_code(value)
                     elif field in QTY_FIELDS:
-                        factor=options.get('quantity_factors',{}).get(field,1)
-                        record[field]=quanta(parse_number(value,options)*decimal(factor),field)
+                        factor=decimal(options.get('quantity_factors',{}).get(field,1))
+                        if factor<=0:raise ValueError('INVALID_UOM_CONVERSION: quantity conversion factors must be positive')
+                        record[field]=quanta(parse_number(value,options)*factor,field)
                     elif field in MONEY_FIELDS:record[field]=str(decimal(parse_number(value,options),field))
+                    elif field in JSON_FIELDS and isinstance(value,str):
+                        try:record[field]=json.loads(value)
+                        except (ValueError,TypeError) as exc:raise ValueError('INVALID_JSON_FIELD: '+field+' requires an explicit JSON list or object') from exc
                     elif field in BOOL_FIELDS:
                         if str(value).casefold() not in ('true','false','1','0'):raise ValueError('Explicit boolean required for '+field)
                         record[field]=str(value).casefold() in ('true','1')
@@ -343,18 +407,23 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                     for column,period in selection.get('period_columns',{}).items():
                         if column not in names:raise ValueError('Wide period header changed')
                         value=row[names.index(column)+left]
-                        if value in (None,''):raise ValueError('MISSING_WIDE_QUANTITY: blank period is not zero')
+                        if value in (None,''):
+                            unquantified+=1
+                            raise ValueError('MISSING_WIDE_QUANTITY: blank period is not zero')
                         number=parse_number(value,options)
                         totals['source_signed_quantity']+=number
                         raw_qty+=number
-                        expanded.append({**record,'period_start':parse_date(period,options),'quantity':number})
+                        expanded.append({**record,'period_start':parse_date(period,row_options),'quantity':number})
                     if not expanded:raise ValueError('Confirm wide date-column mapping')
                 pending=[];pending_ids={};duplicate=False
                 for output in expanded:
                     output=deepcopy(output);output['source_refs']=[ref]
+                    output['source_details']=[{'source_name':table['source_name'],'sha256':table['source_sha256'],'sheet':selection['sheet'],'row':row_number,
+                        'columns':{field:f'{get_column_letter(position+1)}{row_number}' for field,position in positions.items()}}]
                     if 'quantity' in output:
                         quantity=parse_number(output.pop('quantity'),options)
                         factor=decimal(options.get('uom_conversions',{}).get(str(output.get('uom','')),options.get('quantity_factor',1)))
+                        if factor<=0:raise ValueError('INVALID_UOM_CONVERSION: quantity conversion factors must be positive')
                         scale=quanta(options.get('quantity_scale',1),'quantity_scale',positive=True)
                         signed=quantity*factor*scale
                         if signed!=signed.to_integral_value():raise ValueError('UOM_UNRESOLVED: quantity is not exact base quanta')
@@ -366,21 +435,25 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                                 kind='RETURN'
                             if kind not in ('SALE','RETURN','CANCEL','CORRECTION'):raise ValueError('UNKNOWN_EVENT_TYPE')
                             output.update(event_type=kind,qty_base=quanta(abs(signed)),source_signed_quantity=str(quantity),source_system=options.get('source_system','default'),
-                                frequency=options.get('frequency','W'),coverage=options.get('complete_extract') is True,
-                                business_timezone=options.get('timezone','UTC'),week_start=int(options.get('week_start',0)))
+                                frequency=output.get('frequency') or options.get('frequency','W'),coverage=output.get('coverage') if output.get('coverage') is not None else options.get('complete_extract') is True,
+                                business_timezone=source_zone,week_start=output.get('week_start',int(options.get('week_start',0))))
                             if kind=='CANCEL' and not output.get('linked_event_id'):raise ValueError('CANCEL_LINK_REQUIRED')
                             if kind=='CORRECTION':raise ValueError('Corrections require explicit replacement records; automatic accounting is unsupported')
                         elif target=='demand_periods':
-                            output.update(fulfilled_sales=quanta(signed),frequency=options.get('frequency','W'),coverage=options.get('complete_extract') is True,
-                                          business_timezone=options.get('timezone','UTC'),availability_state=output.get('availability_state','UNKNOWN_AVAILABILITY'))
-                            start,stop=_period(output['period_start'],output['frequency'],int(options.get('week_start',0)),options.get('timezone','UTC'))
+                            output.update(fulfilled_sales=quanta(signed),frequency=output.get('frequency') or options.get('frequency','W'),coverage=output.get('coverage') if output.get('coverage') is not None else options.get('complete_extract') is True,
+                                          business_timezone=source_zone,availability_state=output.get('availability_state') or 'UNKNOWN_AVAILABILITY')
+                            start,stop=_period(output['period_start'],output['frequency'],int(output.get('week_start',options.get('week_start',0))),source_zone)
                             if timestamp(start)!=timestamp(output['period_start']):raise ValueError('UNALIGNED_PERIOD: use a confirmed period-start date')
                             output.update(period_start=start,period_end=stop)
                         else:output['qty_base']=quanta(abs(signed))
+                    contract_issues=validate_record(target,output)
+                    if contract_issues:
+                        first_issue=contract_issues[0];active_field=first_issue.field
+                        raise ValueError(first_issue.code+': '+first_issue.message)
                     event_id=output.get('source_event_id') if target=='sales_events' else None
                     if event_id:
                         key=(options.get('source_system','default'),event_id)
-                        semantic={k:v for k,v in output.items() if k!='source_refs'}
+                        semantic={k:v for k,v in output.items() if k not in ('source_refs','source_details')}
                         if key in ids:
                             if ids[key]!=semantic:raise ValueError('EVENT_ID_CONFLICT')
                             duplicate=True;continue
@@ -393,23 +466,36 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                     dataset[target].extend(pending);ids.update(pending_ids)
                     totals['accepted_records']+=1;totals['accepted_signed_quantity']+=raw_qty
                     classify('accepted')
-            except (ValueError,TypeError,KeyError,IndexError) as exc:
+            except (ValueError,TypeError,KeyError,IndexError,OverflowError) as exc:
                 totals['rejected_records']+=1;totals['rejected_signed_quantity']+=raw_qty
                 classify('rejected')
+                issue_known=None
+                try:
+                    raw_known=record.get('known_at')
+                    if raw_known:issue_known=parse_date(raw_known,options)
+                    elif target=='demand_periods' and record.get('period_start'):
+                        _,issue_known=_period(parse_date(record['period_start'],options),record.get('frequency') or options.get('frequency','W'),int(options.get('week_start',0)),record.get('business_timezone') or options.get('timezone','UTC'))
+                    else:
+                        raw_known=next((record.get(f) for f in ('event_at','receipt_at','order_at','as_of','effective_from','due_at') if record.get(f)),None)
+                        if raw_known:issue_known=parse_date(raw_known,options)
+                except (ValueError,TypeError,KeyError):pass
                 error_location=record.get('location_id') or (options.get('single_location_id') if options.get('single_location_confirmed') is True else '')
                 dataset.warnings.append({'severity':'ERROR','code':str(exc).split(':')[0],'message':str(exc),
-                    'table':target,'source_ref':ref,'sku_id':str(record.get('sku_id') or ''),'location_id':str(error_location or '')})
+                    'table':target,'source_ref':ref,'source_name':table['source_name'],'sheet':selection['sheet'],'row':row_number,'field':active_field,'known_at':issue_known,
+                    'column':get_column_letter(positions[active_field]+1)+str(row_number) if active_field in positions else '',
+                    'sku_id':str(record.get('sku_id') or ''),'location_id':str(error_location or '')})
         reconciliation={**totals,'source':table['source_name'],'sheet':table['sheet'],'target':target,
             'quantity_balanced':totals['source_signed_quantity']==sum(totals[k] for k in ('accepted_signed_quantity','rejected_signed_quantity','excluded_signed_quantity','duplicate_signed_quantity')),
             'unquantified_quantity_records':unquantified,'complete_quantity_reconciliation':unquantified==0,
-            'field_controls':controls,'record_counts_balanced':totals['source_records']==sum(totals[k] for k in ('accepted_records','rejected_records','excluded_records','duplicate_records'))}
+            'field_controls':controls,'records':record_details,'record_preview_limit_per_status':limits.preview_rows,
+            'record_preview_truncated':totals['source_records']>len(record_details),'record_counts_balanced':totals['source_records']==sum(totals[k] for k in ('accepted_records','rejected_records','excluded_records','duplicate_records'))}
         for field,values in controls.items():values['balanced']=values['source']==sum(values[k] for k in ('accepted','rejected','excluded','duplicate'))
         if not reconciliation['quantity_balanced']:
             dataset.warnings.append({'severity':'ERROR','code':'RECONCILIATION_FAILURE','message':'Source quantity does not reconcile','table':target})
         recon.append(serialize(reconciliation))
         dataset.provenance.append({'source_name':table['source_name'],'sha256':table['source_sha256'],
-            'reader':table['reader'],'mapping_version':'2.0','schema_fingerprint':fingerprint,'import_identity':identity,
-            'mapping':selection,'rules':options,'reconciliation':serialize(reconciliation)})
+            'reader':table['reader'],'mapping_version':selection.get('profile_version','2.0'),'schema_fingerprint':fingerprint,'import_identity':identity,
+            'mapping':selection,'rules':options,'profile_drift_review':drift,'compatibility_evidence':profile_evidence(table,selection,rules),'reconciliation':serialize(reconciliation)})
     _aggregate_events(dataset,rules)
     return dataset
 
@@ -434,12 +520,14 @@ def _aggregate_events(dataset,rules):
         key=(event['sku_id'],event['location_id'],start)
         row=grouped.setdefault(key,{'sku_id':key[0],'location_id':key[1],'period_start':start,'period_end':end,
             'frequency':frequency,'fulfilled_sales':0,'returns':0,'coverage':event.get('coverage',rules.get('complete_extract') is True),
-            'availability_state':'UNKNOWN_AVAILABILITY','source_refs':[],'known_at':event.get('known_at') or event['event_at'],
+            'availability_state':'UNKNOWN_AVAILABILITY','source_refs':[],'source_details':[],'known_at':event.get('known_at') or event['event_at'],
             'derived_from_events':True,'business_timezone':event.get('business_timezone',rules.get('timezone','UTC'))})
+        row['coverage']=row['coverage'] and event.get('coverage',rules.get('complete_extract') is True)
         key=(event.get('source_system','default'),event.get('source_event_id'))
         if event['event_type']=='SALE':row['fulfilled_sales']+=max(0,event['qty_base']-cancellations.get(key,0))
         else:row['returns']+=event['qty_base']
         row['source_refs'].extend(event['source_refs'])
+        row['source_details'].extend(event.get('source_details',[]))
         row['known_at']=max(row['known_at'],event.get('known_at') or event['event_at'],cancel_known.get(key,''))
     dataset['demand_periods'].extend(grouped.values())
     for row in dataset['demand_periods']:
@@ -464,7 +552,7 @@ def _aggregate_events(dataset,rules):
     for row in dataset['demand_periods']:
         if not any(p['sku_id']==row['sku_id'] for p in dataset['products']):
             dataset['products'].append({'sku_id':row['sku_id'],'sku_raw':row.get('sku_raw',row['sku_id']),
-                'base_uom':rules.get('base_uom','UNCONFIRMED'),'quantity_scale':rules.get('quantity_scale',1)})
+                'base_uom':rules.get('base_uom','UNCONFIRMED'),'quantity_scale':rules.get('quantity_scale',1),'dimension_inferred':True})
         if not any(p['location_id']==row['location_id'] for p in dataset['locations']):
-            dataset['locations'].append({'location_id':row['location_id'],'timezone':rules.get('timezone','UTC')})
+            dataset['locations'].append({'location_id':row['location_id'],'timezone':row.get('business_timezone',rules.get('timezone','UTC')),'dimension_inferred':True})
     dataset['demand_periods'].sort(key=lambda r:(r['sku_id'],r['location_id'],r['period_start']))

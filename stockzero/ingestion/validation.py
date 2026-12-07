@@ -3,6 +3,7 @@ from copy import deepcopy
 from datetime import timedelta
 from stockzero.domain.schemas import CanonicalDataset,Issue,QualityReport,quanta,timestamp,series_key
 from .pipeline import _aggregate_events
+from stockzero.domain.contracts import validate_contracts, validate_record
 
 AVAILABILITY={'OBSERVED_AVAILABLE','OBSERVED_STOCKOUT','SUSPECTED_STOCKOUT','UNKNOWN_AVAILABILITY'}
 
@@ -63,14 +64,26 @@ def latest_snapshot(records,sku,location,as_of):
 def validate_dataset(dataset,mode='forecast',as_of=None,confirmed_absence=(),max_snapshot_age_days=7,settings=None):
     if mode not in ('forecast','basic','advanced'):raise ValueError('Mode must be forecast, basic or advanced')
     cutoff=timestamp(as_of); report=QualityReport(mode,cutoff.isoformat())
+    report.issues.extend(validate_contracts(dataset, cutoff))
+    # Report malformed canonical fields before timestamp/ledger helpers consume them.
+    # The invalid rows never become inferred zeros or successful plan inputs.
+    dataset=CanonicalDataset(tables={table:[row for row in records if not validate_record(table,row)]
+        for table,records in dataset.tables.items()}, provenance=dataset.provenance,
+        warnings=dataset.warnings, assumptions=dataset.assumptions)
     for issue in dataset.warnings:
         if isinstance(issue,str):issue={'severity':'WARNING','code':'IMPORT_NOTE','message':issue}
-        if issue.get('known_at') and timestamp(issue['known_at'])>cutoff:continue
+        if not isinstance(issue,dict) or issue.get('severity') not in ('ERROR','WARNING','INFO') or not isinstance(issue.get('code'),str) or not isinstance(issue.get('message'),str):
+            report.issues.append(Issue('ERROR','INVALID_IMPORT_ISSUE','Import issue metadata has invalid severity/code/message'));continue
+        try:
+            if issue.get('known_at') and timestamp(issue['known_at'])>cutoff:continue
+        except (ValueError,TypeError):
+            report.issues.append(Issue('ERROR','INVALID_IMPORT_ISSUE','Import issue has malformed known_at timestamp'));continue
         report.issues.append(Issue(**{k:v for k,v in issue.items() if k in Issue.__dataclass_fields__}))
     periods=demand_as_of(dataset,cutoff)
     keys={(r['sku_id'],r['location_id']) for r in periods}
     keys.update((r['sku_id'],r['location_id']) for r in known_rows(dataset['inventory_snapshots'],cutoff,'as_of'))
     keys.update((r['sku_id'],r['location_id']) for r in effective_rows(dataset['supplier_items'],cutoff) if r.get('location_id'))
+    keys.update((i.sku_id,i.location_id) for i in report.issues if i.sku_id and i.location_id)
     if not keys:report.issues.append(Issue('ERROR','NO_SERIES','No product/location demand series was supplied'))
     for sku,location in sorted(keys):
         def add(severity,code,message):report.issues.append(Issue(severity,code,message,sku_id=sku,location_id=location))
@@ -122,8 +135,11 @@ def validate_dataset(dataset,mode='forecast',as_of=None,confirmed_absence=(),max
             for table in ('purchase_order_lines','customer_commitments'):
                 if not dataset[table] and table not in confirmed_absence:
                     add('ERROR','ABSENCE_CONFIRMATION_REQUIRED','Confirm absence or import '+table);ready=False
-            for order in known_rows(dataset['purchase_order_lines'],cutoff,'order_at'):
+            dated_receipts=known_rows(dataset['receipts'],cutoff,'receipt_at')
+            for order in latest_versions(dataset['purchase_order_lines'],'po_line_id',cutoff,'order_at'):
                 if (order['sku_id'],order['location_id'])!=(sku,location) or order.get('status') in ('CANCELLED','CLOSED'):continue
+                accounted=sum(quanta(r['accepted_qty'])+quanta(r.get('closure_qty') or 0) for r in dated_receipts if r['po_line_id']==order['po_line_id'])+quanta(order.get('cancelled_qty') or 0)
+                if accounted>=quanta(order['ordered_qty']):continue
                 if not order.get('eta') or timestamp(order['eta'])<cutoff:
                     dated=False;add('WARNING','UNCERTAIN_RECEIPT_DATE','An open order is overdue or undated; it is not counted as on-time supply')
             product=next((p for p in dataset['products'] if p['sku_id']==sku),{})

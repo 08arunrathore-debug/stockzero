@@ -82,6 +82,11 @@ class Issue:
     source_ref: str = ''
     sku_id: str = ''
     location_id: str = ''
+    field: str = ''
+    source_name: str = ''
+    sheet: str = ''
+    row: int | None = None
+    column: str = ''
 
 
 @dataclass
@@ -106,12 +111,14 @@ class CanonicalDataset:
     schema_version: str = '2.0'
 
     def __post_init__(self):
-        if self.schema_version != '2.0' or set(self.tables) - set(TABLES):
+        if self.schema_version != '2.0' or not isinstance(self.tables,dict) or set(self.tables) - set(TABLES):
             raise ValueError('Unsupported schema version or canonical table')
+        if any(not isinstance(value,list) for value in (self.provenance,self.warnings,self.assumptions)):
+            raise ValueError('Provenance, warnings and assumptions must be lists')
         for name in TABLES:
             self.tables.setdefault(name, [])
-            if not isinstance(self.tables[name], list):
-                raise ValueError(f'{name} must contain records')
+            if not isinstance(self.tables[name], list) or any(not isinstance(row, dict) for row in self.tables[name]):
+                raise ValueError(f'{name} must contain record objects')
 
     def __getitem__(self, name):
         return self.tables[name]
@@ -125,4 +132,6 @@ class CanonicalDataset:
 
     @classmethod
     def from_dict(cls, value):
-        return cls(**value)
+        if not isinstance(value,dict):raise ValueError('Canonical dataset must be an object')
+        try:return cls(**value)
+        except TypeError as exc:raise ValueError('Unsupported canonical dataset fields') from exc

@@ -107,7 +107,7 @@ def _read_tables(source,settings=None,limits=None,preview=False):
         rows=_check_rows(reader,limits)
         if rows and any(len(r)!=len(rows[0]) for r in rows):
             raise ValueError('RAGGED_CSV: malformed rows are never silently skipped')
-        tables.append({'sheet':'CSV','rows':rows,'hidden':False,'merged_ranges':[],
+        tables.append({'sheet':'CSV','rows':rows,'hidden':False,'merged_ranges':[],'hidden_rows':[],'hidden_columns':[],
                        'settings':{'encoding':encoding,'delimiter':delimiter}})
     elif suffix=='.xlsx':
         if not openpyxl.xml.DEFUSEDXML:
@@ -135,7 +135,7 @@ def _read_tables(source,settings=None,limits=None,preview=False):
                         raise ValueError('CELL_RESOURCE_LIMIT')
                     rows.append(values)
                 tables.append({'sheet':sheet.title,'rows':rows,'hidden':sheet.sheet_state!='visible',
-                               'merged_ranges':[],'settings':{}})
+                               'merged_ranges':[],'hidden_rows':[],'hidden_columns':[],'settings':{}})
         finally:workbook.close()
         # XML scan is streaming and bounded by the verified ZIP limits.
         with zipfile.ZipFile(BytesIO(data)) as archive:
@@ -150,9 +150,7 @@ def _read_tables(source,settings=None,limits=None,preview=False):
                 if not entry.startswith('xl/'):raise ValueError('UNSAFE_WORKSHEET_RELATIONSHIP')
                 entries[node.attrib['name']]=entry
             for index,table in enumerate(tables,1):
-                if preview:
-                    table['metadata_partial']=True
-                    continue
+                table['metadata_partial']=False
                 entry=entries.get(table['sheet'])
                 if entry not in archive.namelist():continue
                 formula_count=0
@@ -160,6 +158,14 @@ def _read_tables(source,settings=None,limits=None,preview=False):
                     for _,element in ElementTree.iterparse(stream,events=('end',)):
                         tag=element.tag.rsplit('}',1)[-1]
                         if tag=='mergeCell':table['merged_ranges'].append(element.attrib.get('ref'))
+                        if tag=='row' and element.attrib.get('hidden') in ('1','true'):
+                            number=int(element.attrib['r'])
+                            if number>limits.rows:raise ValueError('TABLE_DIMENSION_LIMIT')
+                            table['hidden_rows'].append(number)
+                        if tag=='col' and element.attrib.get('hidden') in ('1','true'):
+                            first,last=int(element.attrib['min']),int(element.attrib['max'])
+                            if first<1 or last>16384 or first>last:raise ValueError('INVALID_COLUMN_METADATA')
+                            table['hidden_columns'].extend(range(first,last+1))
                         if tag=='f':formula_count+=1
                         element.clear()
                 table['formula_count']=formula_count
@@ -186,7 +192,11 @@ def _read_tables(source,settings=None,limits=None,preview=False):
                             if value==int(value) and re.fullmatch('0{2,}',fmt):value=str(int(value)).zfill(len(fmt))
                         values.append(value)
                     rows.append(values)
-                tables.append({'sheet':sheet.name,'rows':rows,'hidden':sheet.visibility!=0,'merged_ranges':list(sheet.merged_cells),'settings':{}})
+                from openpyxl.utils.cell import get_column_letter
+                merged=[f'{get_column_letter(c1+1)}{r1+1}:{get_column_letter(c2)}{r2}' for r1,r2,c1,c2 in sheet.merged_cells]
+                tables.append({'sheet':sheet.name,'rows':rows,'hidden':sheet.visibility!=0,'merged_ranges':merged,
+                    'hidden_rows':[r+1 for r,info in sheet.rowinfo_map.items() if info.hidden],
+                    'hidden_columns':[c+1 for c,info in sheet.colinfo_map.items() if info.hidden],'settings':{},'metadata_partial':False})
         finally:book.release_resources()
     for table in tables:
         table.update(source_name=name,source_sha256=digest,source_bytes=len(data),reader=suffix[1:],preview_only=preview)
