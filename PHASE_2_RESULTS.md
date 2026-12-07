@@ -87,3 +87,5 @@ Full Phase 2 completion still requires the technical gates in [the progress tabl
 Publication CI [47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded on `f4416bb`: Linux257 tests/native export/core advisory checks, Windows6 tests and installation/CLI/worker smoke. [Structured platform evidence](validation/phase2_completion/ci.json) records the observed scope.
 
 A subsequent opening-snapshot consistency check fixed double subtraction of unusable/reserved metadata from already-available stock in counterfactual simulation. The258-test count above includes the hand-calculated live/simulation/replay reference; the22-input/native reproducer was rerun after that correction. Earlier CI evidence remains correctly bound to its original commit.
+
+After the available-stock correction, [run47846103269](https://github.com/08arunrathore-debug/stockzero/actions/runs/47846103269) succeeded on `e7869a2`: Linux258 tests in52.150s, native export, CLI/worker and core advisory checks; Windows installation,6 selected tests and CLI/worker smoke. The scope limitations above remain.

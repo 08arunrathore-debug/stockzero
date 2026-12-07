@@ -29,3 +29,5 @@ Status vocabulary: VERIFIED_SUPPORTED_SCOPE means implemented behavior passed it
 Executed final local suite: **258 tests passed**, zero failures/skips, in52.506s using a newly installed Linux lockfile environment. GitHub/platform observations are tracked in the final report.
 
 Observed publication CI: [run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded for implementation `f4416bb`: Linux257 full tests/native export/core advisory checks, and Windows6 tests plus installation/CLI/worker smoke. This does not close full Windows-native/macOS/GUI certification or P10/P16 gates.
+
+After the available-stock correction, [run47846103269](https://github.com/08arunrathore-debug/stockzero/actions/runs/47846103269) succeeded on `e7869a2`: Linux258 tests in52.150s, native export, CLI/worker and core advisory checks; Windows installation,6 selected tests and CLI/worker smoke. The scope limitations above remain.

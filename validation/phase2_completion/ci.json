@@ -1,12 +1,12 @@
 {
-  "commit": "f4416bb91535e9c8edfd89bf816f85474cc87f48",
-  "run_id": 47843046376,
-  "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376",
+  "commit": "e7869a276f0ad4c89d7998ac191b1a50d44025d7",
+  "run_id": 47846103269,
+  "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/47846103269",
   "status": "completed",
   "conclusion": "success",
   "linux": {
-    "tests": 257,
-    "seconds": 35.45,
+    "tests": 258,
+    "seconds": 52.15,
     "native_libreoffice": "passed",
     "dependency_audit": {
       "status": "NO_INDEXED_MATCHES",
@@ -16,14 +16,21 @@
   },
   "windows": {
     "tests": 6,
-    "seconds": 0.073,
+    "seconds": 0.072,
     "installation": "passed",
     "pip_check": "passed",
     "cli_worker_smoke": "passed"
   },
+  "prior_verified_runs": [
+    {
+      "commit": "f4416bb91535e9c8edfd89bf816f85474cc87f48",
+      "run_id": 47843046376,
+      "conclusion": "success"
+    }
+  ],
   "jobs": [
     {
-      "id": 146711459479,
+      "id": 146722160219,
       "name": "windows-smoke",
       "status": "completed",
       "conclusion": "success",
@@ -91,7 +98,7 @@
       ]
     },
     {
-      "id": 146711460052,
+      "id": 146722160949,
       "name": "linux",
       "status": "completed",
       "conclusion": "success",
