@@ -52,3 +52,5 @@ Fresh Linux lockfile installation, pip check, deterministic tests and platform C
 ```
 
 Worker timeout, memory cancellation, parent exit and temporary cleanup remain separate acceptance checks. Benchmarks are generated synthetic operating workloads; they do not measure forecast quality or customer value.
+
+Platform observation: [publication run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) passed Linux full tests/native fixture export and Windows installation/CLI/worker smoke. Those runner checks are separate from this laptop CPU benchmark.

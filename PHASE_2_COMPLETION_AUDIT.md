@@ -52,3 +52,5 @@ Dependencies: existing locked CPU PyTorch/TabICL; native forecast extras remain 
 The baseline GitHub success was subsequently independently fetched through the connected GitHub tool, avoiding the unauthenticated rate limit. Final tests, new public data, benchmark/CI evidence and unresolved scopes are recorded in [the final report](PHASE_2_FINAL_REPORT.md). No unsupported customer readiness claim closes the open gates.
 
 Final fresh-install regression: **257 tests passed in43.689s**, zero failures/skips. This adds61 independent completion tests to the196-test baseline. Linux source compilation, AST checks, pip consistency, CLI/worker smoke and the22-case/native release reproducer also passed. Full recorded evidence is linked from the final report.
+
+Publication verification: implementation `f4416bb` was pushed without environments/weights/raw artifacts; [GitHub run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) succeeded on Linux and Windows smoke. The final report and structured CI evidence record exact scope; no configured-only test is represented as execution.

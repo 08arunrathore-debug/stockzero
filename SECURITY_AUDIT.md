@@ -40,3 +40,5 @@ CI now includes Linux full tests/native export/security and Windows Python3.14 i
 ## Data handling
 
 Raw customer rows are not intentionally logged by the new workers. Canonical records and complete local error details remain on the operator's computer; invalid identifiers or source locations can appear in actionable validation errors. Remove unrelated personal information before intake. The operator controls local history and exports. No supplier purchasing, ERP writes, paid service or mandatory cloud data flow was added.
+
+Observed CI: [run47843046376](https://github.com/08arunrathore-debug/stockzero/actions/runs/47843046376) completed successfully on implementation `f4416bb`. Both Linux full checks and Windows installation/CLI/export/worker smoke passed. Linux core-only OSV audit returned NO_INDEXED_MATCHES for61 packages/62 queries; the local core+forecast-extra inventory above covers72 packages/73 queries. Windows native spreadsheet/ACL/full-suite and macOS claims remain unverified.
