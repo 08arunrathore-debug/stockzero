@@ -23,6 +23,8 @@ class SupplierRule:
     confirmed: bool = False
     policy_version: str = '2.0'
     purchase_unit_price: Decimal | None = None
+    price_tiers: tuple = ()
+    price_tier_scope: str = 'order_total'
 
     def __post_init__(self):
         for name in ('pack_size','order_multiple','purchase_to_base'):
@@ -40,6 +42,24 @@ class SupplierRule:
             object.__setattr__(self,'purchase_unit_price',decimal(self.purchase_unit_price,'purchase_unit_price'))
             if self.unit_price is None:raise ValueError('Supply the display base price together with the original purchase-unit price')
             object.__setattr__(self,'unit_price',self.purchase_unit_price/self.purchase_to_base)
+        if self.price_tier_scope!='order_total':
+            raise ValueError('Only explicit all-units order_total price tiers are supported')
+        tiers=[];previous=0
+        previous_price=Fraction(self.purchase_unit_price)/self.purchase_to_base if self.purchase_unit_price is not None else (Fraction(self.unit_price) if self.unit_price is not None else None)
+        for tier in self.price_tiers:
+            if not isinstance(tier,dict) or set(tier)-{'min_qty','unit_price','purchase_unit_price'}:
+                raise ValueError('Price tiers require min_qty and one explicit price basis')
+            threshold=quanta(tier.get('min_qty'),'price tier min_qty',positive=True)
+            if threshold<=previous:raise ValueError('Price tier thresholds must be strictly increasing')
+            if ('unit_price' in tier)==('purchase_unit_price' in tier):
+                raise ValueError('Price tiers require exactly one base or purchase-unit price')
+            field='unit_price' if 'unit_price' in tier else 'purchase_unit_price'
+            price=decimal(tier[field],'tier price')
+            fraction=Fraction(price)/(self.purchase_to_base if field=='purchase_unit_price' else 1)
+            if previous_price is None:raise ValueError('A base contract price is required below the first tier')
+            if fraction>previous_price:raise ValueError('Quantity-discount prices must not increase')
+            tiers.append({'min_qty':threshold,field:price});previous=threshold;previous_price=fraction
+        object.__setattr__(self,'price_tiers',tuple(tiers))
         for name in ('allow_split','confirmed'):
             if not isinstance(getattr(self,name),bool):
                 raise ValueError(f'{name} must be explicit boolean')
@@ -84,18 +104,44 @@ class OrderDecision:
         return serialize(self)
 
 
-def unit_price_fraction(rule):
-    if rule.purchase_unit_price is not None:return Fraction(rule.purchase_unit_price)/rule.purchase_to_base
-    return Fraction(rule.unit_price) if rule.unit_price is not None else None
+def unit_price_fraction(rule,quantity=0):
+    price=Fraction(rule.purchase_unit_price)/rule.purchase_to_base if rule.purchase_unit_price is not None else (Fraction(rule.unit_price) if rule.unit_price is not None else None)
+    for tier in getattr(rule,'price_tiers',()):
+        if quantity<tier['min_qty']:break
+        price=Fraction(tier['unit_price']) if 'unit_price' in tier else Fraction(tier['purchase_unit_price'])/rule.purchase_to_base
+    return price
+
+
+def affordable_quantity(rule,budget,upper,step=1):
+    """All-units discounts make cost nonmonotone at breakpoints; inspect each tier."""
+    best=0;thresholds=[0,*[t['min_qty'] for t in rule.price_tiers],upper+1]
+    for index,begin in enumerate(thresholds[:-1]):
+        end=min(upper,thresholds[index+1]-1)
+        if begin>end:continue
+        price=unit_price_fraction(rule,begin)
+        candidate=end if not price else min(end,int(Fraction(budget)//price))
+        candidate=candidate//step*step
+        if candidate>=begin:best=max(best,candidate)
+    return best
 
 
 def quantity_cost(rule,quantity):
-    price=unit_price_fraction(rule)
+    price=unit_price_fraction(rule,quantity)
     if price is None:return None
     amount=price*quantity;denominator=amount.denominator
     for factor in (2,5):
         while denominator%factor==0:denominator//=factor
     if denominator!=1:raise ValueError('NONTERMINATING_MONEY_AMOUNT: confirm a compatible purchase lot or explicit money rounding policy')
+    with localcontext() as context:
+        context.prec=max(64,len(str(abs(amount.numerator)))+len(str(amount.denominator))+8)
+        return Decimal(amount.numerator)/Decimal(amount.denominator)
+
+
+def effective_purchase_unit_price(rule,quantity):
+    """Selected all-units tier price, expressed per displayed purchase unit."""
+    price=unit_price_fraction(rule,quantity)
+    if price is None:return None
+    amount=price*rule.purchase_to_base
     with localcontext() as context:
         context.prec=max(64,len(str(abs(amount.numerator)))+len(str(amount.denominator))+8)
         return Decimal(amount.numerator)/Decimal(amount.denominator)
@@ -113,8 +159,10 @@ def constrain_order(requirement, supplier_rule, context=None):
 
     def result(lines,status,extra=()):
         quantity=sum(lines)
+        price=unit_price_fraction(rule,quantity)
+        display_price=Decimal(price.numerator)/Decimal(price.denominator) if price is not None else None
         return OrderDecision(need,quantity,lines,Decimal(quantity)/rule.purchase_to_base,
-            rule.purchase_uom,rule.supplier_id,rule.unit_price,rule.currency,
+            rule.purchase_uom,rule.supplier_id,display_price,rule.currency,
             quantity_cost(rule,quantity),
             status,list(dict.fromkeys([*reasons,*extra])),max(Decimal(0),need-quantity),
             max(Decimal(0),Decimal(quantity)-max(Decimal(0),need)),rule.policy_version)
@@ -155,8 +203,8 @@ def constrain_order(requirement, supplier_rule, context=None):
         if rule.unit_price is None:
             return result([],'BLOCKED',['UNKNOWN_PRICE_FOR_BUDGET'])
         budget=decimal(context.budget,'budget')
-        if rule.unit_price>0:
-            limits.append((int(Fraction(budget)//unit_price_fraction(rule)),'BUDGET_LIMIT'))
+        if quantity_cost(rule,wanted)>budget:
+            limits.append((affordable_quantity(rule,budget,wanted,step),'BUDGET_LIMIT'))
     cap=min([wanted,*[value for value,_ in limits]])//step*step
     exceeded=[code for value,code in limits if wanted>value]
     if exceeded:

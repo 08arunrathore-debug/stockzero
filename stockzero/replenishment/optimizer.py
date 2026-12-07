@@ -13,7 +13,7 @@ from scipy.optimize import Bounds,LinearConstraint,milp
 from scipy.sparse import lil_matrix
 
 from stockzero.domain.schemas import decimal,quanta,serialize,currency_code
-from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision
+from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision,quantity_cost
 
 
 @dataclass
@@ -71,6 +71,7 @@ def verify_allocation(items,selected,budgets,supplier_policies):
         config=supplier_policies.get(group,{})
         minimum=decimal(config.get('min_value',0));fee=decimal(config.get('fixed_fee',0))
         if value<minimum:errors.append('SUPPLIER_MINIMUM_VALUE')
+        if config.get('max_value') is not None and value>decimal(config['max_value']):errors.append('SUPPLIER_MAXIMUM_VALUE')
         currency=group.rsplit('|',1)[1];totals[currency]=totals.get(currency,Decimal(0))+fee
     for currency,maximum in budgets.items():
         if totals.get(currency,Decimal(0))>decimal(maximum):errors.append('CURRENCY_BUDGET')
@@ -86,14 +87,19 @@ def _limits(budgets,policies):
     for group,value in policies.items():
         supplier,code=group.rsplit('|',1);key=supplier+'|'+currency_code(code)
         if key in clean_policies:raise ValueError('DUPLICATE_SUPPLIER_CURRENCY_POLICY')
+        if not isinstance(value,dict) or set(value)-{'min_value','max_value','fixed_fee'}:
+            raise ValueError('UNSUPPORTED_SUPPLIER_POLICY: supported fields are min_value, max_value, fixed_fee')
+        for amount in value.values():decimal(amount)
         clean_policies[key]=value
     return clean_budgets,clean_policies
 
 
-def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit=None,time_limit=5,solver=None):
+def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit=None,time_limit=5,solver=None,objective_mode='utility'):
     if not utility_unit:raise ValueError('COMMON_UTILITY_UNIT_REQUIRED: do not compare different currencies as one cost')
     if not math.isfinite(time_limit) or not 0<time_limit<=60:raise ValueError('Time limit must be in (0,60] seconds')
     budgets,supplier_policies=_limits(budgets or {},supplier_policies or {});prepared=_prepare(items)
+    if objective_mode not in ('utility','expected_cost'):raise ValueError('UNKNOWN_ALLOCATION_OBJECTIVE')
+    if objective_mode=='expected_cost' and len({i['rule'].currency for i in prepared})!=1:raise ValueError('EXPECTED_COST_REQUIRES_ONE_CURRENCY')
     columns=[]
     for i,item in enumerate(prepared):
         for candidate in item['candidates']:columns.append((i,candidate))
@@ -109,6 +115,8 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
         config=supplier_policies.get(group,{})
         costs={n:float(c['cost']) for n,(i,c) in enumerate(columns) if c['quantity'] and f"{prepared[i]['rule'].supplier_id}|{prepared[i]['rule'].currency}"==group}
         add({**costs,gi:-float(decimal(config.get('min_value',0)))},0,np.inf)
+        if config.get('max_value') is not None:
+            add(costs,-np.inf,float(decimal(config['max_value'])))
     for currency,budget in budgets.items():
         costs={n:float(c['cost']) for n,(i,c) in enumerate(columns) if prepared[i]['rule'].currency==currency}
         costs.update({gi:float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0))) for group,gi in group_indices.items() if group.rsplit('|',1)[1]==currency})
@@ -118,10 +126,12 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
         for c,value in coefficients.items():matrix[r,c]=value
     objective=np.zeros(nvars)
     for n,(_,candidate) in enumerate(columns):objective[n]=-float(candidate['score'])
+    if objective_mode=='expected_cost':
+        for group,gi in group_indices.items():objective[gi]=float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)))
     result=(solver or milp)(objective,integrality=np.ones(nvars),bounds=Bounds(np.zeros(nvars),np.ones(nvars)),
         constraints=LinearConstraint(matrix.tocsr(),lower,upper),options={'time_limit':time_limit,'mip_rel_gap':0})
     diagnostic={'solver_status':int(result.status),'message':str(result.message),'utility_unit':utility_unit,
-                'candidate_count':len(columns),'optimality_scope':'supplied candidates only','time_limit_seconds':time_limit}
+                'candidate_count':len(columns),'optimality_scope':'supplied candidates only','time_limit_seconds':time_limit,'objective_mode':objective_mode}
     vector=getattr(result,'x',None)
     if result.status not in (0,1) or vector is None:
         return Allocation('NO_VERIFIED_SOLUTION',[],{},{},None,diagnostic)
@@ -132,5 +142,69 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
     if errors:
         diagnostic['verification_errors']=errors
         return Allocation('REJECTED_INVALID_INCUMBENT',[],{},{},None,diagnostic)
+    if objective_mode=='expected_cost':score=-score+sum(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)) for group in supplier_totals)
     return Allocation('OPTIMAL_WITHIN_CANDIDATES' if result.status==0 else 'VERIFIED_TIME_LIMIT_INCUMBENT',
                       selected,serialize(totals),serialize(supplier_totals),str(score),diagnostic)
+
+
+def scenario_expected_cost(projections,rule,quantity,settings):
+    """Explicit comparable incremental costs; no inferred margins or sales value.
+
+    Shortage penalties must exclude purchase cost/margin already counted by the
+    caller. Optional terminal credits are charged exactly once at horizon end.
+    """
+    if currency_code(settings['currency'])!=rule.currency:raise ValueError('EXPECTED_COST_CURRENCY_MISMATCH')
+    required=('holding_per_period','shortage_penalty','include_purchase_cost','cost_basis_confirmed')
+    if any(k not in settings for k in required) or settings['cost_basis_confirmed'] is not True:raise ValueError('EXPLICIT_COST_BASIS_CONFIRMATION_REQUIRED')
+    if not isinstance(settings['include_purchase_cost'],bool):raise ValueError('EXPLICIT_PURCHASE_COST_SETTING_REQUIRED')
+    mode=settings.get('shortage_mode','lost_sales');penalty=settings.get('backorder_penalty','once')
+    if mode not in ('lost_sales','backorder') or penalty not in ('once','age'):raise ValueError('UNKNOWN_EXPECTED_COST_ACCOUNTING')
+    holding=decimal(settings['holding_per_period']);shortage=decimal(settings['shortage_penalty'])
+    values=[]
+    for projection in projections:
+        ledger=projection['ledger']
+        if not ledger:raise ValueError('EXPECTED_COST_REQUIRES_PROJECTION')
+        cost=holding*sum(r['on_hand'] for r in ledger)
+        cost+=shortage*sum(r['lost_sales'] if mode=='lost_sales' else (r['backlog'] if penalty=='age' else r['newly_backordered']) for r in ledger)
+        cost+=decimal(settings.get('terminal_backlog_cost',0))*projection['ending_backlog']
+        cost-=decimal(settings.get('salvage_per_unit',0))*projection['ending_on_hand']
+        cost-=decimal(settings.get('pipeline_value_per_unit',0))*projection['ending_pipeline']
+        values.append(cost)
+    if not values:raise ValueError('EXPECTED_COST_REQUIRES_SCENARIOS')
+    return sum(values)/len(values)+(quantity_cost(rule,quantity) if settings['include_purchase_cost'] else Decimal(0))
+
+
+def generate_cost_candidates(rule,context,upper,project,settings,max_candidates=64):
+    """Bounded exact-feasible lots plus discount breakpoints, never global optimality."""
+    from math import lcm
+    maximum=quanta(max_candidates,'max_cost_candidates',positive=True)
+    if maximum<2 or maximum>256:raise ValueError('COST_CANDIDATE_RESOURCE_LIMIT')
+    upper=quanta(upper,'cost candidate upper quantity');step=lcm(rule.pack_size,rule.order_multiple)
+    lots=max(1,(upper+step-1)//step)
+    raw={0,upper,*[t['min_qty'] for t in rule.price_tiers]}
+    raw.update(int(v)*step for v in np.linspace(1,lots,min(lots,maximum-1)).astype(int))
+    quantities={0}
+    for quantity in sorted(raw):
+        candidate=constrain_order(quantity,rule,context)
+        if candidate.feasible_qty and not verify_decision(candidate,rule,context):quantities.add(candidate.feasible_qty)
+    if len(quantities)>maximum+len(rule.price_tiers)+1:raise ValueError('COST_CANDIDATE_RESOURCE_LIMIT')
+    return [{'quantity':q,'expected_cost':str(scenario_expected_cost(project(q),rule,q,settings))} for q in sorted(quantities)]
+
+
+def optimize_expected_cost(items,budgets=None,supplier_policies=None,*,time_limit=5):
+    """Separate monetary optimizations by currency; no implicit exchange rates."""
+    by_currency={}
+    for item in items:
+        code=currency_code(item['rule']['currency'])
+        clean={**item,'candidates':[{'quantity':c['quantity'],'score':str(-decimal(c['expected_cost'],nonnegative=False))} for c in item['candidates']]}
+        by_currency.setdefault(code,[]).append(clean)
+    budgets,policies=_limits(budgets or {},supplier_policies or {})
+    results=[]
+    for code,group in sorted(by_currency.items()):
+        results.append((code,optimize_candidates(group,{code:budgets[code]} if code in budgets else {},
+            {k:v for k,v in policies.items() if k.rsplit('|',1)[1]==code},utility_unit=f'{code} scenario expected cost',time_limit=time_limit,objective_mode='expected_cost')))
+    if any(not result.selected for _,result in results):return Allocation('NO_VERIFIED_SOLUTION',[],{},{},None,{'currency_runs':{c:r.to_dict() for c,r in results}})
+    return Allocation('OPTIMAL_WITHIN_CANDIDATES' if all(r.status=='OPTIMAL_WITHIN_CANDIDATES' for _,r in results) else 'VERIFIED_TIME_LIMIT_INCUMBENT',
+        [s for _,r in results for s in r.selected],{k:v for _,r in results for k,v in r.currency_totals.items()},
+        {k:v for _,r in results for k,v in r.supplier_totals.items()},None,
+        {'objective_mode':'expected_cost','expected_cost_by_currency':{c:r.objective for c,r in results},'optimality_scope':'finite supplied candidates per currency only'})

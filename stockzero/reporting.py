@@ -15,7 +15,7 @@ from openpyxl.utils import get_column_letter
 
 from currencies import resolve_currency
 from stockzero.domain.schemas import decimal,serialize,series_key
-from stockzero.replenishment.constraints import SupplierRule,OrderContext,constrain_order,verify_decision
+from stockzero.replenishment.constraints import SupplierRule,OrderContext,constrain_order,verify_decision,effective_purchase_unit_price
 from stockzero.replenishment.policy import PlanResult
 
 
@@ -80,6 +80,10 @@ def _value(cell,value):
 
 def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
     verify_plan(plan)
+    if forecasts is not None and forecasts.run_id!=plan.forecast_id:
+        raise ValueError('EXPORT_FORECAST_MISMATCH: supply the forecast bundle used for this plan')
+    if dataset is not None and dataset.run_id!=plan.dataset_id:
+        raise ValueError('EXPORT_DATASET_MISMATCH: supply the dataset used for this plan')
     if not plan.reviewed or not plan.review_records or plan.review_records[-1].get('content_id')!=content_id(plan):
         raise ValueError('CURRENT_REVIEW_REQUIRED: review this exact plan before exporting')
     book=Workbook();book.remove(book.active)
@@ -118,7 +122,7 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
     for line in plan.lines:
         recommendations.append({k:line.get(k) for k in ('sku_id','location_id','supplier_id','status','raw_required_qty','feasible_qty','purchase_qty','purchase_uom','split_lines','currency')}
             |{'unit_price_per_base':decimal(line['unit_price']) if line.get('unit_price') is not None else None,
-              'purchase_unit_price':decimal(line['rule']['purchase_unit_price']) if line.get('rule',{}).get('purchase_unit_price') is not None else None,
+              'purchase_unit_price':effective_purchase_unit_price(SupplierRule.from_record(line['rule']),line['feasible_qty']) if line.get('rule') else None,
               'estimated_total':decimal(line['estimated_total']) if line.get('estimated_total') is not None else None,
               'receipt_at_UTC':line.get('receipt_at'),'uncovered_qty':line.get('uncovered_qty'),
               'reason_codes':line.get('reason_codes'),'draft':True})
@@ -148,6 +152,9 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
             for i,at in enumerate(series['period_starts']):
                 forecast_rows.append({'sku_id':series['sku_id'],'location_id':series['location_id'],'period_start_UTC':at,'frequency':series['frequency'],
                     'point':series['point'][i],'method':series['method'],'calibration':series['calibration_status'],
+                    'planning_eligible':series.get('planning_eligible',True),
+                    'uncertainty_method':series.get('uncertainty_method'),
+                    'fallback_reason':series.get('fallback_reason'),
                     **{f'cumulative_p{a:g}':series['cumulative_quantiles'][i][j] for j,a in enumerate(series['alphas'])}})
     sheet('Forecasts',forecast_rows)
     sheet('Data_Quality',plan.quality.get('issues',[]))
@@ -162,6 +169,12 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
             if isinstance(value,dict):manifest_fields(prefix+key+'.',value)
             else:manifest.append({'key':prefix+key,'value':value})
     manifest_fields('runtime.',plan.manifest)
+    if forecasts:
+        manifest_fields('forecast.runtime.',forecasts.manifest)
+        manifest_fields('forecast.config.',forecasts.config)
+        for item in forecasts.series:
+            if item.get('model_metadata'):
+                manifest_fields('forecast.model.'+series_key(item['sku_id'],item['location_id'])+'.',item['model_metadata'])
     if dataset:
         for source in dataset.provenance:
             for k in ('source_name','sha256','schema_fingerprint','reconciliation'):

@@ -13,9 +13,11 @@ from stockzero.ingestion.validation import known_rows
 class InventoryState:
     on_hand: int
     backlog: int = 0
+    reserved: int = 0
 
     def __post_init__(self):
-        quanta(self.on_hand,'on_hand');quanta(self.backlog,'backlog')
+        quanta(self.on_hand,'on_hand');quanta(self.backlog,'backlog');quanta(self.reserved,'reserved')
+        if self.reserved>self.on_hand:raise ValueError('Reservations exceed physical usable stock')
 
 
 def remaining_supply(dataset,sku,location,as_of):
@@ -60,7 +62,7 @@ def remaining_supply(dataset,sku,location,as_of):
 def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lost_sales',commitment_strategy='includes'):
     if shortage_mode not in ('lost_sales','backorder'):raise ValueError('Unknown shortage mode')
     if commitment_strategy not in ('includes','incremental'):raise ValueError('Confirm whether forecast includes commitments')
-    stock=quanta(state.on_hand);backlog=quanta(state.backlog)
+    stock=quanta(state.on_hand);backlog=quanta(state.backlog);reserved=quanta(state.reserved)
     if shortage_mode=='lost_sales' and backlog:raise ValueError('Existing backlog requires backorder mode or explicit cancellation')
     pending={};timed=[]
     for n,event in enumerate(events):
@@ -69,7 +71,7 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
             if item['po_line_id'] in pending:raise ValueError('Duplicate initial PO receipt event')
             pending[item['po_line_id']]=item['qty']
         if item.get('at') is not None:timed.append(item)
-    priority={'place_order':0,'cancel_po':1,'receipt':2,'return':3,'transfer_in':3,'adjust_in':3,'transfer_out':4,'disposal':4,'adjust_out':4,'cancel_backlog':5}
+    priority={'place_order':0,'cancel_po':1,'receipt':2,'return':3,'transfer_in':3,'adjust_in':3,'release_reservation':4,'reserve':5,'transfer_out':6,'disposal':6,'adjust_out':6,'cancel_backlog':7}
     if any(e['kind'] not in priority for e in timed):raise ValueError('Unknown inventory event kind')
     timed.sort(key=lambda e:(timestamp(e['at']),priority[e['kind']],e['po_line_id']))
     cursor=0;ledger=[]
@@ -78,12 +80,12 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
         begin=timestamp(period['at']);end=timestamp(period['end'])
         if begin>=end or (previous_end is not None and begin!=previous_end):raise ValueError('Demand buckets must be complete and consecutive')
         previous_end=end
-        start_stock=stock;start_backlog=backlog;start_pipeline=sum(pending.values())
+        start_stock=stock;start_backlog=backlog;start_pipeline=sum(pending.values());start_reserved=reserved
         moves={'received':0,'placed':0,'cancelled_po':0,'returns':0,'positive_adjustments':0,
-               'negative_adjustments':0,'transfers_in':0,'transfers_out':0,'disposal':0,'cancelled_backlog':0}
+               'negative_adjustments':0,'transfers_in':0,'transfers_out':0,'disposal':0,'cancelled_backlog':0,'reserved_added':0,'reserved_released':0}
         peak_stock=stock
         def apply_until(bound,inclusive=False):
-            nonlocal cursor,stock,backlog,peak_stock
+            nonlocal cursor,stock,backlog,peak_stock,reserved
             while cursor<len(timed) and (timestamp(timed[cursor]['at'])<=bound if inclusive else timestamp(timed[cursor]['at'])<bound):
                 event=timed[cursor];cursor+=1;quantity=event['qty'];key=event['po_line_id'];kind=event['kind']
                 if kind=='place_order':
@@ -99,32 +101,45 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
                 elif kind in ('return','transfer_in','adjust_in'):
                     stock+=quantity;moves[{'return':'returns','transfer_in':'transfers_in','adjust_in':'positive_adjustments'}[kind]]+=quantity
                 elif kind in ('transfer_out','disposal','adjust_out'):
-                    if quantity>stock:raise ValueError('Outbound movement exceeds physical usable stock')
+                    if quantity>stock-reserved:raise ValueError('Outbound movement exceeds unreserved physical usable stock')
                     stock-=quantity;moves[{'transfer_out':'transfers_out','disposal':'disposal','adjust_out':'negative_adjustments'}[kind]]+=quantity
                 elif kind=='cancel_backlog':
                     if quantity>backlog:raise ValueError('Backlog cancellation exceeds backlog')
                     backlog-=quantity;moves['cancelled_backlog']+=quantity
+                elif kind=='reserve':
+                    if quantity>stock-reserved:raise ValueError('Reservation exceeds available stock')
+                    reserved+=quantity;moves['reserved_added']+=quantity
+                elif kind=='release_reservation':
+                    if quantity>reserved:raise ValueError('Reservation release exceeds reserved stock')
+                    reserved-=quantity;moves['reserved_released']+=quantity
                 peak_stock=max(peak_stock,stock)
         apply_until(begin,True)
-        filled_backorders=min(stock,backlog);stock-=filled_backorders;backlog-=filled_backorders
+        filled_backorders=min(stock-reserved,backlog);stock-=filled_backorders;backlog-=filled_backorders
         forecast=quanta(period['quantity'],'scenario demand');firm=quanta(period.get('firm_qty',0),'firm demand')
         demand=max(forecast,firm) if commitment_strategy=='includes' else forecast+firm
-        fulfilled=min(stock,demand);stock-=fulfilled;unmet=demand-fulfilled
+        reserved_request=quanta(period.get('reserved_fulfillment_qty',0),'reserved fulfillment')
+        if reserved_request>firm or reserved_request>demand:raise ValueError('Reserved fulfillment must be explicitly linked to firm demand')
+        reserved_fulfilled=min(reserved,reserved_request)
+        reserved-=reserved_fulfilled;stock-=reserved_fulfilled
+        fulfilled=reserved_fulfilled+min(stock-reserved,demand-reserved_fulfilled);stock-=fulfilled-reserved_fulfilled;unmet=demand-fulfilled
         newly_backordered=unmet if shortage_mode=='backorder' else 0
         backlog+=newly_backordered
         apply_until(end)
-        later_filled=min(stock,backlog);stock-=later_filled;backlog-=later_filled;filled_backorders+=later_filled
+        later_filled=min(stock-reserved,backlog);stock-=later_filled;backlog-=later_filled;filled_backorders+=later_filled
         pipeline=sum(pending.values())
         expected_stock=start_stock+moves['received']+moves['returns']+moves['positive_adjustments']+moves['transfers_in']-fulfilled-filled_backorders-moves['negative_adjustments']-moves['transfers_out']-moves['disposal']
         expected_backlog=start_backlog+newly_backordered-filled_backorders-moves['cancelled_backlog']
         expected_pipeline=start_pipeline+moves['placed']-moves['received']-moves['cancelled_po']
+        expected_reserved=start_reserved+moves['reserved_added']-moves['reserved_released']-reserved_fulfilled
         if (stock,backlog,pipeline)!=(expected_stock,expected_backlog,expected_pipeline) or min(stock,backlog,pipeline)<0:
             raise ValueError('INVENTORY_CONSERVATION_FAILURE')
+        if reserved!=expected_reserved or not 0<=reserved<=stock:raise ValueError('RESERVATION_CONSERVATION_FAILURE')
         ledger.append({'at':begin.isoformat(),'end':end.isoformat(),'start_on_hand':start_stock,
             'start_backlog':start_backlog,'start_pipeline':start_pipeline,**moves,'demand':demand,
             'forecast_demand':forecast,'firm_demand':firm,'fulfilled':fulfilled,'filled_backorders':filled_backorders,
+            'start_reserved':start_reserved,'reserved_fulfilled':reserved_fulfilled,'reserved':reserved,'available_on_hand':stock-reserved,
             'newly_backordered':newly_backordered,'lost_sales':unmet if shortage_mode=='lost_sales' else 0,
             'immediately_unmet':unmet,'on_hand':stock,'peak_on_hand':peak_stock,'backlog':backlog,'pipeline':pipeline,'conservation_passed':True})
     return {'ledger':ledger,'earliest_shortage_at':next((r['at'] for r in ledger if r['immediately_unmet'] or r['backlog']),None),
-            'ending_on_hand':stock,'ending_backlog':backlog,'ending_pipeline':sum(pending.values()),
+            'ending_on_hand':stock,'ending_backlog':backlog,'ending_reserved':reserved,'ending_pipeline':sum(pending.values()),
             'unprocessed_events':timed[cursor:],'note':'Demand at bucket start; mid-bucket supply credited after demand. Coarse timing is conservative, not a daily allocation.'}

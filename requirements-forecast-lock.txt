@@ -1,4 +1,5 @@
-# Optional native TabICLForecaster research spike; not required by the app.
+# Optional extras for the experimental canonical/native TabICLForecaster backend.
+# Statistical and tabular-regression workflows do not require these extras.
 -r requirements-lock.txt
 contourpy==1.4.0
 cycler==0.12.1
