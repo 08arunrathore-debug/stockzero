@@ -10,6 +10,12 @@ class Currency:
     excel_format: str
     decimal_places: int = 2
 
+    def console_symbol(self,encoding='utf-8'):
+        """Keep workbook symbols intact while supporting legacy Windows pipes."""
+        try:self.symbol.encode(encoding or 'utf-8')
+        except UnicodeEncodeError:return self.code+' '
+        return self.symbol
+
 
 def _format_symbol(symbol: str, decimal_places: int = 2) -> str:
     # Excel quoted literals cannot safely contain a quote or control characters.

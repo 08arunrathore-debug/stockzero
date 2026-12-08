@@ -417,6 +417,12 @@
   },
   "performance_scope": "Release workload executed concurrently with full tests; not an isolated hardware guarantee",
   "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "portable_followup_sha256": {
+    "2_stockzero_engine.py": "d836816a15c5ca60df402d4ee20df2640552d11cbf33d7078b18756aee32d39c",
+    "currencies.py": "4e0f26ffbee788f6157c90cffefd05980f125ae32c23c22cf5164599d3d65dfc",
+    "horizon_coherence.py": "b924e197905617d613ab98a0ba9f3444ae6bf1a23790b26688aef446e1f638ca",
+    "tools/retest_workbooks.py": "dddd9e49b9674b8b8b2056ac19461c55f363bada3bbadc6133a15906f5e5fa06"
+  },
   "public_regression": {
     "cases": 22,
     "input_hashes_quantities_and_metrics_unchanged": true,
@@ -439,8 +445,8 @@
     "terminal_accounting": "explicit values applied"
   },
   "tests": {
-    "passed": 284,
-    "seconds": 50.147,
+    "passed": 285,
+    "seconds": 45.78,
     "skipped": 0
   }
 }

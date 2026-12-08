@@ -9,6 +9,7 @@ import openpyxl
 from stockzero.ingestion.readers import check_source,ImportLimits
 from tools.check_source_safety import scan_source
 from tools.prepare_ci_requirements import requirements
+from currencies import resolve_currency
 
 
 def workbook(extra_name=None,content=b'x',symlink=False):
@@ -17,7 +18,9 @@ def workbook(extra_name=None,content=b'x',symlink=False):
     with ZipFile(stream) as source,ZipFile(output,'w') as archive:
         for item in source.infolist():archive.writestr(item,source.read(item))
         if extra_name:
-            item=ZipInfo(extra_name)
+            # ZipInfo constructor normalizes backslashes on Windows. Set the
+            # stored filename afterwards to create the deliberately hostile ZIP.
+            item=ZipInfo();item.filename=extra_name
             if symlink:item.create_system=3;item.external_attr=(stat.S_IFLNK|0o777)<<16
             archive.writestr(item,content)
     return ('fixture.xlsx',output.getvalue())
@@ -48,6 +51,12 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(requirements(pins,'win32'),pins)
         self.assertEqual(requirements(pins,'darwin'),pins.replace('+cpu',''))
         with self.assertRaises(ValueError):requirements('torch>=2\n','darwin')
+
+    def test_currency_console_fallback_preserves_workbook_symbol(self):
+        currency=resolve_currency('INR')
+        self.assertEqual(currency.console_symbol('cp1252'),'INR ')
+        self.assertEqual(currency.console_symbol('utf-8'),'₹')
+        self.assertIn('₹',currency.excel_format)
 
 
 if __name__=='__main__':unittest.main()

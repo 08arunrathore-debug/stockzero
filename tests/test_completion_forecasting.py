@@ -96,7 +96,7 @@ class CompletionForecastTests(unittest.TestCase):
 
     def test_neural_regression_native_direct_common_contract_and_future_invariance(self):
         rows=history([3,8,1,9,4,6]*10);origin=rows[-1]['period_end']
-        with tempfile.NamedTemporaryFile() as checkpoint:
+        with tempfile.NamedTemporaryFile(delete_on_close=False) as checkpoint:
             config={'method':'tabicl_regression','model_path':checkpoint.name,'alphas':[.1,.5,.9],'n_paths':64}
             with patch.dict('sys.modules',{'tabicl':SimpleNamespace(TabICLRegressor=FakeRegressor,TabICLForecaster=FakeForecaster)}):
                 for method in ('tabicl_regression','tabicl_native','tabicl_direct'):
@@ -117,7 +117,7 @@ class CompletionForecastTests(unittest.TestCase):
 
     def test_native_missing_history_masked_and_monthly_dates_kept(self):
         rows=history([3,7]*24,'MS','2020-01-01');rows[15]['availability_state']='OBSERVED_STOCKOUT'
-        with tempfile.NamedTemporaryFile() as checkpoint,patch.dict('sys.modules',{'tabicl':SimpleNamespace(TabICLForecaster=FakeForecaster)}):
+        with tempfile.NamedTemporaryFile(delete_on_close=False) as checkpoint,patch.dict('sys.modules',{'tabicl':SimpleNamespace(TabICLForecaster=FakeForecaster)}):
             result=forecast(rows,3,{'method':'tabicl_native','model_path':checkpoint.name},rows[-1]['period_end'])
             self.assertEqual(result.series[0]['status'],'FORECAST')
             self.assertTrue(np.isnan(FakeForecaster.contexts[-1].target.iloc[15]))

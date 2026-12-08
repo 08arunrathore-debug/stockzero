@@ -6,6 +6,7 @@ import json
 from numbers import Integral
 import platform
 import time
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -401,7 +402,8 @@ def run_stockzero(excel_path='data/messy_sales_export.xlsx', holdout_weeks=8, ou
         'cost':compute_inventory_cost(demand[available], np.asarray(empirical_targets,dtype=float)[available],cu[available],co[available]) if available.any() else None,
         'model_cost_same_rows':compute_inventory_cost(demand[available],optimal[available],cu[available],co[available]) if available.any() else None,
         'note':'Historical observed-demand ECDF with the same censoring inputs; extreme tails and distribution shifts remain uncertain.'}
-    print(f'Simulated weekly cost ({currency}): ' + '; '.join(f'{k}: {currency_info.symbol}{v:,.{currency_info.decimal_places}f}' for k,v in costs.items()))
+    console_symbol=currency_info.console_symbol(getattr(sys.stdout,'encoding',None))
+    print(f'Simulated weekly cost ({currency}): ' + '; '.join(f'{k}: {console_symbol}{v:,.{currency_info.decimal_places}f}' for k,v in costs.items()))
     if not ground_truth.exists():
         subset = ~test.suspected_stockout
         excluded = evaluate(test[subset], {k:np.asarray(v)[subset] for k,v in targets.items()}) if subset.any() else None
@@ -409,7 +411,7 @@ def run_stockzero(excel_path='data/messy_sales_export.xlsx', holdout_weeks=8, ou
                                                        'costs':excluded, 'note':'Observed sales after excluding flagged weeks, not uncensored demand.'}
         if excluded is not None:
             flag_label = 'provided stockout flags' if has_stockout_flags else 'suspected stockouts'
-            print(f'Excluding {flag_label} ({subset.sum()} rows): ' + '; '.join(f'{k}: {currency_info.symbol}{v:,.{currency_info.decimal_places}f}' for k,v in excluded.items()))
+            print(f'Excluding {flag_label} ({subset.sum()} rows): ' + '; '.join(f'{k}: {console_symbol}{v:,.{currency_info.decimal_places}f}' for k,v in excluded.items()))
         else:
             print('No observed-sales holdout rows remain after excluding stockout weeks.')
     del reg

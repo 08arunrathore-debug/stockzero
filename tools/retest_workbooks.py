@@ -272,7 +272,7 @@ def main(argv=None):
         result.update(identity)
         result.update(workbook=relative, ground_truth=truth,
                       currency=currency, date_format=date_format,
-                      output=str(output.relative_to(ROOT)), log=str(log.relative_to(ROOT)),
+                      output=str(output.resolve().relative_to(ROOT.resolve())), log=str(log.resolve().relative_to(ROOT.resolve())),
                       input_changed_from_original=input_hash != digest(original),
                       validation_success=False, validation_errors=[])
         current = None

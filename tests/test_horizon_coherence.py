@@ -61,6 +61,8 @@ class HorizonCoherenceTests(unittest.TestCase):
             {1: [[1e308]], 2: [[0.]]}, weights={1: 1e308, 2: 1e308})
         self.assertEqual(result[1][0, 0], 5e307)
         self.assertEqual(result[2][0, 0], 5e307)
+        result,_=reconcile_cumulative_quantiles({1:[[1e308]],2:[[0.]]},weights={1:1e-308,2:1e308})
+        self.assertAlmostEqual(result[1][0,0]/1e-308,1.)
 
     def test_invalid_inputs_are_rejected(self):
         invalid_forecasts = [

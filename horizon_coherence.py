@@ -8,6 +8,7 @@ improve future forecast loss by itself.
 """
 from collections.abc import Mapping
 from numbers import Integral, Real
+from decimal import Decimal,localcontext
 
 import numpy as np
 
@@ -39,23 +40,27 @@ def _weights(weights, horizons):
         if not np.isfinite(value) or value <= 0:
             raise ValueError('Horizon weights must be finite positive numbers')
         result.append(value)
-    # Extended precision avoids overflowing weighted products for otherwise
-    # valid finite float64 weights and forecasts, including extreme ratios.
+    # Retain original finite weights; portable Decimal pooling below avoids
+    # relying on platform-specific longdouble product/exponent range.
     return np.asarray(result, dtype=np.longdouble)
 
 
 def _pava(values, weights):
     """Project one increasing-horizon sequence onto the increasing cone."""
+    # Windows longdouble has float64 range. Decimal avoids overflow in both
+    # pooled mass and weighted products without underflowing extreme ratios.
     levels = []
     masses = []
     lengths = []
     for value, weight in zip(values, weights):
-        levels.append(np.longdouble(value))
-        masses.append(weight)
+        levels.append(Decimal.from_float(float(value)))
+        masses.append(Decimal.from_float(float(weight)))
         lengths.append(1)
         while len(levels) > 1 and levels[-2] > levels[-1]:
-            mass = masses[-2] + masses[-1]
-            level = (levels[-2] * masses[-2] + levels[-1] * masses[-1]) / mass
+            with localcontext() as context:
+                context.prec=80
+                mass = masses[-2] + masses[-1]
+                level = (levels[-2] * masses[-2] + levels[-1] * masses[-1]) / mass
             length = lengths[-2] + lengths[-1]
             levels[-2:] = [level]
             masses[-2:] = [mass]

@@ -32,6 +32,8 @@ def summarize():
         'performance_scope':'Release workload executed concurrently with full tests; not an isolated hardware guarantee',
         'packages':result['packages'],'platform':result['platform'],'python':result['python'],
         'code_sha256':result['code_sha256'],'monitoring_stress':monitor,
+        'portable_followup_sha256':{name:sha256((ROOT/name).read_bytes()).hexdigest() for name in
+            ('horizon_coherence.py','currencies.py','2_stockzero_engine.py','tools/retest_workbooks.py')},
         'cli_worker_smoke':read_json(ROOT/'.tmp/phase2_finish_smoke.json'),
         'default_model_changed':False,'customer_pilot':'BLOCKED_EXTERNAL_REQUIRES_GENUINE_CUSTOMER_RECORDS_AND_SIGNOFF',
         'desktop_ci':'Configured for full Linux/Windows/macOS deterministic suites; remote execution recorded separately'}
