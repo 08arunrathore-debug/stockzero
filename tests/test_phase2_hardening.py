@@ -2,6 +2,7 @@ from io import BytesIO
 from pathlib import Path
 import stat
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile,ZipInfo
 
 import openpyxl
@@ -32,6 +33,9 @@ class HardeningTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaisesRegex(ValueError,'UNSAFE_ZIP_MEMBER'):check_source(workbook(name),ImportLimits())
         with self.assertRaisesRegex(ValueError,'UNSAFE_ZIP_MEMBER'):check_source(workbook('xl/link.xml',symlink=True),ImportLimits())
+        hostile=workbook('xl\\evil.xml')
+        with patch('zipfile.os.sep','\\'):
+            with self.assertRaisesRegex(ValueError,'UNSAFE_ZIP_MEMBER'):check_source(hostile,ImportLimits())
 
     def test_external_relationships_and_entity_expansion_rejected(self):
         external=b'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="external" Target="https://example.com/private" TargetMode="External" Type="hyperlink"/></Relationships>'

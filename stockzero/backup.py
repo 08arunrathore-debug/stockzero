@@ -71,7 +71,7 @@ def inspect_backup(blob):
                 raise ValueError('BACKUP_RESOURCE_LIMIT')
             for item in items:
                 mode = item.external_attr >> 16
-                if item.flag_bits & 1 or item.is_dir() or stat.S_ISLNK(mode):
+                if item.orig_filename!=item.filename or item.flag_bits & 1 or item.is_dir() or stat.S_ISLNK(mode):
                     raise ValueError('BACKUP_UNSAFE_ENTRY')
                 if item.file_size > 50*1024**2:raise ValueError('BACKUP_RESOURCE_LIMIT')
             manifest = parse_json(archive.read('manifest.json'), maximum=1024**2)

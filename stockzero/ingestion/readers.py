@@ -53,14 +53,17 @@ def check_source(source,limits):
             if len(members)>limits.zip_members or sum(i.file_size for i in members)>limits.uncompressed_bytes:
                 raise ValueError('ZIP_RESOURCE_LIMIT')
             for item in members:
-                path=PurePosixPath(item.filename)
+                # ZipInfo normalizes Windows separators while reading. Inspect
+                # orig_filename too, before that transformation can hide them.
+                original=item.orig_filename
+                path=PurePosixPath(original)
                 # ZIP member names use POSIX separators, but uploads must be
                 # equally safe on Windows.  A drive-qualified name is not
                 # absolute to PurePosixPath; alternate streams and NUL/control
                 # characters are likewise never valid workbook part names.
-                if (path.is_absolute() or '..' in path.parts or '\\' in item.filename
-                        or PureWindowsPath(item.filename).drive or ':' in item.filename
-                        or any(ord(c)<32 or ord(c)==127 for c in item.filename)
+                if (path.is_absolute() or '..' in path.parts or '\\' in original
+                        or PureWindowsPath(original).drive or ':' in original
+                        or any(ord(c)<32 or ord(c)==127 for c in original)
                         or stat.S_ISLNK(item.external_attr>>16) or item.flag_bits&1):
                     raise ValueError('UNSAFE_ZIP_MEMBER')
                 if item.file_size/max(1,item.compress_size)>limits.expansion_ratio:

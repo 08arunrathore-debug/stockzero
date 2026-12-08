@@ -9,6 +9,16 @@
       },
       "run_id": 48074971070,
       "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48074971070"
+    },
+    {
+      "commit": "6cee8bf362afd4d2466891fb5d69952b26536fe4",
+      "jobs": {
+        "linux": "success",
+        "macos": "success",
+        "windows": "failure: one remaining ZIP-normalization assertion; corrected in follow-up"
+      },
+      "run_id": 48076179756,
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48076179756"
     }
   ],
   "native_macos_spreadsheet_ui": "not_run",

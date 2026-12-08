@@ -2,63 +2,63 @@
   "baseline_commit": "33c753c8929845f86e7048c126f3527ab1418bab",
   "benchmarks": [
     {
-      "process_peak_rss_mib": 224.48828125,
+      "process_peak_rss_mib": 225.68359375,
       "reconciled": true,
       "rows": 1000,
-      "seconds": 0.05454836299759336,
+      "seconds": 0.055415894006728195,
       "task": "transaction import"
     },
     {
-      "process_peak_rss_mib": 227.61328125,
+      "process_peak_rss_mib": 228.41796875,
       "reconciled": true,
       "rows": 10000,
-      "seconds": 0.5102900800120551,
+      "seconds": 0.5332340230088448,
       "task": "transaction import"
     },
     {
-      "process_peak_rss_mib": 392.1484375,
+      "process_peak_rss_mib": 393.08203125,
       "reconciled": true,
       "rows": 100000,
-      "seconds": 6.174328510998748,
+      "seconds": 5.838456387995393,
       "task": "transaction import"
     },
     {
       "history_periods": 156,
       "horizon": 16,
-      "process_peak_rss_mib": 392.1484375,
-      "seconds": 0.05180436299997382,
+      "process_peak_rss_mib": 393.08203125,
+      "seconds": 0.05629934101307299,
       "skus": 10,
       "task": "empirical joint-path forecast"
     },
     {
       "history_periods": 156,
       "horizon": 16,
-      "process_peak_rss_mib": 392.1484375,
-      "seconds": 0.19392243899346795,
+      "process_peak_rss_mib": 393.33203125,
+      "seconds": 0.20888186599768233,
       "skus": 40,
       "task": "empirical joint-path forecast"
     },
     {
       "history_periods": 156,
       "horizon": 16,
-      "process_peak_rss_mib": 392.1484375,
-      "seconds": 0.5601239660027204,
+      "process_peak_rss_mib": 393.33203125,
+      "seconds": 0.4942471679969458,
       "skus": 100,
       "task": "empirical joint-path forecast"
     },
     {
       "history_periods": 156,
       "horizon": 16,
-      "process_peak_rss_mib": 449.68359375,
-      "seconds": 2.4810468450014014,
+      "process_peak_rss_mib": 450.625,
+      "seconds": 2.4658998969971435,
       "skus": 500,
       "task": "empirical joint-path forecast"
     },
     {
       "history_periods": 156,
       "horizon": 16,
-      "process_peak_rss_mib": 544.31640625,
-      "seconds": 4.810530466013006,
+      "process_peak_rss_mib": 546.37890625,
+      "seconds": 4.4889764550025575,
       "skus": 1000,
       "task": "empirical joint-path forecast"
     }
@@ -81,7 +81,7 @@
   "code_sha256": {
     "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
     "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
-    "stockzero/backup.py": "cda8148305c8ecb185d177f9f1b8196d7d1642a8ce690e8200b4e855e274e15a",
+    "stockzero/backup.py": "4368d722680ce5ce6ccd1e9f60bdcc8d490141f3ae3b255f05b19f30591c0a9f",
     "stockzero/cli.py": "4da17c7cc3f0a703c9120e4150de7c51f52afedc46f25206e9f826743d96b305",
     "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
     "stockzero/domain/contracts.py": "8c23ff89a1f9c0a270dbed3b8451184a8887cfa5f5ddd6db2d4d22d141be6f56",
@@ -96,7 +96,7 @@
     "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
     "stockzero/ingestion/pipeline.py": "078de715629277a048ad74a6076fe60a8f2d5b026f2a2a7af52005cf84a51ca5",
     "stockzero/ingestion/profiles.py": "616ac48deba864ebfa331f994dafd249ae4ae838b9ae0f4c3a92baa44d711663",
-    "stockzero/ingestion/readers.py": "3ef11fb2cfa3cdcebdc0d1a0112481be971f485a930cb6004aed6877cb3c59ed",
+    "stockzero/ingestion/readers.py": "41dab621dac4c01a98c89082fbd3afaac1fbb33cfa29c9f2dc50ea2d9401d5c9",
     "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
     "stockzero/jobs.py": "4ea3da52d5c30e0143d1a123f3c646e0ab5559d07f7d4474bd7bbe509bbf173f",
     "stockzero/legacy.py": "f05596b051355a0b9193f732274f533a2db7015a6e352189c131f5ba0fd07b09",
@@ -446,7 +446,7 @@
   },
   "tests": {
     "passed": 285,
-    "seconds": 45.78,
+    "seconds": 50.817,
     "skipped": 0
   }
 }
