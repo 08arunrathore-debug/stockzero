@@ -21,6 +21,42 @@
       "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48076179756"
     }
   ],
+  "latest_verified": {
+    "commit": "ca77191a41062b93425a2954290922d39aa65af3",
+    "jobs": [
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "core_advisory_audit": "NO_INDEXED_MATCHES: 61 packages, 62 queries",
+        "id": 147515760488,
+        "monitoring_stress": "passed",
+        "name": "linux",
+        "native_libreoffice": "passed",
+        "test_seconds": 31.551,
+        "tests_passed": 285
+      },
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "id": 147515762711,
+        "monitoring_stress": "passed",
+        "name": "desktop (macos-latest)",
+        "test_seconds": 54.927,
+        "tests_passed": 285
+      },
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "id": 147515762959,
+        "monitoring_stress": "passed",
+        "name": "desktop (windows-latest)",
+        "test_seconds": 42.505,
+        "tests_passed": 285
+      }
+    ],
+    "run_id": 48077360029,
+    "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48077360029"
+  },
   "native_macos_spreadsheet_ui": "not_run",
   "native_windows_excel": "not_run",
   "windows_acl_equivalence": "not_established"

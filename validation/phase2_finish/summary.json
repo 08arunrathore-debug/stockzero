@@ -119,7 +119,42 @@
   "customer_pilot": "BLOCKED_EXTERNAL_REQUIRES_GENUINE_CUSTOMER_RECORDS_AND_SIGNOFF",
   "date": "2026-12-08",
   "default_model_changed": false,
-  "desktop_ci": "Configured for full Linux/Windows/macOS deterministic suites; remote execution recorded separately",
+  "desktop_ci": {
+    "commit": "ca77191a41062b93425a2954290922d39aa65af3",
+    "jobs": [
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "core_advisory_audit": "NO_INDEXED_MATCHES: 61 packages, 62 queries",
+        "id": 147515760488,
+        "monitoring_stress": "passed",
+        "name": "linux",
+        "native_libreoffice": "passed",
+        "test_seconds": 31.551,
+        "tests_passed": 285
+      },
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "id": 147515762711,
+        "monitoring_stress": "passed",
+        "name": "desktop (macos-latest)",
+        "test_seconds": 54.927,
+        "tests_passed": 285
+      },
+      {
+        "cli_worker": "passed",
+        "conclusion": "success",
+        "id": 147515762959,
+        "monitoring_stress": "passed",
+        "name": "desktop (windows-latest)",
+        "test_seconds": 42.505,
+        "tests_passed": 285
+      }
+    ],
+    "run_id": 48077360029,
+    "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48077360029"
+  },
   "golden_fixture": {
     "INR_total": "6.0",
     "base_unit_price": "0.5",

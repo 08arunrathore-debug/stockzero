@@ -36,7 +36,8 @@ def summarize():
             ('horizon_coherence.py','currencies.py','2_stockzero_engine.py','tools/retest_workbooks.py')},
         'cli_worker_smoke':read_json(ROOT/'.tmp/phase2_finish_smoke.json'),
         'default_model_changed':False,'customer_pilot':'BLOCKED_EXTERNAL_REQUIRES_GENUINE_CUSTOMER_RECORDS_AND_SIGNOFF',
-        'desktop_ci':'Configured for full Linux/Windows/macOS deterministic suites; remote execution recorded separately'}
+        'desktop_ci':read_json(ROOT/'validation/phase2_finish/ci.json').get('latest_verified',
+            'Configured desktop suites; remote execution not yet verified')}
 
 
 if __name__=='__main__':
