@@ -662,16 +662,16 @@ Accessed 6 December 2026. External documentation provides design evidence, not p
 
 ## 19. Final completion checklist
 
-- [ ] Current commit and baseline reproducibility documented.
-- [ ] Supported Excel/CSV formats and mappings validated with exact reconciliation.
-- [ ] Forecast-only, basic and advanced readiness modes implemented without fabricated data.
-- [ ] Supplier quantities, units, calendar and hard constraints enforced through one shared planner.
-- [ ] Dated inventory and demand projection, partial receipts and pre-arrival shortage exceptions implemented.
-- [ ] Forecast candidates and cumulative uncertainty validated chronologically; safe fallback available.
-- [ ] Closed-loop simulation and exact inventory conservation verified.
-- [ ] Budget/supplier optimization validated with independently checked feasible solutions.
-- [ ] Local UI/CLI, approved draft exports, audit manifest and security controls complete.
-- [ ] Legacy tests, new tests and CPU benchmark results recorded with honest limits.
+- [x] Current commit and baseline reproducibility documented.
+- [x] Supported Excel/CSV formats and mappings validated with exact reconciliation.
+- [x] Forecast-only, basic and advanced readiness modes implemented without fabricated data.
+- [x] Supplier quantities, units, calendar and hard constraints enforced through one shared planner.
+- [x] Dated inventory and demand projection, partial receipts and pre-arrival shortage exceptions implemented.
+- [x] Forecast candidates and cumulative uncertainty validated chronologically; safe fallback available.
+- [x] Closed-loop simulation and exact inventory conservation verified.
+- [x] Budget/supplier optimization validated with independently checked feasible solutions.
+- [x] Local UI/CLI, approved draft exports, audit manifest and security controls complete.
+- [x] Legacy tests, new tests and CPU benchmark results recorded with honest limits.
 - [ ] Actual customer data and shadow-mode pilot completed before commercial operational-readiness claim.
 
-**Next action:** Begin P00 and P01 after reviewing the scope. Do not skip data semantics or quantity constraints to jump directly into AI modeling. Technical completion is possible without customer files; operational validation remains a separate external milestone.
+**Technical release:** The supported local implementation is verified in [the 8 December release](PHASE_2_RELEASE.md) and [aggregate evidence](validation/phase2_finish/summary.json). New model methods remain experimental unless their promotion gates pass. **Next external milestone:** complete the genuine customer shadow-mode pilot; operational validation and commercial readiness are not established by technical tests.

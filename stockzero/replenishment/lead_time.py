@@ -73,12 +73,14 @@ def empirical_leads(orders,receipts,as_of,minimum=20):
     cutoff=timestamp(as_of);values=[];versions={};bindings={};on_time=[];excluded=0;censored=0
     for order in orders:
         start=timestamp(order['order_at']);known=timestamp(order.get('known_at') or order['order_at'])
-        if start>cutoff or known>cutoff:continue
+        effective=timestamp(order.get('effective_from') or order.get('cancelled_at') or known)
+        if start>cutoff or known>cutoff or effective>cutoff:continue
         key=order['po_line_id'];identity=(order.get('sku_id'),order.get('location_id'),order.get('supplier_id'))
         if key in bindings and bindings[key]!=identity:raise ValueError('PO_LINE_ID_COLLISION')
         bindings[key]=identity
-        if key not in versions or known>versions[key][0]:versions[key]=(known,order)
-        elif known==versions[key][0] and order!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
+        version=(effective,known)
+        if key not in versions or version>versions[key][0]:versions[key]=(version,order)
+        elif version==versions[key][0] and order!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
     usable={};receipt_ids=set()
     for index,receipt in enumerate(receipts):
         if receipt.get('po_line_id') not in versions:continue

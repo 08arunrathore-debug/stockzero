@@ -5,7 +5,7 @@ bucket's demand (conservative for coarse data); exact arrival dates remain
 visible. Physical usable stock, backlog, and order pipeline stay separate.
 """
 from dataclasses import dataclass
-from stockzero.domain.schemas import quanta,timestamp
+from stockzero.domain.schemas import decimal,quanta,timestamp
 from stockzero.ingestion.validation import known_rows
 
 
@@ -25,14 +25,17 @@ def remaining_supply(dataset,sku,location,as_of):
     cutoff=timestamp(as_of);versions={};issues=[];events=[]
     bindings={}
     for row in known_rows(dataset['purchase_order_lines'],cutoff,'order_at'):
+        if timestamp(row.get('effective_from') or row.get('cancelled_at') or row.get('known_at') or row['order_at'])>cutoff:continue
         identity=(row['sku_id'],row['location_id'],row.get('supplier_id'))
         if row['po_line_id'] in bindings and bindings[row['po_line_id']]!=identity:raise ValueError('PO_LINE_ID_COLLISION: use a confirmed composite key')
         bindings[row['po_line_id']]=identity
     for row in known_rows(dataset['purchase_order_lines'],cutoff,'order_at'):
+        effective=timestamp(row.get('effective_from') or row.get('cancelled_at') or row.get('known_at') or row['order_at'])
+        if effective>cutoff:continue
         if (row['sku_id'],row['location_id'])!=(sku,location):continue
-        key=row['po_line_id'];known=timestamp(row.get('known_at') or row['order_at'])
-        if key not in versions or known>versions[key][0]:versions[key]=(known,row)
-        elif known==versions[key][0] and row!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
+        key=row['po_line_id'];known=timestamp(row.get('known_at') or row['order_at']);version=(effective,known)
+        if key not in versions or version>versions[key][0]:versions[key]=(version,row)
+        elif version==versions[key][0] and row!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
     receipts=known_rows(dataset['receipts'],cutoff,'receipt_at')
     ids=[r['receipt_id'] for r in receipts]
     if len(ids)!=len(set(ids)):raise ValueError('DUPLICATE_RECEIPT_ID')
@@ -71,7 +74,7 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
             if item['po_line_id'] in pending:raise ValueError('Duplicate initial PO receipt event')
             pending[item['po_line_id']]=item['qty']
         if item.get('at') is not None:timed.append(item)
-    priority={'place_order':0,'cancel_po':1,'receipt':2,'return':3,'transfer_in':3,'adjust_in':3,'release_reservation':4,'reserve':5,'transfer_out':6,'disposal':6,'adjust_out':6,'cancel_backlog':7}
+    priority={'place_order':0,'revise_po':1,'cancel_po':2,'receipt':3,'return':4,'transfer_in':4,'adjust_in':4,'release_reservation':5,'reserve':6,'transfer_out':7,'disposal':7,'adjust_out':7,'cancel_backlog':8}
     if any(e['kind'] not in priority for e in timed):raise ValueError('Unknown inventory event kind')
     timed.sort(key=lambda e:(timestamp(e['at']),priority[e['kind']],e['po_line_id']))
     cursor=0;ledger=[]
@@ -81,7 +84,8 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
         if begin>=end or (previous_end is not None and begin!=previous_end):raise ValueError('Demand buckets must be complete and consecutive')
         previous_end=end
         start_stock=stock;start_backlog=backlog;start_pipeline=sum(pending.values());start_reserved=reserved
-        moves={'received':0,'placed':0,'cancelled_po':0,'returns':0,'positive_adjustments':0,
+        moves={'received':0,'placed':0,'cancelled_po':0,'ordered_qty_increased':0,'ordered_qty_reduced':0,
+               'po_cancellation_reversed':0,'returns':0,'positive_adjustments':0,
                'negative_adjustments':0,'transfers_in':0,'transfers_out':0,'disposal':0,'cancelled_backlog':0,'reserved_added':0,'reserved_released':0}
         peak_stock=stock
         def apply_until(bound,inclusive=False):
@@ -91,6 +95,21 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
                 if kind=='place_order':
                     if key in pending:raise ValueError('Duplicate placed PO line')
                     pending[key]=quantity;moves['placed']+=quantity
+                elif kind=='revise_po':
+                    if key not in pending:raise ValueError('PO revision requires a registered order line')
+                    changes=[]
+                    for field in ('ordered_delta','cancelled_delta'):
+                        value=decimal(event[field],nonnegative=False)
+                        if value!=value.to_integral_value():raise ValueError('PO revision requires integer base quanta')
+                        quanta(abs(value));changes.append(int(value))
+                    ordered_delta,cancelled_delta=changes
+                    if pending[key]+ordered_delta-cancelled_delta!=quantity:
+                        raise ValueError('PO_REVISION_BALANCE_VIOLATION: amendment does not reconcile outstanding pipeline')
+                    pending[key]=quantity
+                    moves['ordered_qty_increased']+=max(0,ordered_delta)
+                    moves['ordered_qty_reduced']+=max(0,-ordered_delta)
+                    moves['cancelled_po']+=max(0,cancelled_delta)
+                    moves['po_cancellation_reversed']+=max(0,-cancelled_delta)
                 elif kind=='cancel_po':
                     if quantity>pending.get(key,0):raise ValueError('Cancellation exceeds outstanding order')
                     pending[key]-=quantity;moves['cancelled_po']+=quantity
@@ -129,7 +148,8 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
         pipeline=sum(pending.values())
         expected_stock=start_stock+moves['received']+moves['returns']+moves['positive_adjustments']+moves['transfers_in']-fulfilled-filled_backorders-moves['negative_adjustments']-moves['transfers_out']-moves['disposal']
         expected_backlog=start_backlog+newly_backordered-filled_backorders-moves['cancelled_backlog']
-        expected_pipeline=start_pipeline+moves['placed']-moves['received']-moves['cancelled_po']
+        expected_pipeline=(start_pipeline+moves['placed']+moves['ordered_qty_increased']+
+            moves['po_cancellation_reversed']-moves['ordered_qty_reduced']-moves['received']-moves['cancelled_po'])
         expected_reserved=start_reserved+moves['reserved_added']-moves['reserved_released']-reserved_fulfilled
         if (stock,backlog,pipeline)!=(expected_stock,expected_backlog,expected_pipeline) or min(stock,backlog,pipeline)<0:
             raise ValueError('INVENTORY_CONSERVATION_FAILURE')

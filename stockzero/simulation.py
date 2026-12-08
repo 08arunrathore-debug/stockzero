@@ -53,6 +53,128 @@ def _commitments_due(dataset,sku,location,begin,end):
     return result
 
 
+def _po_revision_time(row):
+    """Operational amendments need their effective time, separate from knowledge.
+
+    Historical imports often only have knowledge timestamps. In that case they
+    are the documented amendment-time assumption; order_at remains placement.
+    """
+    return timestamp(row.get('effective_from') or row.get('cancelled_at') or row.get('known_at') or row['order_at'])
+
+
+def _replay_order_events(dataset,sku,location,origin,finish,initial):
+    events=[{**event,'at':None} for event in initial];journal=[]
+    registered={event['po_line_id'] for event in initial};versions={}
+    receipts=known_rows(dataset['receipts'],finish,'receipt_at')
+    for order in known_rows(dataset['purchase_order_lines'],finish,'order_at'):
+        if (order['sku_id'],order['location_id'])==(sku,location):
+            versions.setdefault(order['po_line_id'],[]).append(order)
+    for key,records in versions.items():
+        records.sort(key=lambda row:(_po_revision_time(row),timestamp(row.get('known_at') or row['order_at'])))
+        if len({timestamp(row['order_at']) for row in records})!=1:
+            raise ValueError('REPLAY_ORDER_PLACEMENT_REBINDING: order_at is immutable across PO versions')
+        placed=timestamp(records[0]['order_at'])
+        prior=[row for row in records if _po_revision_time(row)<=origin and timestamp(row.get('known_at') or row['order_at'])<=origin]
+        late_initial=[row for row in records if _po_revision_time(row)<=origin and timestamp(row.get('known_at') or row['order_at'])>origin]
+        if late_initial:raise ValueError('REPLAY_LATE_KNOWN_INITIAL_ORDER: reconcile origin pipeline explicitly')
+        if prior:
+            previous=prior[-1];ordered=quanta(previous['ordered_qty'])
+            received=sum(quanta(row['accepted_qty'])+quanta(row.get('closure_qty') or 0) for row in receipts if row['po_line_id']==key and timestamp(row['receipt_at'])<=origin)
+            canceled=quanta(previous.get('cancelled_qty') or 0)
+            if str(previous.get('status','')).upper()=='CANCELLED':canceled=max(canceled,ordered-received)
+            # Fully cancelled/received lines still have an identity that a later
+            # amendment or cancellation reversal may reopen.
+            if key not in registered:
+                events.append({'kind':'receipt','at':None,'qty':0,'po_line_id':key,'initial_pipeline':True})
+                registered.add(key)
+        else:
+            if placed<origin:raise ValueError('REPLAY_LATE_KNOWN_INITIAL_ORDER: reconcile origin pipeline explicitly')
+            if placed>=finish:continue
+            if _po_revision_time(records[0])>placed:
+                raise ValueError('REPLAY_INITIAL_ORDER_VERSION_MUST_MATCH_PLACEMENT: supply the original placed quantity')
+            ordered=quanta(records[0]['ordered_qty']);canceled=0
+            events.append({'kind':'place_order','at':placed.isoformat(),'qty':ordered,'po_line_id':key})
+        previous_at=None;previous_balance=None
+        for row in records:
+            at=_po_revision_time(row)
+            if at<placed:raise ValueError('REPLAY_PO_REVISION_BEFORE_PLACEMENT')
+            if (prior and at<=origin) or at>=finish:continue
+            new_ordered=quanta(row['ordered_qty']);new_canceled=quanta(row.get('cancelled_qty') or 0)
+            through=sum(quanta(receipt['accepted_qty'])+quanta(receipt.get('closure_qty') or 0) for receipt in receipts if receipt['po_line_id']==key and timestamp(receipt['receipt_at'])<=at)
+            if str(row.get('status','')).upper()=='CANCELLED':new_canceled=max(new_canceled,new_ordered-through)
+            balance=(new_ordered,new_canceled)
+            if at==previous_at and balance!=previous_balance:
+                raise ValueError('REPLAY_AMBIGUOUS_PO_EVENT_TIME: distinct quantity revisions need distinct effective times')
+            previous_at=at;previous_balance=balance
+            before=sum(quanta(receipt['accepted_qty'])+quanta(receipt.get('closure_qty') or 0) for receipt in receipts if receipt['po_line_id']==key and timestamp(receipt['receipt_at'])<at)
+            outstanding=new_ordered-new_canceled-before
+            if outstanding<0 or new_ordered-new_canceled-through<0:
+                raise ValueError('REPLAY_PO_REVISION_BELOW_RECEIVED: amendment or cancellation exceeds unreceived balance')
+            delta_ordered=new_ordered-ordered;delta_canceled=new_canceled-canceled
+            if delta_ordered or delta_canceled:
+                events.append({'kind':'revise_po','at':at.isoformat(),'qty':outstanding,'po_line_id':key,
+                    'ordered_delta':delta_ordered,'cancelled_delta':delta_canceled})
+                journal.append({'po_line_id':key,'effective_at':at.isoformat(),'known_at':row.get('known_at') or row['order_at'],
+                    'timing_basis':'effective_from' if row.get('effective_from') else 'cancelled_at' if row.get('cancelled_at') else 'known_at_assumed_effective',
+                    'previous_ordered_qty':ordered,'ordered_qty':new_ordered,'previous_cancelled_qty':canceled,
+                    'cancelled_qty':new_canceled,'outstanding_before_same_time_receipts':outstanding})
+            ordered=new_ordered;canceled=new_canceled
+    relevant=set(versions);seen=set()
+    for receipt in receipts:
+        if receipt['po_line_id'] not in relevant:continue
+        at=timestamp(receipt['receipt_at']);known=timestamp(receipt.get('known_at') or receipt['receipt_at'])
+        if at<=origin:
+            if known>origin:raise ValueError('REPLAY_LATE_KNOWN_INITIAL_RECEIPT: reconcile origin pipeline explicitly')
+            continue
+        if at>=finish:continue
+        if receipt['receipt_id'] in seen:raise ValueError('DUPLICATE_RECEIPT_ID')
+        seen.add(receipt['receipt_id'])
+        if receipt.get('closure_qty'):events.append({'kind':'cancel_po','at':receipt['receipt_at'],'qty':receipt['closure_qty'],'po_line_id':receipt['po_line_id']})
+        if quanta(receipt['accepted_qty']):events.append({'kind':'receipt','at':receipt['receipt_at'],'qty':receipt['accepted_qty'],'po_line_id':receipt['po_line_id'],'initial_pipeline':False})
+    return events,journal
+
+
+def _reconcile_transfers(dataset,origin,finish,keys,strict=False):
+    """Reconcile explicit dispatch/receipt links including goods in transit.
+
+    A transfer is never invented from equal quantities. Unlinked legacy moves
+    remain usable local stock events, with a visible unresolved reconciliation.
+    """
+    groups={};unlinked=[];scope=set(keys)
+    for row in latest_versions(dataset['inventory_movements'],'movement_id',finish):
+        if row['movement_type'] not in ('TRANSFER_IN','TRANSFER_OUT') or timestamp(row['event_at'])>=finish:continue
+        if not row.get('transfer_id'):
+            if origin<=timestamp(row['event_at']) and (row['sku_id'],row['location_id']) in scope:
+                unlinked.append({'movement_id':row['movement_id'],'status':'UNLINKED_TRANSFER','qty_base':quanta(row['qty_base'])})
+            continue
+        groups.setdefault(row['transfer_id'],[]).append(row)
+    results=[]
+    for key,records in groups.items():
+        if not any(origin<=timestamp(row['event_at']) and (row['sku_id'],row['location_id']) in scope for row in records):continue
+        if any(not row.get('counterpart_location_id') or row['location_id']==row.get('counterpart_location_id') for row in records):
+            raise ValueError('TRANSFER_COUNTERPART_REQUIRED: linked transfers need a distinct explicit counterpart location')
+        bindings={(row['sku_id'],row['location_id'],row['counterpart_location_id']) if row['movement_type']=='TRANSFER_OUT'
+            else (row['sku_id'],row['counterpart_location_id'],row['location_id']) for row in records}
+        if len(bindings)!=1:raise ValueError('TRANSFER_ID_COLLISION: transfer product and source/destination must remain identical')
+        sku,source,destination=next(iter(bindings));in_scope={(sku,source),(sku,destination)}<=scope
+        transit=0;opening=0;sent=0;received=0
+        for row in sorted(records,key=lambda item:(timestamp(item['event_at']),0 if item['movement_type']=='TRANSFER_OUT' else 1,item['movement_id'])):
+            quantity=quanta(row['qty_base']);outbound=row['movement_type']=='TRANSFER_OUT';at=timestamp(row['event_at'])
+            transit+=quantity if outbound else -quantity
+            if transit<0:raise ValueError('TRANSFER_RECEIPT_EXCEEDS_DISPATCH: receipt requires an earlier linked dispatch')
+            if at<origin:opening=transit
+            elif outbound:sent+=quantity
+            else:received+=quantity
+        results.append({'transfer_id':key,'sku_id':sku,'source_location_id':source,'destination_location_id':destination,
+            'opening_in_transit':opening,'dispatched':sent,'received':received,'ending_in_transit':transit,
+            'conservation_passed':opening+sent-received==transit,'scope_complete':in_scope,
+            'status':'RECONCILED' if in_scope and not transit else 'IN_TRANSIT' if in_scope else 'COUNTERPART_OUTSIDE_REPLAY_SCOPE'})
+    if strict and (unlinked or any(not row['scope_complete'] for row in results)):
+        raise ValueError('TRANSFER_RECONCILIATION_REQUIRED: supply linked counterpart records and replay both locations')
+    complete=not unlinked and all(row['scope_complete'] and row['conservation_passed'] for row in results)
+    return results,unlinked,complete if results or unlinked else None
+
+
 def replay_history(dataset,actual_periods,config=None):
     """Reconstruct observed operational events; compare end-boundary snapshots.
 
@@ -69,48 +191,21 @@ def replay_history(dataset,actual_periods,config=None):
     if errors:raise ValueError('INVALID_REPLAY_DATA: '+','.join(sorted({issue.code for issue in errors})))
     keys=sorted({(r['sku_id'],r['location_id']) for r in rows})
     if len(keys)>100:raise ValueError('SIMULATION_SERIES_LIMIT')
-    ledger=[];reconciliations=[];endings=[]
+    if type(config.get('require_transfer_pairs',False)) is not bool:raise ValueError('require_transfer_pairs must be an explicit boolean')
+    transfers,unlinked_transfers,transfer_passed=_reconcile_transfers(dataset,origin,finish,keys,config.get('require_transfer_pairs',False))
+    ledger=[];reconciliations=[];endings=[];revisions=[]
     for sku,loc in keys:
         periods=[r for r in rows if (r['sku_id'],r['location_id'])==(sku,loc)]
+        if timestamp(periods[0]['period_start'])!=origin or timestamp(periods[-1]['period_end'])!=finish or any(timestamp(a['period_end'])!=timestamp(b['period_start']) for a,b in zip(periods,periods[1:])):
+            raise ValueError('REPLAY_COMMON_COMPLETE_CALENDAR_REQUIRED')
         stock=latest_snapshot(dataset['inventory_snapshots'],sku,loc,origin)
         if stock is None or timestamp(stock['as_of'])!=origin:raise ValueError('INITIAL_SNAPSHOT_MUST_MATCH_ORIGIN')
         if stock.get('stock_basis') not in ('physical','available'):raise ValueError('STOCK_BASIS_REQUIRED')
         reserved=quanta(stock.get('reserved') or 0) if stock['stock_basis']=='physical' else 0
         state=InventoryState(quanta(stock['on_hand'])-(quanta(stock.get('unusable') or 0) if stock['stock_basis']=='physical' else 0),quanta(stock.get('initial_backlog') or 0),reserved)
         initial,_=remaining_supply(dataset,sku,loc,origin)
-        events=[{**e,'at':None} for e in initial]
-        initial_ids={e['po_line_id'] for e in initial}
-        versions={}
-        for order in known_rows(dataset['purchase_order_lines'],finish):
-            if (order['sku_id'],order['location_id'])==(sku,loc):versions.setdefault(order['po_line_id'],[]).append(order)
-        relevant=set(versions)
-        for key,records in versions.items():
-            records.sort(key=lambda r:timestamp(r.get('known_at') or r['order_at']))
-            prior=[r for r in records if timestamp(r.get('known_at') or r['order_at'])<=origin]
-            base=prior[-1] if prior else records[0]
-            ordered=quanta(base['ordered_qty']);last_cancel=quanta(base.get('cancelled_qty') or 0) if prior else 0
-            if not prior:
-                placed=timestamp(base['order_at'])
-                if placed<origin:raise ValueError('REPLAY_LATE_KNOWN_INITIAL_ORDER: reconcile origin pipeline explicitly')
-                events.append({'kind':'place_order','at':placed.isoformat(),'qty':ordered,'po_line_id':key})
-            for version in records:
-                at=timestamp(version.get('cancelled_at') or version.get('known_at') or version['order_at'])
-                if at<=origin and prior:continue
-                if quanta(version['ordered_qty'])!=ordered:raise ValueError('REPLAY_ORDER_QUANTITY_AMENDMENT_UNSUPPORTED')
-                canceled=quanta(version.get('cancelled_qty') or 0)
-                if str(version.get('status','')).upper()=='CANCELLED':
-                    received=sum(quanta(r['accepted_qty'])+quanta(r.get('closure_qty') or 0) for r in dataset['receipts'] if r['po_line_id']==key and timestamp(r['receipt_at'])<=at)
-                    canceled=max(canceled,ordered-received)
-                if canceled<last_cancel:raise ValueError('REPLAY_CANCELLATION_REVERSAL_UNSUPPORTED')
-                if canceled>last_cancel:events.append({'kind':'cancel_po','at':at.isoformat(),'qty':canceled-last_cancel,'po_line_id':key})
-                last_cancel=canceled
-        receipt_ids=set()
-        for receipt in known_rows(dataset['receipts'],finish,'receipt_at'):
-            if receipt['po_line_id'] not in relevant or timestamp(receipt['receipt_at'])<=origin:continue
-            if receipt['receipt_id'] in receipt_ids:raise ValueError('DUPLICATE_RECEIPT_ID')
-            receipt_ids.add(receipt['receipt_id'])
-            if receipt.get('closure_qty'):events.append({'kind':'cancel_po','at':receipt['receipt_at'],'qty':receipt['closure_qty'],'po_line_id':receipt['po_line_id']})
-            if quanta(receipt['accepted_qty']):events.append({'kind':'receipt','at':receipt['receipt_at'],'qty':receipt['accepted_qty'],'po_line_id':receipt['po_line_id'],'initial_pipeline':False})
+        events,journal=_replay_order_events(dataset,sku,loc,origin,finish,initial)
+        revisions.extend({'sku_id':sku,'location_id':loc,**row} for row in journal)
         events.extend(_movement_events(dataset,sku,loc,origin,finish))
         demand=[]
         for period in periods:
@@ -137,6 +232,8 @@ def replay_history(dataset,actual_periods,config=None):
         'demand_basis':config['demand_basis'],'ledger':ledger,'ending':endings,'snapshot_reconciliation':reconciliations,
         'reconciliation_passed':all(r['matches'] for r in reconciliations) if reconciliations else None,
         'conservation_passed':all(r['conservation_passed'] for r in ledger),
+        'order_revision_journal':revisions,'transfer_reconciliation':transfers,
+        'unlinked_transfers':unlinked_transfers,'transfer_reconciliation_passed':transfer_passed,
         'limitations':['Bucket-start demand timing; intrabucket snapshot reconciliation requires finer input',
             'Sales-only replay cannot establish latent demand or original-policy service',
             'Historical policy reconstruction is separate from counterfactual purchasing evaluation'],

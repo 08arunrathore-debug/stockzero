@@ -1,5 +1,7 @@
 # Phase 2 technical completion report
 
+Latest continuation: see the [8 December local technical release](PHASE_2_RELEASE.md) and [executed aggregate evidence](validation/phase2_finish/summary.json). They add recovery/migration, matured-forecast monitoring, PO revision/transfer replay and platform hardening to this earlier baseline. Unresolved-gate statements below are retained as historical context and updated by the continuation; customer acceptance and neural default promotion are not claimed.
+
 7 December2026. StockZero now has a shared canonical path from confirmed imports through statistical or local neural forecasts, dated replenishment, supplier/currency constraints, explicit expected-cost candidates, human review and materialized Excel export. Substantial missing implementation is complete and tested within its documented scope. **Technical/commercial readiness is not claimed**: uncertainty promotion, unsupported operational cases, broader platform assurance and real customer validation remain open.
 
 ## Baseline and architecture

@@ -11,3 +11,5 @@ models/*.ckpt
 models/*.part
 .tmp/
 .stockzero/
+.stockzero-restores/
+/ci-requirements.txt

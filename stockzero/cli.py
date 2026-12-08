@@ -16,6 +16,9 @@ from stockzero.reporting import review_plan,export_workbook
 from stockzero.simulation import simulate
 from stockzero.storage import LocalStore,read_json,write_json
 from stockzero.offline import local_processing
+from stockzero.backup import backup_store,restore_store,read_backup,write_backup
+from stockzero.legacy import import_legacy
+from stockzero.monitoring import freeze_forecast,monitor_forecasts
 
 
 def _json_option(value):return read_json(value) if value else {}
@@ -42,6 +45,11 @@ def _main(argv=None):
     p=sub.add_parser('optimize');p.add_argument('request');p.add_argument('--output',required=True)
     p=sub.add_parser('export');p.add_argument('plan');p.add_argument('--forecast');p.add_argument('--dataset');p.add_argument('--reviewer',required=True);p.add_argument('--reason',required=True);p.add_argument('--accept-partial',action='store_true');p.add_argument('--output',required=True)
     p=sub.add_parser('history');p.add_argument('action',choices=['list','delete']);p.add_argument('kind',choices=['profiles','datasets','forecasts','plans','simulations']);p.add_argument('--id');p.add_argument('--store',default='.stockzero')
+    p=sub.add_parser('backup');p.add_argument('--store',default='.stockzero');p.add_argument('--output',required=True)
+    p=sub.add_parser('restore');p.add_argument('archive');p.add_argument('--store',required=True,help='New directory; existing stores are never overwritten')
+    p=sub.add_parser('migrate-legacy');p.add_argument('workbook');p.add_argument('--currency',default='USD');p.add_argument('--date-format',default='auto');p.add_argument('--output',required=True)
+    p=sub.add_parser('archive-forecast');p.add_argument('forecast');p.add_argument('--recorded-at',required=True);p.add_argument('--metadata');p.add_argument('--output',required=True)
+    p=sub.add_parser('monitor');p.add_argument('dataset');p.add_argument('--archives',required=True);p.add_argument('--as-of',required=True);p.add_argument('--config');p.add_argument('--reference-metadata');p.add_argument('--current-metadata');p.add_argument('--output',required=True)
     args=parser.parse_args(argv)
     try:
         command=args.command
@@ -63,6 +71,13 @@ def _main(argv=None):
             if args.mode:config['mode']=args.mode
             value=simulate(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.actuals),read_json(args.policy),config)
         elif command=='optimize':value=optimize_candidates(**read_json(args.request)).to_dict()
+        elif command=='backup':
+            blob=backup_store(LocalStore(args.store));write_backup(args.output,blob)
+            print(json.dumps({'backup':str(args.output),'bytes':len(blob)}));return 0
+        elif command=='restore':value=restore_store(read_backup(args.archive),args.store)
+        elif command=='migrate-legacy':value=import_legacy(args.workbook,args.currency,args.date_format).to_dict()
+        elif command=='archive-forecast':value=freeze_forecast(read_json(args.forecast),recorded_at=args.recorded_at,metadata=_json_option(args.metadata))
+        elif command=='monitor':value=monitor_forecasts(read_json(args.archives),CanonicalDataset.from_dict(read_json(args.dataset)),args.as_of,_json_option(args.config),reference_metadata=_json_option(args.reference_metadata),current_metadata=_json_option(args.current_metadata))
         elif command=='export':
             plan=review_plan(PlanResult(**read_json(args.plan)),args.reviewer,args.reason,args.accept_partial)
             data=CanonicalDataset.from_dict(read_json(args.dataset)) if args.dataset else None

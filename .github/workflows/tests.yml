@@ -24,24 +24,38 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libreoffice-calc
       - run: python tools/validate_phase2_release.py --fixture-only --output output/ci_phase2
       - run: python tools/smoke_platform.py
+      - run: python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json
       - run: python tools/audit_dependencies.py --lock requirements-lock.txt --output output/ci_phase2/security.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: synthetic-phase2-validation
           path: output/ci_phase2/*.json
-  windows-smoke:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
           cache: pip
-      - run: python -m pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Prepare platform-specific pinned requirements
+        run: python tools/prepare_ci_requirements.py --output ci-requirements.txt
+      - run: python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip check
       - run: python -m compileall -q stockzero
       - run: python tools/check_source_safety.py
-      - run: python -m unittest tests.test_completion_security tests.test_completion_templates -v
+      - run: python -m unittest discover -s tests -q
       - run: python tools/smoke_platform.py
+      - run: python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json
+      - run: git diff --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-validation-${{ matrix.os }}
+          path: output/ci_phase2/*.json

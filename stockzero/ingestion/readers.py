@@ -4,9 +4,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from io import BytesIO, StringIO
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import posixpath
+import stat
 import zipfile
 
 import openpyxl
@@ -53,7 +54,14 @@ def check_source(source,limits):
                 raise ValueError('ZIP_RESOURCE_LIMIT')
             for item in members:
                 path=PurePosixPath(item.filename)
-                if path.is_absolute() or '..' in path.parts or '\\' in item.filename or item.flag_bits&1:
+                # ZIP member names use POSIX separators, but uploads must be
+                # equally safe on Windows.  A drive-qualified name is not
+                # absolute to PurePosixPath; alternate streams and NUL/control
+                # characters are likewise never valid workbook part names.
+                if (path.is_absolute() or '..' in path.parts or '\\' in item.filename
+                        or PureWindowsPath(item.filename).drive or ':' in item.filename
+                        or any(ord(c)<32 or ord(c)==127 for c in item.filename)
+                        or stat.S_ISLNK(item.external_attr>>16) or item.flag_bits&1):
                     raise ValueError('UNSAFE_ZIP_MEMBER')
                 if item.file_size/max(1,item.compress_size)>limits.expansion_ratio:
                     raise ValueError('ZIP_EXPANSION_LIMIT')
@@ -62,6 +70,15 @@ def check_source(source,limits):
                     raise ValueError('ACTIVE_OR_EXTERNAL_CONTENT: nested files, macros and external links are unsupported')
             if not {'[Content_Types].xml','xl/workbook.xml'}<=set(archive.namelist()):
                 raise ValueError('INVALID_XLSX_CONTAINER')
+            # Inspect relationships before handing the workbook to a reader.
+            # keep_links=False is not itself an explicit rejection policy and
+            # does not cover hyperlinks or external worksheet relationships.
+            for item in members:
+                if not item.filename.lower().endswith('.rels'):continue
+                relationships=ElementTree.fromstring(archive.read(item))
+                if any(node.attrib.get('TargetMode','').lower()=='external'
+                       for node in relationships):
+                    raise ValueError('ACTIVE_OR_EXTERNAL_CONTENT: external relationships are unsupported')
     elif suffix=='.xls' and not data.startswith(bytes.fromhex('D0CF11E0A1B11AE1')):
         raise ValueError('SIGNATURE_MISMATCH: XLS needs the binary Excel signature')
     elif suffix=='.csv' and (b'\0' in data or data.startswith((b'PK',bytes.fromhex('D0CF11E0')))):

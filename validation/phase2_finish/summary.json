@@ -1,0 +1,446 @@
+{
+  "baseline_commit": "33c753c8929845f86e7048c126f3527ab1418bab",
+  "benchmarks": [
+    {
+      "process_peak_rss_mib": 224.48828125,
+      "reconciled": true,
+      "rows": 1000,
+      "seconds": 0.05454836299759336,
+      "task": "transaction import"
+    },
+    {
+      "process_peak_rss_mib": 227.61328125,
+      "reconciled": true,
+      "rows": 10000,
+      "seconds": 0.5102900800120551,
+      "task": "transaction import"
+    },
+    {
+      "process_peak_rss_mib": 392.1484375,
+      "reconciled": true,
+      "rows": 100000,
+      "seconds": 6.174328510998748,
+      "task": "transaction import"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 392.1484375,
+      "seconds": 0.05180436299997382,
+      "skus": 10,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 392.1484375,
+      "seconds": 0.19392243899346795,
+      "skus": 40,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 392.1484375,
+      "seconds": 0.5601239660027204,
+      "skus": 100,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 449.68359375,
+      "seconds": 2.4810468450014014,
+      "skus": 500,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 544.31640625,
+      "seconds": 4.810530466013006,
+      "skus": 1000,
+      "task": "empirical joint-path forecast"
+    }
+  ],
+  "cli_worker_smoke": {
+    "cli_import_forecast_plan_review_export": "passed",
+    "fixture_only": true,
+    "limitations": [
+      "Smoke does not test native Excel/LibreOffice, OS access-control equivalence, all UI behaviors or neural scaling."
+    ],
+    "money_quantity_and_literal_checks": "passed",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "worker_metrics": {
+      "peak_rss_mib": 179.77734375,
+      "wall_seconds": 1.2605414470017422
+    },
+    "worker_success_cancel_cleanup": "passed"
+  },
+  "code_sha256": {
+    "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
+    "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "stockzero/backup.py": "cda8148305c8ecb185d177f9f1b8196d7d1642a8ce690e8200b4e855e274e15a",
+    "stockzero/cli.py": "4da17c7cc3f0a703c9120e4150de7c51f52afedc46f25206e9f826743d96b305",
+    "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
+    "stockzero/domain/contracts.py": "8c23ff89a1f9c0a270dbed3b8451184a8887cfa5f5ddd6db2d4d22d141be6f56",
+    "stockzero/domain/schemas.py": "fa0c0dde4c615f4eba1236a121da3a56784354b7544a0c9f2edf2bf4cb4ecd09",
+    "stockzero/evaluation.py": "f280e3ffa4ac2257ff073659b2c43dfd8471b2398baa693e64d8c03d8f534947",
+    "stockzero/forecasting/__init__.py": "971f348f7316e04d95b656680dfcde96bb8ad343751baa059e4fb80d6f77a398",
+    "stockzero/forecasting/baselines.py": "db86e87f96e4d191f48320091a198dc111438404efa0df361a3c932c49217efb",
+    "stockzero/forecasting/calibration.py": "763f644f4bdb8efe2d0d74d15c8283c87b24c814cb798b764fb34bfd392ecc2f",
+    "stockzero/forecasting/interface.py": "a55d380b7c1aafcf053cac66edc4a767a9db333b80e03fc47b3bb809b7352aab",
+    "stockzero/forecasting/neural.py": "847788db490be12017c893ada6c19d4b07668374c7d7c20184deec19705c9aeb",
+    "stockzero/forecasting/transforms.py": "7682a080dff378c3cc16ebf775a6bc99db69f8e40a982dc0ec3f80c68be1ece5",
+    "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
+    "stockzero/ingestion/pipeline.py": "078de715629277a048ad74a6076fe60a8f2d5b026f2a2a7af52005cf84a51ca5",
+    "stockzero/ingestion/profiles.py": "616ac48deba864ebfa331f994dafd249ae4ae838b9ae0f4c3a92baa44d711663",
+    "stockzero/ingestion/readers.py": "3ef11fb2cfa3cdcebdc0d1a0112481be971f485a930cb6004aed6877cb3c59ed",
+    "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
+    "stockzero/jobs.py": "4ea3da52d5c30e0143d1a123f3c646e0ab5559d07f7d4474bd7bbe509bbf173f",
+    "stockzero/legacy.py": "f05596b051355a0b9193f732274f533a2db7015a6e352189c131f5ba0fd07b09",
+    "stockzero/manifest.py": "3af9e6f234d8c38799de19b260e12cd6313fc5f702c2e58163c4301fe7f38d4b",
+    "stockzero/monitoring.py": "770f419d470aa4c713b218b308fc27b4c75ed0d1aee646cd8eb495f6c2ac1ba2",
+    "stockzero/offline.py": "43322c8e0da63ab26d0fa884f0ba43376fc9f3edd4f4bffc2b58f1f21af47be6",
+    "stockzero/replenishment/__init__.py": "c75f48244b013a0ad3450c40db4f74aca63403fc37a4e863ab88ecf06da64e65",
+    "stockzero/replenishment/constraints.py": "9f38236ccc0b7a9be4490ad5c93b6455f6a5bf920a7f05f014a64bb7d54057f5",
+    "stockzero/replenishment/lead_time.py": "db32c62a347457b5b60316396147a2df060bc3edcb07ee85b1674dbc98b5af44",
+    "stockzero/replenishment/optimizer.py": "74a560a4f072935ab9532901afb0ad4302a1293c18c104727f6c964d234d3a68",
+    "stockzero/replenishment/policy.py": "e29d61f8c7b5ac1f452cbc20957c28111c5a34fcec0d9da4e28e330ed5bd2201",
+    "stockzero/replenishment/projection.py": "0c7de367fe97ee3d0fcf02aa8c7e1a008034ca130ef55225b9a50465bfba0fde",
+    "stockzero/reporting.py": "922383aa41bf36142c72806487d877b4f759f905ecf3a68cfec81330ad45ba22",
+    "stockzero/simulation.py": "4d603f6333fc3a0dbc30ade2b5811147badba5d2562b042ae9114a2a4d163fa4",
+    "stockzero/storage.py": "16a99f3bc21542f1b44070409f6c63cad0139982fb403395994293ee24513853",
+    "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
+    "stockzero/ui.py": "bf8d9a449242e74fb3e84e2bab742b64d0487f9d3f65b125e82936218c0045e6",
+    "stockzero/worker.py": "482e93dc09b09d9fb66e0baf2dd6a8e7775f3128c3f5ca6d29a453c3c7ee3262"
+  },
+  "customer_pilot": "BLOCKED_EXTERNAL_REQUIRES_GENUINE_CUSTOMER_RECORDS_AND_SIGNOFF",
+  "date": "2026-12-08",
+  "default_model_changed": false,
+  "desktop_ci": "Configured for full Linux/Windows/macOS deterministic suites; remote execution recorded separately",
+  "golden_fixture": {
+    "INR_total": "6.0",
+    "base_unit_price": "0.5",
+    "purchase_cases": 1,
+    "quantity": 12,
+    "source_rows": 28
+  },
+  "monitoring_stress": {
+    "assertions": {
+      "all_archives_accepted": true,
+      "iid_p99_descriptive_support": true,
+      "no_automatic_promotion": true,
+      "serial_dependence_flagged": true,
+      "shift_flagged": true
+    },
+    "declared_origin_basis": "SYNTHETIC_RETROSPECTIVE_NOT_LIVE_TIMESTAMP_ATTESTATION",
+    "groups": [
+      {
+        "bias": 0.07,
+        "config_fingerprint": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "coverage_guarantee": false,
+        "effective_rows_estimate": 2400.0,
+        "horizon": 1,
+        "interval": {
+          "coverage": 0.9433333333333334,
+          "lower_alpha": 0.05,
+          "mean_width": 94.0,
+          "rows": 2400,
+          "upper_alpha": 0.99
+        },
+        "location_id": "synthetic",
+        "mae": 24.824166666666667,
+        "method": "frozen_uniform_reference",
+        "nonoverlapping_rows": 2400,
+        "overlap_rows_excluded": 0,
+        "quantiles": [
+          {
+            "alpha": 0.05,
+            "coverage": 0.055,
+            "effective_rows_estimate": 2229.9264971875004,
+            "evidence_status": "ADEQUATE_DESCRIPTIVE_SUPPORT",
+            "expected_tail_events_estimate": 111.49632485937502,
+            "mean_pinball_loss": 2.385666666666667,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.044583333333333336
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5016666666666667,
+            "effective_rows_estimate": 2392.367269762886,
+            "evidence_status": "ADEQUATE_DESCRIPTIVE_SUPPORT",
+            "expected_tail_events_estimate": 1196.183634881443,
+            "mean_pinball_loss": 12.41125,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.4920833333333333
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9508333333333333,
+            "effective_rows_estimate": 1847.062578286191,
+            "evidence_status": "ADEQUATE_DESCRIPTIVE_SUPPORT",
+            "expected_tail_events_estimate": 92.35312891430964,
+            "mean_pinball_loss": 2.3797500000000023,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.9425
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9879166666666667,
+            "effective_rows_estimate": 2200.49638700785,
+            "evidence_status": "ADEQUATE_DESCRIPTIVE_SUPPORT",
+            "expected_tail_events_estimate": 22.00496387007852,
+            "mean_pinball_loss": 0.49778333333333374,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.9791666666666666
+          }
+        ],
+        "relative_bias": 0.0014161440420797087,
+        "review_triggers": [],
+        "rows": 2400,
+        "shift": {
+          "normalized_residual_mean_change": 0.02612325480153144,
+          "recent_mean": 49.72,
+          "recent_rows": 200,
+          "reference_mean": 48.92,
+          "reference_rows": 200,
+          "scaled_wasserstein_distance": 0.0692266252240583,
+          "status": "DESCRIPTIVE_ONLY"
+        },
+        "sku_id": "iid",
+        "target_basis": "marginal",
+        "undefined": [],
+        "wape": 0.5022085103513386
+      },
+      {
+        "bias": 0.19291666666666665,
+        "config_fingerprint": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "coverage_guarantee": false,
+        "effective_rows_estimate": 74.75077428406014,
+        "horizon": 1,
+        "interval": {
+          "coverage": 1.0,
+          "lower_alpha": 0.05,
+          "mean_width": 94.0,
+          "rows": 2400,
+          "upper_alpha": 0.99
+        },
+        "location_id": "synthetic",
+        "mae": 3.38,
+        "method": "frozen_uniform_reference",
+        "nonoverlapping_rows": 2400,
+        "overlap_rows_excluded": 0,
+        "quantiles": [
+          {
+            "alpha": 0.05,
+            "coverage": 0.0,
+            "effective_rows_estimate": 74.75077428406014,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 3.737538714203007,
+            "mean_pinball_loss": 2.265354166666667,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.0
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.52125,
+            "effective_rows_estimate": 74.75077428406014,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 37.37538714203007,
+            "mean_pinball_loss": 1.679375,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.43
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 1.0,
+            "effective_rows_estimate": 74.75077428406014,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 3.7375387142030103,
+            "mean_pinball_loss": 2.2346458333333357,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 1.0
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 1.0,
+            "effective_rows_estimate": 74.75077428406014,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 0.7475077428406021,
+            "mean_pinball_loss": 0.4869291666666671,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 1.0
+          }
+        ],
+        "relative_bias": 0.003912554822244944,
+        "review_triggers": [
+          "INSUFFICIENT_EFFECTIVE_SAMPLES",
+          "SERIAL_DEPENDENCE_REVIEW"
+        ],
+        "rows": 2400,
+        "shift": {
+          "normalized_residual_mean_change": 0.6319069429308345,
+          "recent_mean": 49.55,
+          "recent_rows": 200,
+          "reference_mean": 47.13,
+          "reference_rows": 200,
+          "scaled_wasserstein_distance": 0.6319069429308346,
+          "status": "DESCRIPTIVE_ONLY"
+        },
+        "sku_id": "serial",
+        "target_basis": "marginal",
+        "undefined": [],
+        "wape": 0.06854998859190278
+      },
+      {
+        "bias": -15.900833333333333,
+        "config_fingerprint": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "coverage_guarantee": false,
+        "effective_rows_estimate": 34.37867879749852,
+        "horizon": 1,
+        "interval": {
+          "coverage": 0.8716666666666667,
+          "lower_alpha": 0.05,
+          "mean_width": 94.0,
+          "rows": 2400,
+          "upper_alpha": 0.99
+        },
+        "location_id": "synthetic",
+        "mae": 39.794583333333335,
+        "method": "frozen_uniform_reference",
+        "nonoverlapping_rows": 2400,
+        "overlap_rows_excluded": 0,
+        "quantiles": [
+          {
+            "alpha": 0.05,
+            "coverage": 0.051666666666666666,
+            "effective_rows_estimate": 34.37867879749852,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 1.7189339398749262,
+            "mean_pinball_loss": 3.1625416666666673,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.03833333333333333
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.46458333333333335,
+            "effective_rows_estimate": 34.37867879749852,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 17.18933939874926,
+            "mean_pinball_loss": 19.915,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.45708333333333334
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8779166666666667,
+            "effective_rows_estimate": 34.37867879749852,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 1.7189339398749277,
+            "mean_pinball_loss": 14.710375,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.8704166666666666
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.91,
+            "effective_rows_estimate": 29.609386498889503,
+            "evidence_status": "INSUFFICIENT_TAIL_EVIDENCE",
+            "expected_tail_events_estimate": 0.2960938649888953,
+            "mean_pinball_loss": 13.163491666666665,
+            "review_triggers": [],
+            "rows": 2400,
+            "strict_coverage": 0.9004166666666666
+          }
+        ],
+        "relative_bias": -0.2431289101820823,
+        "review_triggers": [
+          "DEMAND_DISTRIBUTION_SHIFT_REVIEW",
+          "INSUFFICIENT_EFFECTIVE_SAMPLES",
+          "RESIDUAL_SHIFT_REVIEW",
+          "SERIAL_DEPENDENCE_REVIEW"
+        ],
+        "rows": 2400,
+        "shift": {
+          "normalized_residual_mean_change": 6.61271070814801,
+          "recent_mean": 251.97,
+          "recent_rows": 200,
+          "reference_mean": 51.115,
+          "reference_rows": 200,
+          "scaled_wasserstein_distance": 6.61271070814801,
+          "status": "DESCRIPTIVE_ONLY"
+        },
+        "sku_id": "shift",
+        "target_basis": "marginal",
+        "undefined": [],
+        "wape": 0.6084721142696958
+      }
+    ],
+    "periods": 2400,
+    "protocol_version": "2026-12-08-frozen-uniform-v1",
+    "scope": "Monitoring stress acceptance only; no calibrated arbitrary-shift, policy-service or customer-benefit guarantee",
+    "seconds": 1.7504930160066579,
+    "seed": 20261208
+  },
+  "native_export": {
+    "constant_boolean_rewrites": 11,
+    "engine": "LibreOffice Calc",
+    "formula_injection_executed": false,
+    "quantity_unchanged": true,
+    "sheets": 7,
+    "value_unchanged": true
+  },
+  "packages": {
+    "defusedxml": "0.7.1",
+    "numpy": "2.5.5",
+    "openpyxl": "3.1.5",
+    "pandas": "3.1.1",
+    "psutil": "7.2.2",
+    "scipy": "1.18.1",
+    "streamlit": "1.67.0",
+    "tabicl": "2.2.0",
+    "torch": "2.15.0+cpu",
+    "xlrd": "2.0.2"
+  },
+  "performance_scope": "Release workload executed concurrently with full tests; not an isolated hardware guarantee",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "public_regression": {
+    "cases": 22,
+    "input_hashes_quantities_and_metrics_unchanged": true,
+    "scope": "Previously exposed inputs; regression evidence, not fresh model promotion"
+  },
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "simulation": {
+    "conservation_passed": true,
+    "costs_by_currency": {
+      "INR": {
+        "holding": "10.1",
+        "ordering": "0",
+        "shortage": "245",
+        "terminal": "-1.4",
+        "total": "253.7"
+      }
+    },
+    "fill_rate": 0.7541899441340782,
+    "periods": 20,
+    "terminal_accounting": "explicit values applied"
+  },
+  "tests": {
+    "passed": 284,
+    "seconds": 50.147,
+    "skipped": 0
+  }
+}

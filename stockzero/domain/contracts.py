@@ -76,7 +76,7 @@ CONTRACTS = {
      price_tiers='price_tiers', price_tier_scope='price_tier_scope'),
  'purchase_order_lines': _contract(('sku_id', 'location_id', 'po_line_id', 'order_at', 'ordered_qty'),
      ('po_line_id',), True, supplier_id='id', po_id='id', po_line_id='id', order_at='timestamp', eta='timestamp',
-     ordered_qty='quanta', status='po_status', overreceipt_approved='bool', currency='currency'),
+     ordered_qty='quanta', cancelled_at='timestamp', status='po_status', overreceipt_approved='bool', currency='currency'),
  'receipts': _contract(('receipt_id', 'po_line_id', 'receipt_at', 'accepted_qty'), ('receipt_id',),
      receipt_id='id', po_line_id='id', receipt_at='timestamp', accepted_qty='quanta', currency='currency'),
  'customer_commitments': _contract(('sku_id', 'location_id', 'commitment_id', 'due_at', 'open_qty'),
@@ -272,6 +272,7 @@ def _visible(row, cutoff):
     try:
         if known and timestamp(known) > cutoff: return False
         if row.get('effective_from') and timestamp(row['effective_from']) > cutoff: return False
+        if row.get('cancelled_at') and not row.get('effective_from') and timestamp(row['cancelled_at']) > cutoff: return False
     except (ValueError, TypeError): pass  # malformed evidence must become an actionable issue
     return True
 
@@ -344,7 +345,9 @@ def validate_contracts(dataset, as_of=None, *, strict_references=False):
             issues.append(_issue('purchase_order_lines', row, 'PO_LINE_ID_COLLISION', 'PO line is reused for different product/location/supplier; map a composite key', 'po_line_id'))
         bindings[key] = binding
         known = timestamp(row.get('known_at') or row['order_at'])
-        if key not in orders or known > orders[key][0]: orders[key] = (known, row)
+        effective=timestamp(row.get('effective_from') or row.get('cancelled_at') or known)
+        version=(effective,known)
+        if key not in orders or version > orders[key][0]: orders[key] = (version, row)
     receipts = {}
     for row in valid['receipts']:
         key = row['po_line_id']
@@ -401,7 +404,7 @@ MAPPABLE_FIELDS = {
  'demand_periods': ('sku_id','location_id','period_start','period_end','known_at','fulfilled_sales','returns','net_sales','frequency','coverage','availability_state','business_timezone','observed_demand','estimated_demand','demand_basis'),
  'inventory_snapshots': ('sku_id','location_id','as_of','known_at','on_hand','unusable','reserved','initial_backlog','stock_basis'),
  'supplier_items': ('sku_id','location_id','supplier_id','lead','lead_unit','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','purchase_uom','currency','unit_price','purchase_unit_price','price_tiers','price_tier_scope','allow_split','confirmed','constraints_confirmed','price_basis','quantity_scale','timezone','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','cutoff','min_order_value','fixed_order_fee','max_order_value','effective_from','effective_to','known_at'),
- 'purchase_order_lines': ('sku_id','location_id','supplier_id','po_id','po_line_id','order_at','eta','known_at','ordered_qty','cancelled_qty','status','overreceipt_approved','currency','unit_price','purchase_unit_price','unit_cost','transport_cost','expedite_cost'),
+ 'purchase_order_lines': ('sku_id','location_id','supplier_id','po_id','po_line_id','order_at','eta','known_at','effective_from','cancelled_at','ordered_qty','cancelled_qty','status','overreceipt_approved','currency','unit_price','purchase_unit_price','unit_cost','transport_cost','expedite_cost'),
  'receipts': ('receipt_id','po_line_id','receipt_at','known_at','accepted_qty','rejected_qty','closure_qty','unit_cost','currency'),
  'customer_commitments': ('sku_id','location_id','commitment_id','due_at','known_at','open_qty','status','reservation_id','reserved_qty'),
  'inventory_movements': ('sku_id','location_id','movement_id','event_at','known_at','movement_type','qty_base','linked_source_id','transfer_id','counterpart_location_id','reservation_id','commitment_id'),

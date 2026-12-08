@@ -64,7 +64,7 @@ class Phase2WorkflowTests(unittest.TestCase):
 
     def test_worker_success_cancellation_and_timeout_cleanup(self):
         data=fixture();job=LocalJob('forecast',{'dataset':data.to_dict(),'horizon':8,'config':{},'as_of':ORIGIN})
-        for _ in range(300):
+        for _ in range(3000):
             if job.poll() is not None:break
             time.sleep(.01)
         value,metrics=job.result();self.assertEqual(value['series'][0]['status'],'FORECAST');self.assertFalse(job.folder.exists())

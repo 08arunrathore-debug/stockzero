@@ -8,6 +8,8 @@ The local app now offers **Phase 2 import and planning** alongside the original 
 
 Start with the [import guide](IMPORT_GUIDE.md), [data contract](DATA_CONTRACT.md), [policy guide](POLICY_GUIDE.md) and [customer onboarding](CUSTOMER_ONBOARDING.md). The [completion report](PHASE_2_FINAL_REPORT.md) records the latest deterministic suite, fresh Linux installation, 22 unchanged regression inputs, real-checkpoint integration and native spreadsheet checks. [Model comparisons](FORECAST_MODEL_COMPARISON.md) include a new fixed-prefix FreshRetail holdout: neural methods lose to empirical on comparable rows, so no default is promoted. [Package progress](PHASE_2_PROGRESS.md) separates tested scope, experimental methods, unresolved calibration/platform gates and the external customer pilot. Production readiness is not claimed.
 
+The [8 December technical release](PHASE_2_RELEASE.md) adds checksummed backup/restore, explicit legacy migration, frozen-forecast monitoring, PO amendment/cancellation-reversal replay, paired transfer reconciliation and broader desktop CI. See its commands and acceptance limits before using operational results.
+
 Canonical forecasting requires an already installed trusted checkpoint; processing does not auto-download. Native forecasting additionally needs the pinned optional extras:
 
 ```bash

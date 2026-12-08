@@ -1,5 +1,7 @@
 # Phase 2 implementation evidence
 
+Latest continuation: [8 December technical release](PHASE_2_RELEASE.md) closes the missing backup/restore and monitoring workflows, adds PO amendments/reversals and transfer reconciliation, and strengthens desktop/security checks. [Current aggregate evidence](validation/phase2_finish/summary.json) supersedes the earlier test counts below. Customer pilot acceptance remains external; no neural default is promoted.
+
 Updated7 December2026. Baseline `7e1283706364dc1c72a3ac3f2255042a8cca273a` was clean and independently reproduced before implementation. This closes substantial technical gaps for the **documented supported scope**; it does not certify universal formats/policies or production readiness. P10/P15 acceptance gates and genuine P16 evidence remain unresolved.
 
 Status vocabulary: VERIFIED_SUPPORTED_SCOPE means implemented behavior passed its stated tests; EXPERIMENTAL is accessible but not promoted; PARTIAL names unresolved acceptance; BLOCKED_EXTERNAL requires genuine external evidence. No arbitrary completion percentage is used.

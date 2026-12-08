@@ -3,6 +3,7 @@ from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 import tempfile
+import os
 import unittest
 
 import openpyxl
@@ -47,7 +48,7 @@ class ReportingSimulationTests(unittest.TestCase):
             store=LocalStore(Path(folder)/'records');store.save('profiles','same',{'schema_version':'2.0','value':1})
             store.save('profiles','same',{'schema_version':'2.0','value':1})
             self.assertEqual(store.list('profiles'),['same'])
-            self.assertEqual((Path(folder)/'records'/'profiles'/'same.json').stat().st_mode&0o777,0o600)
+            if os.name!='nt':self.assertEqual((Path(folder)/'records'/'profiles'/'same.json').stat().st_mode&0o777,0o600)
             with self.assertRaises(ValueError):store.load('profiles','../../bad')
             store.delete('profiles','same');self.assertEqual(store.list('profiles'),[])
             path=Path(folder)/'bad.json';path.write_text('{"x":1,"x":2}')

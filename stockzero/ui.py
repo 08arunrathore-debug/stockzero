@@ -17,6 +17,9 @@ from stockzero.replenishment.policy import plan_replenishment
 from stockzero.reporting import review_plan,export_workbook
 from stockzero.storage import LocalStore,parse_json
 from stockzero.templates import template_archive
+from stockzero.backup import backup_store,inspect_backup,restore_store
+from stockzero.monitoring import monitor_forecasts
+from pathlib import Path
 
 
 def _clear(*keys):
@@ -264,3 +267,35 @@ def _history(store):
             st.download_button('Download saved record',json.dumps(store.load(kind,selected),ensure_ascii=False,indent=2),selected+'.json','application/json')
             if st.button('Delete selected saved record'):store.delete(kind,selected);st.rerun()
         else:st.write('No saved records in this category.')
+    with st.expander('Back up or restore local records'):
+        st.caption('Backups contain saved records and are not encrypted. Original uploads and model checkpoints are excluded. Restore creates a separate directory and never overwrites current records.')
+        if st.button('Prepare local backup',key='p2_prepare_backup'):
+            try:st.session_state['p2_backup_blob']=backup_store(store)
+            except (ValueError,OSError) as exc:st.error(str(exc))
+        if st.session_state.get('p2_backup_blob'):
+            st.download_button('Download local backup',st.session_state['p2_backup_blob'],'stockzero_records.zip','application/zip')
+        archive=st.file_uploader('Restore backup archive',type=['zip'],key='p2_restore_archive')
+        if archive:
+            try:
+                blob=archive.getvalue();manifest,_=inspect_backup(blob)
+                st.write(f"Verified {len(manifest['records'])} records ({manifest['total_bytes']} bytes).")
+                target=Path('.stockzero-restores')/hashlib.sha256(blob).hexdigest()[:24]
+                if st.button('Restore verified records to a separate directory',key='p2_restore_backup'):
+                    result=restore_store(blob,target);st.success(f"Restored {result['restored_records']} records to {result['store']}. Current history remains active. Use the CLI history --store option to inspect restored records.")
+            except (ValueError,OSError) as exc:st.error(str(exc))
+    data=st.session_state.get('p2_dataset')
+    if data is not None:
+        with st.expander('Monitor previously issued forecasts'):
+            st.caption('Upload archives recorded before their forecast origin and compare them with this import. Only matured, covered labels are scored; stockout labels are excluded. This triggers human review and never changes the model automatically.')
+            archives=st.file_uploader('Frozen forecast archives (JSON list)',type=['json'],key='p2_monitor_archives')
+            cutoff=st.text_input('Monitoring cutoff (ISO UTC)',value=date.today().isoformat(),key='p2_monitor_cutoff')
+            if archives and st.button('Check matured forecast evidence',key='p2_monitor_run'):
+                try:
+                    report=monitor_forecasts(parse_json(archives.getvalue()),data,cutoff)
+                    st.session_state['p2_monitor_report']=report
+                except (ValueError,OSError,KeyError,TypeError) as exc:st.error(str(exc))
+            report=st.session_state.get('p2_monitor_report')
+            if report and report['dataset_id']==data.run_id:
+                st.json({'as_of':report['as_of'],'accepted_archives':report['accepted_archives'],'review_triggers':report['review_triggers'],'excluded':report['excluded']})
+                st.dataframe(pd.DataFrame(report['groups']),hide_index=True)
+                st.download_button('Download monitoring report',json.dumps(report,ensure_ascii=False,indent=2),'stockzero_monitoring.json','application/json')
