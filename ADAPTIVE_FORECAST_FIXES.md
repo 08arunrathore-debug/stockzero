@@ -119,3 +119,9 @@ TabICL ran successfully but did not win either tiny diagnostic. No checkpoint wa
 ## Acceptance
 
 The fixed-origin residual and seasonal-support calculation corrections are implemented, and the adaptive/cumulative-calibration/delay workflows are available with explicit limits. **Broad model acceptance is still open:** public accuracy and coverage regressions, empirical-versus-adaptive cost tradeoffs, sparse tail support and genuine customer shadow validation remain. Keep these methods advisory and evaluate the appropriate objective on the customer's data before adoption.
+
+## Cross-platform verification
+
+Implementation `7b48e7dfe4ae515eb0e2d5c499dc1d7db41771a2` passed all 353 tests on Linux, Windows and macOS in [GitHub Actions](https://github.com/08arunrathore-debug/stockzero/actions/runs/48342737445). Linux additionally passed native LibreOffice export validation and dependency advisory checks. [Recorded job evidence](validation/adaptive_fixes/ci.json) includes the observed test counts and timings. Neural checkpoint and public-data experiments were local, separate from CI.
+
+The local Chromium UI automation completed one nine-state/viewport flow, but its adaptive selection was not confirmed in server-rendered state. A stronger repeat found the selector still set to empirical and stopped before forecasting. Therefore this is **not accepted as end-to-end adaptive browser verification**; the adaptive CLI and engine tests passed, while reliable browser selection verification remains open. No default was changed on the basis of this UI check.

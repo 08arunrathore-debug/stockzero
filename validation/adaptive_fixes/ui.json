@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-09",
+  "implementation": "7b48e7dfe4ae515eb0e2d5c499dc1d7db41771a2",
+  "adaptive_end_to_end_verified": false,
+  "reason": "Stronger local Chromium automation observed empirical instead of adaptive before forecasting; stopped. Earlier flow pass did not establish server-accepted adaptive selection.",
+  "scope": "Automation limitation; no assertion of an application selector defect. Adaptive CLI and deterministic engine tests passed."
+}

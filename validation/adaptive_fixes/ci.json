@@ -1,0 +1,299 @@
+{
+  "date": "2026-12-09",
+  "implementation": "7b48e7dfe4ae515eb0e2d5c499dc1d7db41771a2",
+  "run_id": 48342737445,
+  "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48342737445",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "job_id": 148441384996,
+      "name": "desktop (macos-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "tests": {
+        "passed": 353,
+        "seconds": 46.658,
+        "source": "observed job log"
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare platform-specific pinned requirements",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m compileall -q stockzero",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/check_source_safety.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m unittest discover -s tests -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/smoke_platform.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "job_id": 148441385450,
+      "name": "desktop (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "tests": {
+        "passed": 353,
+        "seconds": 48.124,
+        "source": "observed job log"
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare platform-specific pinned requirements",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m compileall -q stockzero",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/check_source_safety.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m unittest discover -s tests -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/smoke_platform.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "job_id": 148441396190,
+      "name": "linux",
+      "status": "completed",
+      "conclusion": "success",
+      "tests": {
+        "passed": 353,
+        "seconds": 63.334,
+        "source": "observed job log"
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m compileall -q stockzero",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/check_source_safety.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m unittest discover -s tests -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run sudo apt-get update && sudo apt-get install -y libreoffice-calc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/validate_phase2_release.py --fixture-only --output output/ci_phase2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/smoke_platform.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python tools/audit_dependencies.py --lock requirements-lock.txt --output output/ci_phase2/security.json",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "scope": "Full deterministic suites. Linux also passed native LibreOffice and advisory checks. No checkpoint or public source downloaded in CI; those were measured locally."
+}
