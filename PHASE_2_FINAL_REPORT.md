@@ -1,8 +1,16 @@
 # Phase 2 technical completion report
 
-Latest continuation: see the [8 December local technical release](PHASE_2_RELEASE.md) and [executed aggregate evidence](validation/phase2_finish/summary.json). They add recovery/migration, matured-forecast monitoring, PO revision/transfer replay and platform hardening to this earlier baseline. Unresolved-gate statements below are retained as historical context and updated by the continuation; customer acceptance and neural default promotion are not claimed.
+## Current release and acceptance status — 9 December 2026
 
-7 December2026. StockZero now has a shared canonical path from confirmed imports through statistical or local neural forecasts, dated replenishment, supplier/currency constraints, explicit expected-cost candidates, human review and materialized Excel export. Substantial missing implementation is complete and tested within its documented scope. **Technical/commercial readiness is not claimed**: uncertainty promotion, unsupported operational cases, broader platform assurance and real customer validation remain open.
+The [current progress table](PHASE_2_PROGRESS.md) and [local technical release](PHASE_2_RELEASE.md) are authoritative for present implementation status. Recovery/restore, explicit legacy migration, matured-forecast monitoring, historical PO amendments/reversals and paired-transfer reconciliation are implemented. The preceding release passed all **285 deterministic tests on Linux, Windows and macOS** in [observed CI](https://github.com/08arunrathore-debug/stockzero/actions/runs/48077360029); [structured evidence](validation/phase2_finish/ci.json) records the tested source and earlier failures. Linux additionally passed native LibreOffice. All 22 saved-input regressions remained unchanged. The [9 December continuation](PHASE_2_REMAINING_COMPLETION.md) adds inherited-PO counterfactual fixes, fill targeting, explicit operational scenarios and browser/profile fixes, with [separate evidence](validation/phase2_remaining/summary.json). Independent outcomes retain calibration failures and mixed policy results; no model is promoted.
+
+Acceptance remains scoped. Neural models and residual adjustment are experimental and unpromoted; adequate independent real-demand tail calibration and customer operational value have not been established. Native Windows Excel/macOS spreadsheet UI, Windows ACL equivalence and screen-reader certification are outside the executed checks. Genuine customer records, confirmed business assumptions, shadow cycles, purchasing-manager feedback and sign-off remain external requirements. The [calibration](FORECAST_CALIBRATION_REPORT.md), [replenishment](REPLENISHMENT_VALIDATION_REPORT.md) and [platform](PLATFORM_VALIDATION.md) reports distinguish implemented safeguards from these acceptance limits.
+
+## Historical implementation report — 7 December 2026
+
+Everything below this heading is a dated historical record. Its “current” columns, counts and unresolved lists describe 7 December and must not be read as today's status. The 8 December release and current progress table supersede those implementation-gap statements while preserving the original evidence.
+
+On 7 December, StockZero had a shared canonical path from confirmed imports through statistical or local neural forecasts, dated replenishment, supplier/currency constraints, explicit expected-cost candidates, human review and materialized Excel export. Substantial missing implementation was complete and tested within its documented scope; uncertainty promotion, some operational cases, broader platform assurance and real customer validation were then still open.
 
 ## Baseline and architecture
 
@@ -10,11 +18,11 @@ Work began from clean main at `7e1283706364dc1c72a3ac3f2255042a8cca273a`; remote
 
 Reusable contracts/readers feed the same ForecastBundle and shared planner/quantity/projection/optimizer APIs used by CLI, isolated GUI workers, simulation and export. Exact quantities are integer base quanta; money/currency and original purchase-unit denominator are preserved. No automatic purchasing, ERP write-back, invented customer economics or test-specific quantity cap was introduced.
 
-## Package-by-package acceptance
+## Historical package-by-package acceptance
 
 Every row names implemented behavior, executed acceptance evidence, remaining limits and external dependencies. "Verified" is scoped to those tests, not a claim of exhaustive real-world coverage.
 
-| Package | Previous → current | Implemented and relevant file | Acceptance evidence | Remaining / dependency |
+| Package | Previous → 7 December status | Implemented and relevant file | 7 December acceptance evidence | 7 December remaining / dependency |
 |---|---|---|---|---|
 | P00 baseline | VERIFIED → VERIFIED | [Baseline196 tests, current remote commit, lock/CI/native and22-case results independently reproduced.](PHASE_2_COMPLETION_AUDIT.md) | Frozen baseline and hashes in completion audit/evidence. | No new customer/value claim. |
 | P01 schemas | PARTIAL → VERIFIED_SUPPORTED_SCOPE | [Typed reusable14-table fields, source-aware issues, exact quanta/money, point-in-time versions, references, calendars, partial/cancel balances and explicit unknowns.](stockzero/domain/contracts.py) | Independent optional-type/reference/chronology/identity fixtures and full regression. | Unknown extension fields are preserved; operational conventions require confirmation. Sparse legacy dimensions remain supported. |

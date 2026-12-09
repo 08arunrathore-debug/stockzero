@@ -90,6 +90,18 @@ class Browser:
             await asyncio.sleep(.2)
             await self.idle()
 
+    async def open_select(self,label):
+        expression = r"""(() => {const name=n => n.getAttribute('aria-label') ||
+            (n.getAttribute('aria-labelledby') || '').split(/\s+/).map(id=>document.getElementById(id)?.textContent||'').join(' ').trim() ||
+            (n.labels?[...n.labels].map(l=>l.textContent).join(' ').trim():'');
+            const found=[...document.querySelectorAll('input,[role=combobox]')].find(n=>name(n)===%s);
+            if(!found)return null;const node=found.closest('[data-baseweb=select]')||found;
+            node.scrollIntoView({block:'center',behavior:'instant'});const r=node.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()""" % json.dumps(label)
+        position=await self.evaluate(expression)
+        if not position:raise AssertionError('Missing select: '+label)
+        await self.call('Input.dispatchMouseEvent',{'type':'mousePressed','button':'left','clickCount':1,**position})
+        await self.call('Input.dispatchMouseEvent',{'type':'mouseReleased','button':'left','clickCount':1,**position})
+
     async def idle(self):
         await self.wait("document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state') === 'notRunning'")
         await asyncio.sleep(.2)
@@ -147,7 +159,7 @@ async def audit(args, folder):
             await browser.click_text('button', 'Forecast imported history')
             await browser.wait("document.body.innerText.includes('Draft replenishment')", timeout=60)
             await browser.idle()
-            await browser.fill('Confirmed absent records', 'customer_commitments', commit=False)
+            await browser.open_select('Confirmed absent records')
             await browser.wait("[...document.querySelectorAll('[role=option]')].some(n => n.textContent.includes('customer_commitments'))")
             await browser.click_text('[role=option]', 'customer_commitments')
             await asyncio.sleep(.2)

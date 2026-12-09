@@ -2,7 +2,13 @@
 
 Updated 8 December 2026. The supported local workflow is implemented: confirmed multi-file import → readiness checks → forecast → dated constrained plan → human review → draft export. Historical replay, counterfactual simulation, local history, backup/restore, legacy migration and forecast monitoring are available. Neural methods and scenario costs remain explicitly experimental; the customer pilot is a separate external acceptance milestone.
 
-## This completion increment
+## 9 December continuation
+
+The [remaining-items record](PHASE_2_REMAINING_COMPLETION.md) covers counterfactual inherited PO amendments/reversals, separate immediate-fill-rate targeting, explicit linked demand/lead and pipeline-ETA scenarios, saved-profile integration, and bounded browser checks. [Final local evidence](validation/phase2_remaining/summary.json) and [independent outcomes](validation/phase2_remaining/independent.json) supplement the historical checks below. Model coverage and policy comparisons have failures; no model is promoted.
+
+Current continuation checks: **331 local tests passed**, all 22 regression inputs were unchanged, Linux native LibreOffice passed, and the nine-state/viewport browser audit passed. [CI run48213231524](https://github.com/08arunrathore-debug/stockzero/actions/runs/48213231524) passed 331 tests on each of Linux, Windows and macOS for implementation `5a9f1b3`. The independent96-policy run and tail/public experiments reproduced their prior outcomes exactly. Model coverage failures remain experimental acceptance limits.
+
+## 8 December completion increment
 
 - **Recoverable records:** bounded, SHA-256-checked backup manifests; strict JSON verification before restore; restore into a new private directory without overwriting the active store. Tampered, duplicate, unsafe, linked and oversized entries fail. A failed restore cleans its staging directory. Backups are unencrypted and include only saved records, not source uploads or checkpoints.
 - **Explicit migration:** the original weekly workbook format migrates to canonical schema 2.0 with source hash and migration provenance. Undated legacy stock and aggregate open orders remain provenance, not invented dated operational facts. Mapping-profile migration retains its existing reviewed workflow. This is not a generic migration of undocumented third-party JSON schemas.
@@ -37,7 +43,7 @@ python tools/validate_phase2_release.py --output output/release
 
 The release reproducer requires the 22 previously downloaded inputs and LibreOffice. CI explicitly uses `--fixture-only`, because private/local data must not be uploaded. The monitoring protocol fixes its seed and reference distribution in code before execution: 2,400 simulated origins per cohort, with IID, persistent and shifted demand. It tests monitoring behavior, not neural superiority or customer value. [Aggregate release evidence](validation/phase2_finish/summary.json) records executed counts and results.
 
-Final verification: **285 local tests passed** in 50.817 seconds, with no skips. All 22 saved-input hashes, imported quantities and calibration metrics matched the previous regression. Native LibreOffice preserved seven sheets, quantities, INR totals and literal injection fixtures. On implementation `ca77191`, [CI run 48077360029](https://github.com/08arunrathore-debug/stockzero/actions/runs/48077360029) passed all **285 tests on each of Linux, Windows and macOS**, plus CLI/worker and monitoring stress checks. Linux additionally passed native LibreOffice and core advisory checks. [Structured CI evidence](validation/phase2_finish/ci.json) retains the earlier failed attempts and successful corrected run. Later evidence-only commits do not change the tested implementation.
+The 8 December verification: **285 local tests passed** in 50.817 seconds, with no skips. All 22 saved-input hashes, imported quantities and calibration metrics matched the previous regression. Native LibreOffice preserved seven sheets, quantities, INR totals and literal injection fixtures. On implementation `ca77191`, [CI run 48077360029](https://github.com/08arunrathore-debug/stockzero/actions/runs/48077360029) passed all **285 tests on each of Linux, Windows and macOS**, plus CLI/worker and monitoring stress checks. Linux additionally passed native LibreOffice and core advisory checks. [Structured CI evidence](validation/phase2_finish/ci.json) retains the earlier failed attempts and successful corrected run. Later evidence-only commits do not change the tested implementation.
 
 ## Acceptance boundaries
 

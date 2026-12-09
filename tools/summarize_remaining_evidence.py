@@ -44,6 +44,7 @@ def summarize_independent():
     memory=re.search(r'Maximum resident set size \(kbytes\): (\d+)',resources)
     return {'date':'2026-12-09','protocol_sha256':digest(base/'protocol.json'),
         'implementation':protocol['implementation'],'script_sha256':protocol['script_sha256'],
+        'prior_protocol_sha256':{p.parent.name:digest(p) for p in sorted((ROOT/'output').glob('phase2_independent_policy*/protocol.json')) if p.parent!=base},
         'protocol_lineage':'v1 stopped on unsupported tenths precision; v2 representation-only correction frozen before new public outcomes; v3 adds automatic implementation binding and exactly reproduces v2 statistical outcomes. No final-outcome tuning.',
         'reproduction_matches_v2':repeat,'run':run,
         'peak_rss_mib':int(memory[1])/1024 if memory else None,
@@ -77,7 +78,8 @@ def summarize_release():
         'simulation':current['simulation'],'benchmarks':current['benchmarks'],
         'code_sha256':current['code_sha256'],'packages':current['packages'],
         'release_wall_seconds':current['wall_seconds'],'release_peak_rss_mib':current['process_peak_rss_mib'],
-        'browser':browser,
+        'browser':browser,'browser_audit_script_sha256':digest(ROOT/'tools/audit_ui_accessibility.py'),
+        'desktop_ci':read_json(ROOT/'validation/phase2_remaining/ci.json'),
         'remaining_external':['Genuine customer records, monetary reconciliation, shadow cycles and manager sign-off',
             'Windows Excel, macOS native spreadsheet/UI, Windows ACL assurance and full assistive-technology certification',
             'Calibrated uncertainty/policy-performance acceptance on representative prospective customer regimes'],

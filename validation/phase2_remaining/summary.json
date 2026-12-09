@@ -1,0 +1,629 @@
+{
+  "baseline_commit": "d63e49b",
+  "benchmarks": [
+    {
+      "process_peak_rss_mib": 225.40625,
+      "reconciled": true,
+      "rows": 1000,
+      "seconds": 0.3271821360103786,
+      "task": "transaction import"
+    },
+    {
+      "process_peak_rss_mib": 225.40625,
+      "reconciled": true,
+      "rows": 10000,
+      "seconds": 3.412329362006858,
+      "task": "transaction import"
+    },
+    {
+      "process_peak_rss_mib": 314.765625,
+      "reconciled": true,
+      "rows": 100000,
+      "seconds": 17.896102772996528,
+      "task": "transaction import"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 314.765625,
+      "seconds": 0.14648712299822364,
+      "skus": 10,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 314.765625,
+      "seconds": 0.5207711069961078,
+      "skus": 40,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 314.765625,
+      "seconds": 2.0691667560022324,
+      "skus": 100,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 372.4453125,
+      "seconds": 11.471847298002103,
+      "skus": 500,
+      "task": "empirical joint-path forecast"
+    },
+    {
+      "history_periods": 156,
+      "horizon": 16,
+      "process_peak_rss_mib": 463.140625,
+      "seconds": 18.227691079999204,
+      "skus": 1000,
+      "task": "empirical joint-path forecast"
+    }
+  ],
+  "browser": {
+    "browser": "Google Chrome 157.0.8103.50",
+    "fixture_files": [
+      "sales.csv",
+      "inventory.csv",
+      "supplier.csv",
+      "orders.csv",
+      "receipts.csv"
+    ],
+    "full_wcag_conformance": "not_claimed",
+    "native_macos_spreadsheet": "not_run",
+    "native_windows_excel": "not_run",
+    "passed": true,
+    "scope": "Linux headless Chromium; synthetic five-file import, forecast, plan and reviewed-draft flow",
+    "screen_reader_audit": "not_run",
+    "states": [
+      {
+        "passed": true,
+        "state": "empty_intake",
+        "viewports": [
+          {
+            "controls": 7,
+            "document_width": 390,
+            "exceptions": 0,
+            "named_ax_controls": 9,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "empty_intake_390.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 11,
+            "unnamed_controls": [],
+            "width": 390
+          },
+          {
+            "controls": 7,
+            "document_width": 768,
+            "exceptions": 0,
+            "named_ax_controls": 9,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "empty_intake_768.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 11,
+            "unnamed_controls": [],
+            "width": 768
+          },
+          {
+            "controls": 7,
+            "document_width": 1280,
+            "exceptions": 0,
+            "named_ax_controls": 9,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "empty_intake_1280.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 11,
+            "unnamed_controls": [],
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "passed": true,
+        "state": "imported_intake",
+        "viewports": [
+          {
+            "controls": 53,
+            "document_width": 390,
+            "exceptions": 0,
+            "named_ax_controls": 54,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "imported_intake_390.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 12,
+            "unnamed_controls": [],
+            "width": 390
+          },
+          {
+            "controls": 53,
+            "document_width": 768,
+            "exceptions": 0,
+            "named_ax_controls": 54,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "imported_intake_768.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 11,
+            "unnamed_controls": [],
+            "width": 768
+          },
+          {
+            "controls": 53,
+            "document_width": 1280,
+            "exceptions": 0,
+            "named_ax_controls": 54,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "imported_intake_1280.png",
+            "service_measure_selector_present": false,
+            "service_measure_value": null,
+            "tab_focus_steps": 12,
+            "unnamed_controls": [],
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "passed": true,
+        "state": "reviewed_draft",
+        "viewports": [
+          {
+            "controls": 90,
+            "document_width": 390,
+            "exceptions": 0,
+            "named_ax_controls": 90,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "reviewed_draft_390.png",
+            "service_measure_selector_present": true,
+            "service_measure_value": "Cycle service (scenario)",
+            "tab_focus_steps": 11,
+            "unnamed_controls": [],
+            "width": 390
+          },
+          {
+            "controls": 89,
+            "document_width": 768,
+            "exceptions": 0,
+            "named_ax_controls": 89,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "reviewed_draft_768.png",
+            "service_measure_selector_present": true,
+            "service_measure_value": "Cycle service (scenario)",
+            "tab_focus_steps": 12,
+            "unnamed_controls": [],
+            "width": 768
+          },
+          {
+            "controls": 89,
+            "document_width": 1280,
+            "exceptions": 0,
+            "named_ax_controls": 89,
+            "overflowing_controls": [],
+            "passed": true,
+            "screenshot": "reviewed_draft_1280.png",
+            "service_measure_selector_present": true,
+            "service_measure_value": "Cycle service (scenario)",
+            "tab_focus_steps": 12,
+            "unnamed_controls": [],
+            "width": 1280
+          }
+        ]
+      }
+    ],
+    "windows_acl": "not_run"
+  },
+  "browser_audit_script_sha256": "1ce753a7bc310cc909c1c9e1d4e993145533e706a233866555b35262cafb3233",
+  "code_sha256": {
+    "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
+    "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "stockzero/backup.py": "4368d722680ce5ce6ccd1e9f60bdcc8d490141f3ae3b255f05b19f30591c0a9f",
+    "stockzero/cli.py": "4da17c7cc3f0a703c9120e4150de7c51f52afedc46f25206e9f826743d96b305",
+    "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
+    "stockzero/domain/contracts.py": "3fb836b2b9a00c3f36850be1ce8ce14969d051b3d6f6dd0ad0fac9764997d2ab",
+    "stockzero/domain/schemas.py": "fa0c0dde4c615f4eba1236a121da3a56784354b7544a0c9f2edf2bf4cb4ecd09",
+    "stockzero/evaluation.py": "f280e3ffa4ac2257ff073659b2c43dfd8471b2398baa693e64d8c03d8f534947",
+    "stockzero/forecasting/__init__.py": "971f348f7316e04d95b656680dfcde96bb8ad343751baa059e4fb80d6f77a398",
+    "stockzero/forecasting/baselines.py": "db86e87f96e4d191f48320091a198dc111438404efa0df361a3c932c49217efb",
+    "stockzero/forecasting/calibration.py": "763f644f4bdb8efe2d0d74d15c8283c87b24c814cb798b764fb34bfd392ecc2f",
+    "stockzero/forecasting/interface.py": "a55d380b7c1aafcf053cac66edc4a767a9db333b80e03fc47b3bb809b7352aab",
+    "stockzero/forecasting/neural.py": "847788db490be12017c893ada6c19d4b07668374c7d7c20184deec19705c9aeb",
+    "stockzero/forecasting/transforms.py": "7682a080dff378c3cc16ebf775a6bc99db69f8e40a982dc0ec3f80c68be1ece5",
+    "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
+    "stockzero/ingestion/pipeline.py": "8b0a8c2f7c28aecbed6b5c62a7eb0027471737530190c94d5c4161a95a4e3f8a",
+    "stockzero/ingestion/profiles.py": "616ac48deba864ebfa331f994dafd249ae4ae838b9ae0f4c3a92baa44d711663",
+    "stockzero/ingestion/readers.py": "41dab621dac4c01a98c89082fbd3afaac1fbb33cfa29c9f2dc50ea2d9401d5c9",
+    "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
+    "stockzero/jobs.py": "4ea3da52d5c30e0143d1a123f3c646e0ab5559d07f7d4474bd7bbe509bbf173f",
+    "stockzero/legacy.py": "f05596b051355a0b9193f732274f533a2db7015a6e352189c131f5ba0fd07b09",
+    "stockzero/manifest.py": "3af9e6f234d8c38799de19b260e12cd6313fc5f702c2e58163c4301fe7f38d4b",
+    "stockzero/monitoring.py": "770f419d470aa4c713b218b308fc27b4c75ed0d1aee646cd8eb495f6c2ac1ba2",
+    "stockzero/offline.py": "43322c8e0da63ab26d0fa884f0ba43376fc9f3edd4f4bffc2b58f1f21af47be6",
+    "stockzero/replenishment/__init__.py": "c75f48244b013a0ad3450c40db4f74aca63403fc37a4e863ab88ecf06da64e65",
+    "stockzero/replenishment/constraints.py": "9f38236ccc0b7a9be4490ad5c93b6455f6a5bf920a7f05f014a64bb7d54057f5",
+    "stockzero/replenishment/lead_time.py": "db32c62a347457b5b60316396147a2df060bc3edcb07ee85b1674dbc98b5af44",
+    "stockzero/replenishment/optimizer.py": "74a560a4f072935ab9532901afb0ad4302a1293c18c104727f6c964d234d3a68",
+    "stockzero/replenishment/policy.py": "23d1ed38e3a5147d4431b40fc5922982832d7c6b2a084f555c0f357f17a324aa",
+    "stockzero/replenishment/projection.py": "5ec1d285f27324826acf28131b8dec204e7d6f51f64fc0b4854d29d6af8c5d02",
+    "stockzero/replenishment/scenarios.py": "216b86a4360c4c76287959ca398dc62bd2a6c262e4237c32be907610dbdb358c",
+    "stockzero/reporting.py": "dba140ec832bdc1805f3ba31eb592c78e3e0a63aba63cb2f9cfc9ee5ae42f76e",
+    "stockzero/simulation.py": "a96e21b29e9f56291b498b043a85f1171e30b06cad2607a0e6c3468ad9d90a17",
+    "stockzero/storage.py": "16a99f3bc21542f1b44070409f6c63cad0139982fb403395994293ee24513853",
+    "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
+    "stockzero/ui.py": "28265b0d3b5e9b1111b8fed7ca94c1ad12303949f69eddab93707ca26547dc7c",
+    "stockzero/worker.py": "482e93dc09b09d9fb66e0baf2dd6a8e7775f3128c3f5ca6d29a453c3c7ee3262"
+  },
+  "date": "2026-12-09",
+  "desktop_ci": {
+    "conclusion": "success",
+    "date": "2026-12-09",
+    "implementation": "5a9f1b3cb6340e50655ad7180b3323a54c0e6787",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "job_id": 147994493936,
+        "name": "linux",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m compileall -q stockzero",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/check_source_safety.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m unittest discover -s tests -q",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run git diff --check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run sudo apt-get update && sudo apt-get install -y libreoffice-calc",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/validate_phase2_release.py --fixture-only --output output/ci_phase2",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/smoke_platform.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/audit_dependencies.py --lock requirements-lock.txt --output output/ci_phase2/security.json",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "tests": {
+          "passed": 331,
+          "seconds": 50.619,
+          "source": "observed job log"
+        }
+      },
+      {
+        "conclusion": "success",
+        "job_id": 147994494361,
+        "name": "desktop (windows-latest)",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Prepare platform-specific pinned requirements",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m compileall -q stockzero",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/check_source_safety.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m unittest discover -s tests -q",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/smoke_platform.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run git diff --check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "tests": {
+          "passed": 331,
+          "seconds": 49.981,
+          "source": "observed job log"
+        }
+      },
+      {
+        "conclusion": "success",
+        "job_id": 147994495020,
+        "name": "desktop (macos-latest)",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Prepare platform-specific pinned requirements",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m pip check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m compileall -q stockzero",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/check_source_safety.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python -m unittest discover -s tests -q",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/smoke_platform.py",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run git diff --check",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "tests": {
+          "passed": 331,
+          "seconds": 58.744,
+          "source": "observed job log"
+        }
+      }
+    ],
+    "run_id": 48213231524,
+    "scope": "Full deterministic suite; Linux native LibreOffice and advisory checks. Native Windows Excel/macOS UI and ACL assurance not certified.",
+    "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48213231524"
+  },
+  "golden_fixture": {
+    "INR_total": "6.0",
+    "base_unit_price": "0.5",
+    "purchase_cases": 1,
+    "quantity": 12,
+    "source_rows": 28
+  },
+  "native_export": {
+    "constant_boolean_rewrites": 12,
+    "engine": "LibreOffice Calc",
+    "formula_injection_executed": false,
+    "quantity_unchanged": true,
+    "sheets": 7,
+    "value_unchanged": true
+  },
+  "no_model_promotion": true,
+  "packages": {
+    "defusedxml": "0.7.1",
+    "numpy": "2.5.5",
+    "openpyxl": "3.1.5",
+    "pandas": "3.1.1",
+    "psutil": "7.2.2",
+    "scipy": "1.18.1",
+    "streamlit": "1.67.0",
+    "tabicl": "2.2.0",
+    "torch": "2.15.0+cpu",
+    "xlrd": "2.0.2"
+  },
+  "public_regression": {
+    "cases": 22,
+    "hashes_quantities_calibration_unchanged": true,
+    "scope": "Previously exposed regression inputs, not a fresh model-promotion test"
+  },
+  "release_peak_rss_mib": 463.140625,
+  "release_wall_seconds": 211.59801113601134,
+  "remaining_external": [
+    "Genuine customer records, monetary reconciliation, shadow cycles and manager sign-off",
+    "Windows Excel, macOS native spreadsheet/UI, Windows ACL assurance and full assistive-technology certification",
+    "Calibrated uncertainty/policy-performance acceptance on representative prospective customer regimes"
+  ],
+  "simulation": {
+    "conservation_passed": true,
+    "costs_by_currency": {
+      "INR": {
+        "holding": "5.0",
+        "ordering": "0",
+        "shortage": "410",
+        "terminal": "-2.6",
+        "total": "412.4"
+      }
+    },
+    "fill_rate": 0.6256983240223464,
+    "periods": 20,
+    "terminal_accounting": "explicit values applied"
+  },
+  "tests": {
+    "passed": 331,
+    "seconds": 260.812,
+    "skipped": 0
+  }
+}
