@@ -125,7 +125,10 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
               'purchase_unit_price':effective_purchase_unit_price(SupplierRule.from_record(line['rule']),line['feasible_qty']) if line.get('rule') else None,
               'estimated_total':decimal(line['estimated_total']) if line.get('estimated_total') is not None else None,
               'receipt_at_UTC':line.get('receipt_at'),'uncovered_qty':line.get('uncovered_qty'),
-              'reason_codes':line.get('reason_codes'),'draft':True})
+              'target_metric':line.get('target_metric'),'requested_service_target':line.get('requested_service_target'),
+              'scenario_cycle_service':line.get('scenario_cycle_service'),'scenario_fill_rate':line.get('scenario_fill_rate'),
+              'scenario_target_met':line.get('scenario_target_met'),'protection_end_UTC':line.get('protection_end'),
+              'projection_basis':line.get('projection_basis'),'reason_codes':line.get('reason_codes'),'draft':True})
         for field in ('raw_required_qty','purchase_qty','uncovered_qty'):
             if recommendations[-1][field] is not None:recommendations[-1][field]=decimal(recommendations[-1][field])
     sheet('Purchase_Recommendations',recommendations)
@@ -163,11 +166,27 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
               {'key':'dataset_id','value':plan.dataset_id},{'key':'forecast_id','value':plan.forecast_id},
               {'key':'origin_UTC','value':plan.origin},{'key':'review','value':plan.review_records}]
     manifest.extend({'key':'assumption','value':s} for s in plan.assumptions)
-    manifest.extend({'key':'policy.'+k,'value':v} for k,v in plan.policy.items())
     def manifest_fields(prefix,values):
         for key,value in values.items():
             if isinstance(value,dict):manifest_fields(prefix+key+'.',value)
-            else:manifest.append({'key':prefix+key,'value':value})
+            else:
+                # JSON assumptions may span many cases. Preserve them losslessly
+                # across bounded cells instead of truncating or rejecting valid plans.
+                encoded=json.dumps(serialize(value),ensure_ascii=False,sort_keys=True) if isinstance(value,(list,tuple)) else value
+                if isinstance(encoded,str) and len(encoded)>30000:
+                    chunks=[encoded[i:i+30000] for i in range(0,len(encoded),30000)]
+                    manifest.append({'key':prefix+key+'.encoding','value':'Concatenate numbered parts verbatim; JSON where structured'})
+                    manifest.extend({'key':prefix+key+f'.part.{i+1:04d}','value':part} for i,part in enumerate(chunks))
+                else:manifest.append({'key':prefix+key,'value':value})
+    # Authoritative JSON avoids ambiguity when exact IDs/keys contain dots.
+    manifest_fields('authoritative.',{
+        'policy_json':json.dumps(serialize(plan.policy),ensure_ascii=False,sort_keys=True),
+        'line_scenarios_json':json.dumps([{k:line.get(k) for k in ('sku_id','location_id','pipeline_fingerprint',
+            'scenario_assumptions','lead_time_evidence')} for line in plan.lines],ensure_ascii=False,sort_keys=True)})
+    manifest_fields('policy.',plan.policy)
+    for line in plan.lines:
+        manifest_fields('line.'+series_key(line['sku_id'],line['location_id'])+'.',
+            {k:line[k] for k in ('pipeline_fingerprint','scenario_assumptions','lead_time_evidence') if k in line})
     manifest_fields('runtime.',plan.manifest)
     if forecasts:
         manifest_fields('forecast.runtime.',forecasts.manifest)

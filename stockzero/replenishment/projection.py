@@ -162,4 +162,5 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
             'immediately_unmet':unmet,'on_hand':stock,'peak_on_hand':peak_stock,'backlog':backlog,'pipeline':pipeline,'conservation_passed':True})
     return {'ledger':ledger,'earliest_shortage_at':next((r['at'] for r in ledger if r['immediately_unmet'] or r['backlog']),None),
             'ending_on_hand':stock,'ending_backlog':backlog,'ending_reserved':reserved,'ending_pipeline':sum(pending.values()),
+            'ending_pipeline_by_order':dict(pending),
             'unprocessed_events':timed[cursor:],'note':'Demand at bucket start; mid-bucket supply credited after demand. Coarse timing is conservative, not a daily allocation.'}

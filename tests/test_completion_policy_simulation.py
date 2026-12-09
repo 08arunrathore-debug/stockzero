@@ -166,7 +166,7 @@ class HistoricalReplayTests(unittest.TestCase):
         data['purchase_order_lines'].extend([
             {'po_line_id':'p','sku_id':'001','location_id':'A','order_at':'2026-12-01','ordered_qty':10,'eta':'2026-12-21'},
             {'po_line_id':'p','sku_id':'001','location_id':'A','order_at':'2026-12-01','known_at':'2026-12-09','ordered_qty':10,'cancelled_qty':4,'eta':'2026-12-21'}])
-        result=simulate(data,actuals([8]),POLICY,{'demand_basis':'synthetic_uncensored','horizon':8})
+        result=simulate(data,actuals([8]),POLICY,{'demand_basis':'synthetic_uncensored','horizon':8,'exogenous_initial_po_changes_confirmed':True})
         self.assertEqual(result['ledger'][0]['cancelled_po'],4)
         self.assertTrue(result['conservation_passed'])
 

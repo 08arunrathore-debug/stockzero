@@ -61,7 +61,8 @@ class CompletionCostAllocationTests(unittest.TestCase):
             optimize_expected_cost([{'key':'x','rule':data['supplier_items'][0],
                 'candidates':[{'quantity':0,'expected_cost':'0'}]}],supplier_policies={'S|INR':{'unknown_cap':10}})
         result=plan_replenishment(data,forecast(data,8,as_of=ORIGIN),{**POLICY,'target_metric':'fill_rate'})
-        self.assertIn('FILL_RATE_TARGET_UNSUPPORTED',result.lines[0]['reason_codes'])
+        self.assertEqual(result.lines[0]['target_metric'],'fill_rate')
+        self.assertNotIn('FILL_RATE_TARGET_UNSUPPORTED',result.lines[0]['reason_codes'])
 
 
 if __name__=='__main__':unittest.main()

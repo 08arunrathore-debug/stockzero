@@ -26,6 +26,41 @@ def _clear(*keys):
     for key in keys:st.session_state.pop('p2_'+key,None)
 
 
+def _widget_default(key,value):
+    # A keyed value already in Session State is authoritative. Passing another
+    # explicit default at the same time produces Streamlit duplication warnings.
+    return None if key in st.session_state else value
+
+
+def _bind_profile_controls(blob,rules):
+    """Load new profile semantics once, before creating keyed widgets.
+
+    Streamlit retains an existing keyed widget when its default changes. A
+    source-first upload therefore needs an explicit content-bound update; later
+    manual edits must survive ordinary reruns of that same profile.
+    """
+    digest=hashlib.sha256(blob).hexdigest()
+    if st.session_state.get('p2_active_profile_digest')==digest:return
+    values={'p2_location':rules.get('single_location_id',''),'p2_location_confirmed':rules.get('single_location_confirmed',False),
+        'p2_uom':rules.get('base_uom',''),'p2_frequency':rules.get('frequency','W'),'p2_timezone':rules.get('timezone','UTC'),
+        'p2_date_format':rules.get('date_format','auto'),'p2_complete':rules.get('complete_extract',False),
+        'p2_hidden_rows':rules.get('hidden_rows','reject'),'p2_hidden_columns':rules.get('hidden_columns','reject'),
+        'p2_hidden_sheets':rules.get('include_hidden_sheets',False)}
+    for key in ('p2_location','p2_uom','p2_timezone'):
+        if not isinstance(values[key],str):raise ValueError('SAVED_PROFILE_RULE_TYPE: '+key)
+    for key in ('p2_location_confirmed','p2_complete','p2_hidden_sheets'):
+        if not isinstance(values[key],bool):raise ValueError('SAVED_PROFILE_RULE_TYPE: '+key)
+    for key,choices in {'p2_frequency':('W','D','MS'),'p2_date_format':('auto','dmy','mdy'),
+        'p2_hidden_rows':('reject','include','exclude'),'p2_hidden_columns':('reject','include','exclude')}.items():
+        if values[key] not in choices:raise ValueError('SAVED_PROFILE_RULE_VALUE: '+key)
+    for key,value in values.items():st.session_state[key]=value
+    st.session_state['p2_rules']='{}'
+    st.session_state['p2_confirm']=False
+    st.session_state['p2_reconfirm_profile']=False
+    st.session_state['p2_active_profile_digest']=digest
+    _clear('dataset','bundle','plan','reviewed','import_signature','forecast_signature','plan_signature','simulation','simulation_signature','monitor_report')
+
+
 def _start(action,payload,signature):
     st.session_state['p2_job']=(LocalJob(action,payload),action,signature)
     st.rerun()
@@ -82,10 +117,16 @@ def render():
         if profile_upload:
             if len(profile_upload.getvalue())>1024**2:raise ValueError('Profile exceeds 1 MiB')
             uploaded_settings=parse_json(profile_upload.getvalue())
+            if not isinstance(uploaded_settings,dict):raise ValueError('Saved mapping must be a JSON object.')
             profile=uploaded_settings.get('profile',uploaded_settings)
             loaded_rules=uploaded_settings.get('rules',{})
+            if not isinstance(profile,dict) or not isinstance(loaded_rules,dict):raise ValueError('Saved profile and rules must be JSON objects.')
+            _bind_profile_controls(profile_upload.getvalue(),loaded_rules)
             st.info('Saved mappings still require confirmation. Schema drift will block import.')
         else:
+            if st.session_state.pop('p2_active_profile_digest',None) is not None:
+                st.session_state['p2_confirm']=False
+                _clear('dataset','bundle','plan','reviewed','import_signature','forecast_signature','plan_signature','simulation','simulation_signature','monitor_report')
             selections=[]
             st.subheader('Map tables')
             mapping_tables=[]
@@ -140,24 +181,24 @@ def render():
                     selections.append(selection)
             profile={'schema_version':'2.0','confirmed':True,'tables':selections}
         with st.expander('Import semantics',expanded=True):
-            location=st.text_input('Single location ID (leave blank if mapped)',value=loaded_rules.get('single_location_id',''),key='p2_location')
-            location_confirmed=st.checkbox('All unmapped rows belong to this location',value=loaded_rules.get('single_location_confirmed',False),key='p2_location_confirmed')
-            base_uom=st.text_input('Confirmed base unit (for example piece or kg quantum)',value=loaded_rules.get('base_uom',''),key='p2_uom')
-            frequency=st.selectbox('Native history frequency',['W','D','MS'],index=['W','D','MS'].index(loaded_rules.get('frequency','W')),key='p2_frequency')
-            timezone=st.text_input('Source business timezone',value=loaded_rules.get('timezone','UTC'),key='p2_timezone')
-            date_format=st.selectbox('Text date convention',['auto','dmy','mdy'],index=['auto','dmy','mdy'].index(loaded_rules.get('date_format','auto')),key='p2_date_format')
-            complete=st.checkbox('Each supplied period is complete; absent periods remain unknown',value=loaded_rules.get('complete_extract',False),key='p2_complete')
-            hidden_rows=st.selectbox('Hidden source rows',['reject','include','exclude'],index=['reject','include','exclude'].index(loaded_rules.get('hidden_rows','reject')),key='p2_hidden_rows')
-            hidden_columns=st.selectbox('Hidden source columns',['reject','include','exclude'],index=['reject','include','exclude'].index(loaded_rules.get('hidden_columns','reject')),key='p2_hidden_columns')
-            hidden_sheets=st.checkbox('Include explicitly mapped hidden worksheets',value=loaded_rules.get('include_hidden_sheets',False),key='p2_hidden_sheets')
-            rules_text=st.text_area('Additional confirmed import rules (JSON)',value='{}',key='p2_rules',help='For wide files use a saved profile with explicit period_columns. Returns, cancellations, locale and unit conversions require explicit rules.')
+            location=st.text_input('Single location ID (leave blank if mapped)',value=_widget_default('p2_location',loaded_rules.get('single_location_id','')),key='p2_location')
+            location_confirmed=st.checkbox('All unmapped rows belong to this location',value=_widget_default('p2_location_confirmed',loaded_rules.get('single_location_confirmed',False)),key='p2_location_confirmed')
+            base_uom=st.text_input('Confirmed base unit (for example piece or kg quantum)',value=_widget_default('p2_uom',loaded_rules.get('base_uom','')),key='p2_uom')
+            frequency=st.selectbox('Native history frequency',['W','D','MS'],index=_widget_default('p2_frequency',['W','D','MS'].index(loaded_rules.get('frequency','W'))),key='p2_frequency')
+            timezone=st.text_input('Source business timezone',value=_widget_default('p2_timezone',loaded_rules.get('timezone','UTC')),key='p2_timezone')
+            date_format=st.selectbox('Text date convention',['auto','dmy','mdy'],index=_widget_default('p2_date_format',['auto','dmy','mdy'].index(loaded_rules.get('date_format','auto'))),key='p2_date_format')
+            complete=st.checkbox('Each supplied period is complete; absent periods remain unknown',value=_widget_default('p2_complete',loaded_rules.get('complete_extract',False)),key='p2_complete')
+            hidden_rows=st.selectbox('Hidden source rows',['reject','include','exclude'],index=_widget_default('p2_hidden_rows',['reject','include','exclude'].index(loaded_rules.get('hidden_rows','reject'))),key='p2_hidden_rows')
+            hidden_columns=st.selectbox('Hidden source columns',['reject','include','exclude'],index=_widget_default('p2_hidden_columns',['reject','include','exclude'].index(loaded_rules.get('hidden_columns','reject'))),key='p2_hidden_columns')
+            hidden_sheets=st.checkbox('Include explicitly mapped hidden worksheets',value=_widget_default('p2_hidden_sheets',loaded_rules.get('include_hidden_sheets',False)),key='p2_hidden_sheets')
+            rules_text=st.text_area('Additional confirmed import rules (JSON)',value=_widget_default('p2_rules','{}'),key='p2_rules',help='For wide files use a saved profile with explicit period_columns. Returns, cancellations, locale and unit conversions require explicit rules.')
             rules={**(uploaded_settings.get('rules',{}) if profile_upload else {}),**parse_json(rules_text),'single_location_id':location,'single_location_confirmed':location_confirmed,
                    'base_uom':base_uom or 'UNCONFIRMED','frequency':frequency,'timezone':timezone,'date_format':date_format,'complete_extract':complete,
                    'hidden_rows':hidden_rows,'hidden_columns':hidden_columns,'include_hidden_sheets':hidden_sheets}
             if profile_upload:
-                reconfirm=st.checkbox('Reconfirm a saved profile after reviewing reported structural or semantic changes',key='p2_reconfirm_profile')
+                reconfirm=st.checkbox('Reconfirm a saved profile after reviewing reported structural or semantic changes',value=_widget_default('p2_reconfirm_profile',False),key='p2_reconfirm_profile')
                 if reconfirm:profile={**profile,'tables':[{**s,'profile_review_confirmed':True} for s in profile['tables']]}
-            confirmed=st.checkbox('I reviewed the mappings, units, dates, coverage and event meanings',key='p2_confirm')
+            confirmed=st.checkbox('I reviewed the mappings, units, dates, coverage and event meanings',value=_widget_default('p2_confirm',False),key='p2_confirm')
         if not profile_upload:
             profile['tables']=[bind_profile_evidence(next(t for t in inspection['tables'] if t['source_name']==s['source_name'] and t['sheet']==s['sheet']),s,rules) for s in profile['tables']]
         signature=hashlib.sha256(json.dumps({'files':[(n,hashlib.sha256(b).hexdigest()) for n,b in sources],'profile':profile,'rules':rules},sort_keys=True).encode()).hexdigest()
@@ -203,14 +244,26 @@ def render():
             if chart_rows:st.line_chart(pd.DataFrame(chart_rows),x='period',y='forecast',color='series')
             st.download_button('Download forecasts JSON',json.dumps(bundle.to_dict(),ensure_ascii=False),'stockzero_forecasts.json','application/json')
             st.subheader('Draft replenishment')
+            with st.expander('Explicit delivery scenarios'):
+                st.caption('Joint demand/lead and uncertain existing-order dates require confirmed, origin-bound JSON assumptions. Forecast path indices refer to the downloaded forecast. Null receipt dates mean no arrival within the projection.')
+                from stockzero.replenishment.projection import remaining_supply
+                from stockzero.replenishment.scenarios import pipeline_fingerprint
+                context=[]
+                for item in bundle.series:
+                    supply,_=remaining_supply(data,item['sku_id'],item['location_id'],bundle.origin)
+                    context.append({'sku_id':item['sku_id'],'location_id':item['location_id'],
+                        'forecast_id':bundle.run_id,'origin':bundle.origin,'pipeline_fingerprint':pipeline_fingerprint(supply),'outstanding_supply':supply})
+                st.download_button('Download scenario context JSON',json.dumps(serialize(context),ensure_ascii=False),'stockzero_scenario_context.json','application/json')
             st.caption('Stock must be reconciled at the origin. Supplier pack, price basis, calendar and lead time must be confirmed. Missing policy data blocks orders and leaves forecasts available.')
-            service=st.number_input('Requested cycle service target (scenario estimate)',min_value=.01,max_value=.999,value=.95,step=.01,key='p2_service')
+            measure=st.selectbox('Service measure',['Cycle service (scenario)','Immediate unit fill rate (scenario)'],key='p2_service_measure',help='Cycle service counts scenarios without a shortage. Fill rate counts new demand units fulfilled immediately, including pre-arrival shortages. Neither estimate guarantees real service.')
+            metric='fill_rate' if measure.startswith('Immediate') else 'cycle_service'
+            service=st.number_input('Requested fill rate (scenario estimate)' if metric=='fill_rate' else 'Requested cycle service target (scenario estimate)',min_value=.01,max_value=.999,value=.95,step=.01,key='p2_service')
             absence=st.multiselect('Confirmed absent records', ['purchase_order_lines','customer_commitments'],key='p2_absence')
             policy_extra=st.text_area('Planning policy (JSON)',value='{}',key='p2_policy',help='Set review_periods, reservations_strategy, shortage_mode, preferred_supplier_id or currency budgets only when confirmed. Allocation requires allocation_utility.')
-            policy={**parse_json(policy_extra),'service_target':service,'confirmed_absence':absence}
+            policy={**parse_json(policy_extra),'service_target':service,'target_metric':metric,'confirmed_absence':absence}
             objective=st.selectbox('Planning objective',['Service target / weighted coverage','Expected scenario cost'],key='p2_objective',help='Expected cost requires confirmed, currency-specific expected_costs. It is optimal only over the supplied feasible candidates.')
             if objective=='Expected scenario cost':
-                policy.update(allocation_objective='expected_cost',service_target=None)
+                policy.update(allocation_objective='expected_cost',service_target=None,target_metric='expected_cost')
                 st.caption('Expected-cost mode makes no service-target promise. Confirm purchase, holding, shortage and terminal-value definitions in the policy JSON.')
             overrides=st.text_area('Quantity edits with reasons (JSON keyed SKU|location)',value='{}',key='p2_overrides')
             policy['overrides']=parse_json(overrides)
@@ -220,7 +273,8 @@ def render():
                 _start('plan',{'dataset':data.to_dict(),'forecasts':bundle.to_dict(),'policy':policy},plan_signature)
             plan=st.session_state.get('p2_plan')
             if plan:
-                st.dataframe(pd.DataFrame([{k:l.get(k) for k in ('sku_id','location_id','supplier_id','raw_required_qty','feasible_qty','purchase_qty','purchase_uom','currency','estimated_total','status','reason_codes')} for l in plan.lines]),hide_index=True)
+                st.dataframe(pd.DataFrame([{k:l.get(k) for k in ('sku_id','location_id','supplier_id','raw_required_qty','feasible_qty','purchase_qty','purchase_uom','currency','estimated_total','status','target_metric','scenario_fill_rate','scenario_cycle_service','scenario_target_met','reason_codes')} for l in plan.lines]),hide_index=True)
+                st.download_button('Download draft plan JSON',json.dumps(plan.to_dict(),ensure_ascii=False),f'stockzero_plan_{plan.run_id}.json','application/json')
                 with st.expander('Inventory projection'):st.dataframe(pd.DataFrame(plan.projections),hide_index=True)
                 with st.expander('Planning exceptions'):st.json(plan.quality,expanded=False)
                 if plan.policy.get('allocation_result'):

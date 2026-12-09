@@ -12,6 +12,7 @@ from stockzero.ingestion.validation import validate_dataset,known_rows,effective
 from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision
 from .lead_time import LeadTimePolicy,feasible_dates,supplier_lead_scenarios
 from .projection import InventoryState,remaining_supply,project_inventory
+from .scenarios import checked_spec,scenario_supply,joint_receipt_cases,pipeline_fingerprint,pooled_fill_rate
 from stockzero.manifest import runtime_manifest
 
 
@@ -88,29 +89,45 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
               'status':'BLOCKED','reason_codes':[],'source_refs':[]}
         try:
             config=_effective_policy(dataset,sku,location,cutoff,policy)
-            if config.get('target_metric')=='fill_rate':raise ValueError('FILL_RATE_TARGET_UNSUPPORTED: only cycle-service scenarios or explicit expected cost are supported')
+            metric=config.get('target_metric','cycle_service')
+            if metric not in ('cycle_service','fill_rate','expected_cost'):raise ValueError('UNKNOWN_TARGET_METRIC')
+            if metric=='fill_rate' and config.get('allocation_objective')=='expected_cost':raise ValueError('FILL_RATE_COST_OBJECTIVE_CONFLICT')
             if config.get('target_metric')=='expected_cost' and config.get('allocation_objective')!='expected_cost':
                 raise ValueError('EXPECTED_COST_OBJECTIVE_REQUIRED: set allocation_objective and confirmed expected_costs')
             if series['status']!='FORECAST':raise ValueError('NO_FORECAST: '+','.join(series['reason_codes']))
             if series.get('planning_eligible') is False:raise ValueError('DIRECT_CUMULATIVE_REQUIRES_JOINT_PATHS')
             flags=quality.capabilities.get(key,{}).get('flags',[])
-            if 'DATED_PLAN' not in flags and not (mode=='basic' and 'APPROXIMATE_PLAN' in flags):
+            explicit_pipeline=bool(config.get('pipeline_eta_scenarios') or config.get('joint_demand_lead_scenarios'))
+            if 'DATED_PLAN' not in flags and not ('APPROXIMATE_PLAN' in flags and (mode=='basic' or explicit_pipeline)):
                 raise ValueError('PLANNING_INPUTS_INCOMPLETE: '+','.join(quality.capabilities.get(key,{}).get('issues',[])))
             stock=latest_snapshot(dataset['inventory_snapshots'],sku,location,cutoff)
             if timestamp(stock['as_of'])!=cutoff:raise ValueError('SNAPSHOT_AS_OF_MISMATCH: refresh stock at the planning boundary or supply a reconciled roll-forward')
             term=_supplier(dataset,sku,location,cutoff,config)
             rule=SupplierRule.from_record(term);calendar=_calendar(term,series['frequency'])
-            lead_calendars,lead_evidence=supplier_lead_scenarios(dataset,{**term,'location_id':location},cutoff,config,calendar)
+            supply,supply_issues=remaining_supply(dataset,sku,location,cutoff)
+            joint_spec=config.get('joint_demand_lead_scenarios');pipeline_spec=config.get('pipeline_eta_scenarios')
+            if joint_spec and pipeline_spec:raise ValueError('CONFLICTING_PIPELINE_SCENARIO_SPECS: include pipeline_receipts in joint cases')
+            if joint_spec:
+                if config.get('lead_time_mode','fixed') not in ('fixed','deterministic','joint'):raise ValueError('CONFLICTING_LEAD_SCENARIO_MODES')
+                checked_spec(joint_spec,forecasts.run_id,cutoff,supply,True)
+                lead_calendars=[calendar];lead_evidence={'status':'explicit_joint_scenario_assumption','reason':joint_spec['reason'],
+                    'note':'User-supplied demand-path/lead pairing, not independently verified supplier reliability or calibrated dependence'}
+            else:
+                lead_calendars,lead_evidence=supplier_lead_scenarios(dataset,{**term,'location_id':location},cutoff,config,calendar)
             review=quanta(config.get('review_periods',1),'review_periods',positive=True)
             if review>len(series['period_starts']):raise ValueError('FORECAST_HORIZON_INSUFFICIENT')
             next_review=series['period_starts'][review] if review<len(series['period_starts']) else series['period_ends'][-1]
             order_at,receipt_at=feasible_dates(cutoff,calendar)
-            next_receipt=max(feasible_dates(next_review,c)[1] for c in lead_calendars)
+            joint_cases=joint_receipt_cases(joint_spec,series,calendar,cutoff,next_review) if joint_spec else None
+            # Explicit order crossover must never place a receipt beyond the evaluated window.
+            crossover=bool(joint_cases and any(c['receipt']>c['next_receipt'] for c in joint_cases))
+            next_receipt=max(max(c['receipt'],c['next_receipt']) for c in joint_cases) if joint_cases else max(feasible_dates(next_review,c)[1] for c in lead_calendars)
             horizon=sum(timestamp(v)<timestamp(next_receipt) for v in series['period_starts'])
             if timestamp(series['period_ends'][-1])<timestamp(next_receipt) or horizon<1:
                 raise ValueError('FORECAST_HORIZON_INSUFFICIENT: cover the next feasible review receipt')
             service=config.get('service_target')
             expected_objective=config.get('allocation_objective')=='expected_cost'
+            if metric=='fill_rate' and service is None:raise ValueError('EXPLICIT_FILL_RATE_TARGET_REQUIRED: a cost critical ratio is not a fill rate')
             if service is None and expected_objective:
                 objective='minimum explicit scenario expected cost within finite candidates'
             elif service is None:
@@ -120,7 +137,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 cu=decimal(economics[0]['stockout_cost']);co=decimal(economics[0]['holding_cost'])
                 if cu+co<=0:raise ValueError('INVALID_COST_OBJECTIVE')
                 service=float(cu/(cu+co));objective='single-period cost-ratio heuristic'
-            else:objective='user-selected cycle-service scenario target'
+            else:objective='user-selected immediate unit fill-rate scenario target' if metric=='fill_rate' else 'user-selected cycle-service scenario target'
             if service is not None:
                 service=float(service)
                 if not np.isfinite(service) or not 0<service<1:raise ValueError('Service objective must be strictly between zero and one; no guaranteed service claim')
@@ -147,7 +164,6 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                     else:raise ValueError('RESERVATION_ACCOUNTING_CONFIRMATION_REQUIRED')
             if usable<0:raise ValueError('UNUSABLE_OR_RESERVED_EXCEEDS_STOCK')
             state=InventoryState(usable,backlog,reserved_for_commitments)
-            supply,supply_issues=remaining_supply(dataset,sku,location,cutoff)
             movements=[]
             kinds={'RETURN_ACCEPTED':'return','TRANSFER_IN':'transfer_in','TRANSFER_OUT':'transfer_out','ADJUST_IN':'adjust_in','ADJUST_OUT':'adjust_out','DISPOSAL':'disposal','RESERVE':'reserve','RELEASE_RESERVATION':'release_reservation','CANCEL_BACKLOG':'cancel_backlog'}
             for r in latest_versions(dataset['inventory_movements'],'movement_id',cutoff):
@@ -162,18 +178,35 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             # Cartesian pairing preserves demand paths rather than interpreting
             # separate marginal quantiles as paths. Bounded subsampling is seeded.
             receipt_dates=[feasible_dates(cutoff,c)[1] for c in lead_calendars]
-            joint_count=len(paths)*len(receipt_dates)
+            unresolved=[r['po_line_id'] for r in supply_issues]
+            if pipeline_spec:
+                checked_spec(pipeline_spec,forecasts.run_id,cutoff,supply)
+                pipeline_cases=[scenario_supply(supply,case,cutoff,unresolved) for case in pipeline_spec['cases']]
+            else:pipeline_cases=[supply]
+            if joint_cases:
+                cases=[(all_paths[c['path_index']],c['receipt'],
+                    scenario_supply(supply,c.get('pipeline_receipts',{}),cutoff,unresolved)) for c in joint_cases]
+                receipt_dates=[c['receipt'] for c in joint_cases]
+            else:cases=None
+            joint_count=len(cases) if cases else len(paths)*len(receipt_dates)*len(pipeline_cases)
             limit=quanta(config.get('max_joint_scenarios',256),'max_joint_scenarios',positive=True)
             if limit>4096:raise ValueError('JOINT_SCENARIO_RESOURCE_LIMIT')
             if joint_count>limit:
                 import random
                 indices=random.Random(config.get('scenario_seed',42)).sample(range(joint_count),limit)
             else:indices=range(joint_count)
-            combinations=[divmod(index,len(receipt_dates)) for index in indices]
-            scenarios=[(paths[i],receipt_dates[j]) for i,j in combinations]
+            if cases:scenarios=[cases[index] for index in indices]
+            else:
+                combinations=[(index//(len(receipt_dates)*len(pipeline_cases)),(index//len(pipeline_cases))%len(receipt_dates),index%len(pipeline_cases)) for index in indices]
+                scenarios=[(paths[i],receipt_dates[j],pipeline_cases[k]) for i,j,k in combinations]
+            if explicit_pipeline and unresolved:
+                quality.issues=[issue for issue in quality.issues if not (issue.code=='DATED_SUPPLY_REQUIRED' and issue.sku_id==sku and issue.location_id==location)]
+                capability=quality.capabilities[key]
+                capability['flags']=list(dict.fromkeys([*capability['flags'],'SCENARIO_PLAN']))
+                capability['issues']=[code for code in capability['issues'] if code!='DATED_SUPPLY_REQUIRED']
             shortage_mode=config.get('shortage_mode','lost_sales')
             commitment_strategy=config.get('commitment_strategy','includes')
-            def project(path,quantity,respect_commitments=True,arrival=None):
+            def project(path,quantity,respect_commitments=True,arrival=None,scenario_events=None):
                 future=[]
                 if quantity:
                     po=f'draft:{sku}:{location}'
@@ -185,27 +218,45 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                     firm=sum(quanta(r['open_qty']) for r in commitments if timestamp(at)<=timestamp(r['due_at'])<timestamp(end)) if respect_commitments else 0
                     reserved_firm=sum(quanta(r.get('reserved_qty') or 0) for r in commitments if timestamp(at)<=timestamp(r['due_at'])<timestamp(end)) if respect_commitments else 0
                     demand.append({'at':at,'end':end,'quantity':int(decimal(float(value)).to_integral_value(rounding=ROUND_CEILING)),'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm})
-                return project_inventory(state,events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy)
+                selected_events=events if scenario_events is None else scenario_events+movements
+                return project_inventory(state,selected_events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy)
             needs=[];pre_risk=[]
-            for path,scenario_receipt in scenarios:
-                before=project(path,0)
+            for path,scenario_receipt,scenario_events in scenarios:
+                before=project(path,0,scenario_events=scenario_events)
                 pre_risk.append(sum(r['immediately_unmet'] for r in before['ledger'] if timestamp(r['at'])<scenario_receipt))
                 high=quanta(int(np.ceil(path).sum())+backlog+sum(quanta(r['open_qty']) for r in commitments),'scenario upper quantity')
                 low=0
                 while low<high:
-                    middle=(low+high)//2;candidate=project(path,middle,arrival=scenario_receipt)
+                    middle=(low+high)//2;candidate=project(path,middle,arrival=scenario_receipt,scenario_events=scenario_events)
                     bad=any(r['immediately_unmet'] or r['backlog'] for r in candidate['ledger'] if timestamp(r['at'])>=scenario_receipt)
                     if bad:low=middle+1
                     else:high=middle
                 needs.append(low)
             raw=int(np.quantile(needs,service,method='inverted_cdf')) if service is not None else max(needs)
+            maximum_fill=None;fill_attainable=None
+            if metric=='fill_rate':
+                def fill_at(quantity):return pooled_fill_rate([project(path,quantity,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios])
+                high=max(needs);maximum_fill=fill_at(high)
+                fill_attainable=maximum_fill is None or maximum_fill+1e-12>=service
+                target=min(service,maximum_fill) if maximum_fill is not None else 0
+                low=0
+                while maximum_fill is not None and low<high:
+                    middle=(low+high)//2
+                    if fill_at(middle)+1e-12>=target:high=middle
+                    else:low=middle+1
+                raw=low
             capacity=config.get('capacity')
             free=None
             if capacity is not None:
                 capacity=quanta(capacity,'capacity')
-                stress=project(np.zeros(horizon),0,False)
-                free=max(0,capacity-max(r['peak_on_hand'] for r in stress['ledger']))
-                if any(r['peak_on_hand']>capacity for r in stress['ledger']):raise ValueError('EXISTING_HARD_CAPACITY_CONFLICT')
+                # Hard constraints cover every declared pipeline case, even when demand
+                # evaluation samples only a bounded subset of their combinations.
+                all_supply_cases=[c[2] for c in cases] if cases else pipeline_cases
+                distinct_supply={pipeline_fingerprint(events):events for events in all_supply_cases}
+                stress=[project(np.zeros(horizon),0,False,scenario_events=events) for events in distinct_supply.values()]
+                peak=max(r['peak_on_hand'] for p in stress for r in p['ledger'])
+                free=max(0,capacity-peak)
+                if peak>capacity:raise ValueError('EXISTING_HARD_CAPACITY_CONFLICT')
             context=OrderContext(config.get('allow_partial',False),free)
             decision=constrain_order(raw,rule,context)
             expected_cost_candidates=None
@@ -218,7 +269,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 cost_config['shortage_mode']=shortage_mode
                 upper=max([raw,*needs,*[t['min_qty'] for t in rule.price_tiers]])
                 expected_cost_candidates=generate_cost_candidates(rule,context,upper,
-                    lambda q:[project(path,q,arrival=arrival) for path,arrival in scenarios],cost_config,
+                    lambda q:[project(path,q,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios],cost_config,
                     max_candidates=config.get('max_cost_candidates',64))
                 # Independent single-line choice also works without a budget.
                 best=min(expected_cost_candidates,key=lambda c:(decimal(c['expected_cost'],nonnegative=False),c['quantity']))
@@ -235,28 +286,43 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 changed.raw_required_qty=Decimal(raw);changed.uncovered_qty=max(Decimal(0),Decimal(raw-requested))
                 changed.status='PARTIAL' if requested<raw else changed.status
                 decision=changed
-            chosen=[project(path,decision.feasible_qty,arrival=arrival) for path,arrival in scenarios]
-            representative=project(np.mean(paths,axis=0),decision.feasible_qty)
+            chosen=[project(path,decision.feasible_qty,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios]
+            representative=chosen[0] if joint_spec or pipeline_spec else project(np.mean(paths,axis=0),decision.feasible_qty)
+            actual_fill=pooled_fill_rate(chosen)
+            actual_cycle=sum(not any(r['immediately_unmet'] for r in p['ledger']) for p in chosen)/len(chosen)
+            measured=actual_fill if metric=='fill_rate' else actual_cycle
+            target_met=None if expected_objective or measured is None or service is None else measured+1e-12>=service
             warnings=[]
             if any(pre_risk):warnings.append('SHORTAGE_BEFORE_NORMAL_RECEIPT')
             if supply_issues:warnings.append('UNCERTAIN_RECEIPT_DATE')
+            if joint_spec:warnings.append('USER_SUPPLIED_JOINT_SCENARIOS')
+            if crossover:warnings.append('ORDER_CROSSOVER_SCENARIO_REQUIRES_REVIEW')
+            if pipeline_spec:warnings.append('USER_SUPPLIED_PIPELINE_SCENARIOS')
+            if fill_attainable is False:warnings.append('FILL_RATE_TARGET_UNATTAINABLE_BEFORE_RECEIPT')
+            if metric=='fill_rate' and actual_fill is None:warnings.append('ZERO_DEMAND_FILL_RATE_UNDEFINED')
+            if target_met is False:warnings.append('SCENARIO_SERVICE_TARGET_NOT_MET')
             if series.get('calibration_status')!='ESTABLISHED':warnings.append('UNVALIDATED_SERVICE_TARGET' if service is not None else 'UNCALIBRATED_SCENARIO_DISTRIBUTION')
             if series.get('anomaly_flags'):warnings.extend(series['anomaly_flags'])
             if decision.status=='FEASIBLE' and warnings:decision.status='REVIEW_REQUIRED'
             line={**base,**decision.to_dict(),'sku_id':sku,'location_id':location,
                 'order_at':order_at.isoformat(),'receipt_at':receipt_at.isoformat(),'protection_end':timestamp(next_receipt).isoformat(),
                 'protection_periods':horizon,'raw_required_qty':str(raw),'requested_service_target':service,'objective':objective,
-                'service_constraint_enforced':not expected_objective,
-                'scenario_paths':len(scenarios),'scenario_cycle_service':sum(not any(r['immediately_unmet'] for r in p['ledger']) for p in chosen)/len(chosen),
+                'service_constraint_enforced':not expected_objective and target_met is True,
+                'target_metric':metric,'scenario_target_met':target_met,
+                'scenario_paths':len(scenarios),'scenario_cycle_service':actual_cycle,'scenario_fill_rate':actual_fill,
+                'maximum_unconstrained_scenario_fill_rate':maximum_fill,'fill_rate_target_attainable':fill_attainable,
                 'prearrival_shortage_units_mean':float(np.mean(pre_risk)),
                 'earliest_shortage_at':representative['earliest_shortage_at'],
                 'reason_codes':list(dict.fromkeys(decision.reason_codes+warnings)),
                 'rule':serialize(rule),'context':serialize(context),'override':override,
                 'lead_time_evidence':lead_evidence,'receipt_scenario_dates':sorted({v.isoformat() for v in receipt_dates}),
+                'pipeline_fingerprint':pipeline_fingerprint(supply),
+                'scenario_assumptions':{'joint':joint_spec,'pipeline':pipeline_spec},
+                'projection_basis':'first evaluated explicit scenario case' if joint_spec or pipeline_spec else 'mean demand path and fixed quoted receipt',
                 'expected_cost_candidates':expected_cost_candidates,
                 'source_refs':stock.get('source_refs',[])+term.get('source_refs',[]),
                 'uncovered_qty':str(decision.uncovered_qty),
-                'note':'Draft advisory scenario; rounded scenario demand and coarse timing are conservative. Historical sampling does not guarantee requested service.'}
+                'note':'Draft advisory finite-scenario calculation; no global optimality or guaranteed service claim. Demand is credited at bucket start; late receipts cannot repair immediate fill.'}
             lines.append(line)
             projections.extend({'sku_id':sku,'location_id':location,**r} for r in representative['ledger'])
         except (ValueError,KeyError,TypeError,StopIteration) as exc:

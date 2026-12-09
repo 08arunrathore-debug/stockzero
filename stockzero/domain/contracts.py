@@ -98,7 +98,8 @@ CONTRACTS = {
      target_metric='target_metric', lead_time_mode='lead_time_mode', minimum_lead_observations='positive_quanta',
      insufficient_lead_action='insufficient_lead_action', expected_costs='expected_costs', series_overrides='series_overrides',
      lead_time_scenarios_days='scenario_leads', lead_scenarios_confirmed='bool', allocation_objective='allocation_objective',
-     max_cost_candidates='positive_quanta', max_joint_scenarios='positive_quanta', scenario_seed='quanta'),
+     max_cost_candidates='positive_quanta', max_joint_scenarios='positive_quanta', scenario_seed='quanta',
+     joint_demand_lead_scenarios='joint_scenario_spec',pipeline_eta_scenarios='pipeline_scenario_spec'),
 }
 
 ENUMS = {
@@ -114,7 +115,7 @@ ENUMS = {
  'shortage_mode': {'lost_sales', 'backorder'}, 'commitment_strategy': {'includes', 'incremental'},
  'reservations_strategy': {'subtract', 'commitments'},
  'target_metric': {'cycle_service', 'fill_rate', 'expected_cost'},
- 'lead_time_mode': {'fixed','deterministic', 'empirical', 'scenario'},
+ 'lead_time_mode': {'fixed','deterministic', 'empirical', 'scenario','joint'},
  'allocation_objective': {'expected_cost','weighted_coverage'},
  'insufficient_lead_action': {'confirmed_fixed', 'block'}, 'price_tier_scope': {'order_total'},
  'penalty_basis': {'lost_unit', 'backorder_unit_period', 'lost_margin', 'explicit_scenario'},
@@ -202,6 +203,9 @@ def _check(value, kind):
             elif name=='shortage_mode':_check(item,'shortage_mode')
             elif name=='backorder_penalty' and item not in ('once','age'):raise ValueError('backorder_penalty must be once or age')
             elif name not in ('include_purchase_cost','cost_basis_confirmed'):raise ValueError('unsupported expected-cost field: '+name)
+    elif kind in ('joint_scenario_spec','pipeline_scenario_spec'):
+        from stockzero.replenishment.scenarios import validate_scenario_spec
+        validate_scenario_spec(value,joint=kind=='joint_scenario_spec')
     elif kind == 'series_overrides':
         if not isinstance(value,dict) or any(not isinstance(k,str) or not isinstance(v,dict) for k,v in value.items()):raise ValueError('must map exact series keys to policy objects')
         for overrides in value.values():
@@ -410,7 +414,7 @@ MAPPABLE_FIELDS = {
  'inventory_movements': ('sku_id','location_id','movement_id','event_at','known_at','movement_type','qty_base','linked_source_id','transfer_id','counterpart_location_id','reservation_id','commitment_id'),
  'availability': ('sku_id','location_id','period_start','period_end','known_at','availability_state','fraction_available','evidence'),
  'economics': ('sku_id','location_id','currency','effective_from','effective_to','known_at','holding_period','shortage_penalty_basis',*MONEY),
- 'planning_policies': ('sku_id','location_id','effective_from','effective_to','known_at','review_periods','planning_paths','planning_horizon','service_target','shortage_mode','commitment_strategy','reservations_strategy','preferred_supplier_id','allow_partial','backlog_includes_overdue_commitments','commitments_exclude_reserved','target_metric','capacity','lead_time_mode','minimum_lead_observations','insufficient_lead_action','expected_costs','series_overrides','lead_time_scenarios_days','lead_scenarios_confirmed','allocation_objective','max_cost_candidates','max_joint_scenarios','scenario_seed'),
+ 'planning_policies': ('sku_id','location_id','effective_from','effective_to','known_at','review_periods','planning_paths','planning_horizon','service_target','shortage_mode','commitment_strategy','reservations_strategy','preferred_supplier_id','allow_partial','backlog_includes_overdue_commitments','commitments_exclude_reserved','target_metric','capacity','lead_time_mode','minimum_lead_observations','insufficient_lead_action','expected_costs','series_overrides','lead_time_scenarios_days','lead_scenarios_confirmed','allocation_objective','max_cost_candidates','max_joint_scenarios','scenario_seed','joint_demand_lead_scenarios','pipeline_eta_scenarios'),
 }
 
 

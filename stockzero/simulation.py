@@ -9,7 +9,7 @@ from decimal import Decimal
 import random
 import time
 
-from stockzero.domain.schemas import decimal,quanta,serialize,timestamp,series_key
+from stockzero.domain.schemas import CanonicalDataset,decimal,quanta,serialize,timestamp,series_key
 from stockzero.forecasting import forecast
 from stockzero.ingestion.validation import demand_as_of,known_rows,latest_versions,latest_snapshot
 from stockzero.replenishment.policy import plan_replenishment,_effective_policy
@@ -110,6 +110,8 @@ def _replay_order_events(dataset,sku,location,origin,finish,initial):
             outstanding=new_ordered-new_canceled-before
             if outstanding<0 or new_ordered-new_canceled-through<0:
                 raise ValueError('REPLAY_PO_REVISION_BELOW_RECEIVED: amendment or cancellation exceeds unreceived balance')
+            if str(row.get('status','')).upper() in ('CLOSED','RECEIVED') and new_ordered-new_canceled-through:
+                raise ValueError('REPLAY_PO_CLOSED_WITH_UNEXPLAINED_BALANCE')
             delta_ordered=new_ordered-ordered;delta_canceled=new_canceled-canceled
             if delta_ordered or delta_canceled:
                 events.append({'kind':'revise_po','at':at.isoformat(),'qty':outstanding,'po_line_id':key,
@@ -253,7 +255,7 @@ def simulate(dataset,actual_periods,policy,config=None):
     for key in {(r['sku_id'],r['location_id']) for r in order}:
         series=[r for r in order if (r['sku_id'],r['location_id'])==key]
         if any(timestamp(a['period_end'])!=timestamp(b['period_start']) for a,b in zip(series,series[1:])):raise ValueError('SIMULATION_COMPLETE_CONSECUTIVE_CALENDAR_REQUIRED')
-    origin=timestamp(order[0]['period_start']);current=deepcopy(dataset)
+    origin=timestamp(order[0]['period_start']);finish=max(timestamp(r['period_end']) for r in order);current=deepcopy(dataset)
     if dataset['inventory_movements'] and config.get('exogenous_movements_confirmed') is not True:
         raise ValueError('SIMULATION_REPLAY_SCOPE: confirm movements are exogenous to the compared purchasing policies')
     if dataset['customer_commitments'] and config.get('exogenous_commitments_confirmed') is not True:
@@ -266,7 +268,7 @@ def simulate(dataset,actual_periods,policy,config=None):
     current.tables['demand_periods']=deepcopy(demand_as_of(dataset,origin));current.tables['sales_events']=[]
     # Never include future actual receipts in a decision's point-in-time inputs.
     historical_receipts=deepcopy(known_rows(dataset['receipts'],origin,'receipt_at'))
-    actual_receipts=[r for r in dataset['receipts'] if r['po_line_id'] in initial_po_ids and timestamp(r['receipt_at'])>origin]
+    actual_receipts=[]  # Generated policy orders only; inherited execution is prepared separately.
     current.tables['receipts']=historical_receipts
     if dataset['customer_commitments']:
         current.tables['customer_commitments']=deepcopy(known_rows(dataset['customer_commitments'],origin))
@@ -282,6 +284,30 @@ def simulate(dataset,actual_periods,policy,config=None):
         if reserved and initial_policy.get('reservations_strategy')!='commitments':raise ValueError('SIMULATION_RESERVED_STOCK_REQUIRES_COMMITMENT_ACCOUNTING')
         usable=quanta(stock['on_hand'])-(quanta(stock.get('unusable') or 0) if stock['stock_basis']=='physical' else 0)
         states[(sku,loc)]=InventoryState(usable,quanta(stock.get('initial_backlog') or 0),reserved)
+    # Reconstruct only inherited order identities. Future historical placements
+    # belong to the observed policy and must never enter a counterfactual.
+    # Physical event time and report knowledge are deliberately separate: the
+    # ledger executes effective events while planner inputs retain known_at.
+    evidence_cutoff=finish-timedelta(microseconds=1)
+    if any((r.get('sku_id'),r.get('location_id')) in keys and r.get('po_line_id') not in initial_po_ids and timestamp(r['order_at'])<=origin
+           for r in known_rows(dataset['purchase_order_lines'],evidence_cutoff,'order_at')):
+        raise ValueError('SIMULATION_LATE_KNOWN_INITIAL_ORDER: reconcile origin pipeline explicitly')
+    inherited=CanonicalDataset(tables={
+        'purchase_order_lines':[deepcopy(r) for r in known_rows(dataset['purchase_order_lines'],evidence_cutoff,'order_at') if r['po_line_id'] in initial_po_ids],
+        'receipts':[deepcopy(r) for r in known_rows(dataset['receipts'],evidence_cutoff,'receipt_at') if r['po_line_id'] in initial_po_ids]})
+    from stockzero.domain.contracts import validate_contracts
+    errors=[issue for issue in validate_contracts(inherited,evidence_cutoff) if issue.severity=='ERROR']
+    if errors:raise ValueError('INVALID_INHERITED_PIPELINE: '+','.join(sorted({issue.code for issue in errors})))
+    timed_inherited={};physical_pipeline={};inherited_revisions=[]
+    has_changes=any(origin<_po_revision_time(r)<finish for r in inherited['purchase_order_lines'])
+    if has_changes and config.get('exogenous_initial_po_changes_confirmed') is not True:
+        raise ValueError('SIMULATION_REPLAY_SCOPE: confirm initial PO amendments, cancellations and delivery-date updates are exogenous to the compared purchasing policies (exogenous_initial_po_changes_confirmed)')
+    for sku,loc in keys:
+        initial,_=remaining_supply(current,sku,loc,origin)
+        events,journal=_replay_order_events(inherited,sku,loc,origin,finish,initial)
+        physical_pipeline[(sku,loc)]={r['po_line_id']:quanta(r['qty']) for r in events if r.get('at') is None}
+        timed_inherited[(sku,loc)]=[r for r in events if r.get('at') is not None]
+        inherited_revisions.extend({'sku_id':sku,'location_id':loc,**r} for r in journal)
     current.tables['inventory_snapshots']=[]
     times=sorted({timestamp(r['period_start']) for r in order});ledger=[];decisions=[];history_trace=[];plans=[]
     horizon=quanta(config.get('horizon',16),'horizon',positive=True)
@@ -291,18 +317,40 @@ def simulate(dataset,actual_periods,policy,config=None):
     totals={};costs=config.get('costs',{});consumed_commitments=set();scheduled=[];schedule_journal=[];charged_supplier_fees={}
     schedule_policy=config.get('scheduled_order_policy','hold_until_placement')
     if schedule_policy not in ('hold_until_placement','replace_at_review'):raise ValueError('UNKNOWN_SCHEDULED_ORDER_POLICY')
+    def execution_events(sku,loc,begin,end):
+        result=[{'kind':'receipt','at':None,'qty':quantity,'po_line_id':key,'initial_pipeline':True}
+                for key,quantity in physical_pipeline[(sku,loc)].items()]
+        result.extend(r for r in timed_inherited[(sku,loc)] if begin<=timestamp(r['at'])<end)
+        placements=[r for r in scheduled if not r.get('canceled') and (r['sku_id'],r['location_id'])==(sku,loc) and begin<=timestamp(r['order_at'])<end]
+        result.extend({'kind':'place_order','at':r['order_at'],'qty':r['ordered_qty'],'po_line_id':r['po_line_id']} for r in placements)
+        generated_ids={r['po_line_id'] for r in scheduled if (r['sku_id'],r['location_id'])==(sku,loc)}
+        for receipt in actual_receipts:
+            if receipt['po_line_id'] not in generated_ids or not begin<=timestamp(receipt['receipt_at'])<end:continue
+            result.append({'kind':'receipt','at':receipt['receipt_at'],'qty':receipt['accepted_qty'],'po_line_id':receipt['po_line_id'],'initial_pipeline':False})
+        return result,placements
+
     for step,at in enumerate(times):
         for version in known_rows(dataset['purchase_order_lines'],at,'order_at'):
             if version['po_line_id'] in initial_po_ids and version not in current['purchase_order_lines']:
                 current['purchase_order_lines'].append(deepcopy(version))
+        for receipt in known_rows(inherited['receipts'],at,'receipt_at')+known_rows(actual_receipts,at,'receipt_at'):
+            if receipt not in current['receipts']:current['receipts'].append(deepcopy(receipt))
         if dataset['customer_commitments']:
             for commitment in latest_versions(dataset['customer_commitments'],'commitment_id',at):
                 if commitment['commitment_id'] in consumed_commitments:continue
                 if commitment not in current['customer_commitments']:current['customer_commitments'].append(deepcopy(commitment))
         # Snapshots roll from the previous ledger, never from future supplied snapshots.
         for sku,loc in keys:
+            # Boundary receipts are available for the review before demand. Use
+            # a temporary projection for the observed snapshot; the real bucket
+            # still starts from the previous state and records every event once.
+            boundary_end=at+timedelta(microseconds=1)
+            boundary,_=execution_events(sku,loc,at,boundary_end)
+            execution_policy=_effective_policy(current,sku,loc,at,policy)
+            observed=project_inventory(states[(sku,loc)],boundary,[{'at':at,'end':boundary_end,'quantity':0}],
+                shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'))
             current['inventory_snapshots'].append({'sku_id':sku,'location_id':loc,'as_of':at.isoformat(),
-                'known_at':at.isoformat(),'stock_basis':'physical','on_hand':states[(sku,loc)].on_hand,'reserved':states[(sku,loc)].reserved,'initial_backlog':states[(sku,loc)].backlog})
+                'known_at':at.isoformat(),'stock_basis':'physical','on_hand':observed['ending_on_hand'],'reserved':observed['ending_reserved'],'initial_backlog':observed['ending_backlog']})
         due_keys={series_key(sku,loc) for sku,loc in keys if step%quanta(_effective_policy(current,sku,loc,at,policy).get('review_periods',1),'review_periods',positive=True)==0}
         pending=[r for r in scheduled if not r.get('canceled') and timestamp(r['order_at'])>at]
         for proposal in pending:
@@ -342,39 +390,9 @@ def simulate(dataset,actual_periods,policy,config=None):
             actual=[r for r in order if timestamp(r['period_start'])==at and (r['sku_id'],r['location_id'])==(sku,loc)]
             if len(actual)!=1:raise ValueError('SIMULATION_COMPLETE_CALENDAR_REQUIRED')
             row=actual[0];end=timestamp(row['period_end']);qty=quanta(row['quantity'],'actual demand')
-            supply,issues=remaining_supply(current,sku,loc,at)
-            in_bucket_orders=[r for r in scheduled if not r.get('canceled') and (r['sku_id'],r['location_id'])==(sku,loc) and at<=timestamp(r['order_at'])<end]
-            supplied={e['po_line_id'] for e in supply}
-            for proposal in in_bucket_orders:
-                if proposal['po_line_id'] not in supplied:supply.append({'kind':'receipt','at':None,'qty':proposal['ordered_qty'],'po_line_id':proposal['po_line_id'],'initial_pipeline':False})
-            # Future ETA is only a belief. The execution ledger uses actual receipts.
-            execution=[]
-            for event in supply:
-                pending=event['qty'];receipts=[r for r in actual_receipts if r['po_line_id']==event['po_line_id'] and at<=timestamp(r['receipt_at'])<end]
-                if sum(quanta(r['accepted_qty'])+quanta(r.get('closure_qty') or 0) for r in receipts)>pending:raise ValueError('SIMULATED_OVERRECEIPT')
-                placement=next((r for r in in_bucket_orders if r['po_line_id']==event['po_line_id']),None)
-                if placement:
-                    execution.append({'kind':'place_order','at':placement['order_at'],'qty':placement['ordered_qty'],'po_line_id':placement['po_line_id']})
-                    schedule_journal.append({'at':placement['order_at'],'event':'ORDER_PLACED','po_line_id':placement['po_line_id'],'quantity':placement['ordered_qty']})
-                else:execution.append({**event,'at':None})
-                for receipt in receipts:
-                    if receipt.get('closure_qty'):execution.append({'kind':'cancel_po','at':receipt['receipt_at'],'qty':receipt['closure_qty'],'po_line_id':event['po_line_id']})
-                    execution.append({'kind':'receipt','at':receipt['receipt_at'],'qty':receipt['accepted_qty'],
-                                      'po_line_id':event['po_line_id'],'initial_pipeline':False})
-                    current['receipts'].append(deepcopy(receipt))
-                source_versions=sorted((r for r in dataset['purchase_order_lines'] if r['po_line_id']==event['po_line_id'] and r['po_line_id'] in initial_po_ids),key=lambda r:timestamp(r.get('known_at') or r['order_at']))
-                prior=[r for r in source_versions if timestamp(r.get('known_at') or r['order_at'])<=at]
-                canceled=quanta(prior[-1].get('cancelled_qty') or 0) if prior else 0
-                for version in source_versions:
-                    cancel_at=timestamp(version.get('known_at') or version['order_at'])
-                    if not at<cancel_at<end:continue
-                    new_cancel=quanta(version.get('cancelled_qty') or 0)
-                    if str(version.get('status','')).upper()=='CANCELLED':
-                        received=sum(quanta(r['accepted_qty'])+quanta(r.get('closure_qty') or 0) for r in dataset['receipts'] if r['po_line_id']==event['po_line_id'] and timestamp(r['receipt_at'])<=cancel_at)
-                        new_cancel=max(new_cancel,quanta(version['ordered_qty'])-received)
-                    if new_cancel<canceled:raise ValueError('SIMULATION_INITIAL_CANCELLATION_REVERSAL_UNSUPPORTED')
-                    if new_cancel>canceled:execution.append({'kind':'cancel_po','at':cancel_at.isoformat(),'qty':new_cancel-canceled,'po_line_id':event['po_line_id']})
-                    canceled=new_cancel
+            execution,in_bucket_orders=execution_events(sku,loc,at,end)
+            for placement in in_bucket_orders:
+                schedule_journal.append({'at':placement['order_at'],'event':'ORDER_PLACED','po_line_id':placement['po_line_id'],'quantity':placement['ordered_qty']})
             execution.extend(_movement_events(dataset,sku,loc,at,end))
             commitments=_commitments_due(dataset,sku,loc,at,end) if dataset['customer_commitments'] else []
             firm=sum(quanta(r['open_qty']) for r in commitments)
@@ -383,6 +401,7 @@ def simulate(dataset,actual_periods,policy,config=None):
             result=project_inventory(states[(sku,loc)],execution,[{'at':at,'end':end,'quantity':qty,'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm}],shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'))
             record={'sku_id':sku,'location_id':loc,**result['ledger'][0]};ledger.append(record)
             states[(sku,loc)]=InventoryState(result['ending_on_hand'],result['ending_backlog'],result['ending_reserved'])
+            physical_pipeline[(sku,loc)]=result['ending_pipeline_by_order']
             # Consumed firm due demand becomes this policy's backlog/sales; it
             # cannot remain an overdue commitment and enter the next plan twice.
             for commitment in commitments:
@@ -429,7 +448,7 @@ def simulate(dataset,actual_periods,policy,config=None):
         'dataset_id':dataset.run_id,'policy':policy,'config':config,'ledger':ledger,'decisions':decisions,'history_trace':history_trace,
         'costs_by_currency':totals,'fill_rate':fulfilled/demand if demand else None,'demand':demand,'immediate_fulfillment':fulfilled,
         'unvalued_series':[series_key(sku,loc) for sku,loc in keys if series_key(sku,loc) not in costs],
-        'scheduled_order_journal':schedule_journal,
+        'scheduled_order_journal':schedule_journal,'initial_order_revision_journal':inherited_revisions,
         'ending_unplaced_proposals':[{k:r[k] for k in ('po_line_id','sku_id','location_id','order_at','ordered_qty')} for r in scheduled if not r.get('canceled') and timestamp(r['order_at'])>=max(timestamp(v['period_end']) for v in order)],
         'conservation_passed':all(r['conservation_passed'] for r in ledger),'terminal_accounting':'explicit values applied' if terminal else 'not valued; ending stock, backlog and pipeline reported',
         'ending':[{**{'sku_id':k[0],'location_id':k[1]},'on_hand':s.on_hand,'backlog':s.backlog,
@@ -437,6 +456,8 @@ def simulate(dataset,actual_periods,policy,config=None):
         'runtime_seconds':time.perf_counter()-started,
         'assumptions':['Receipts at bucket start are available before fulfillment; mid-bucket receipts arrive after bucket demand',
             'Initial stock is reconciled usable inventory; supplier ETA is not actual future lead knowledge',
+            'Usable inventory is observed at each review, including boundary receipts; PO/receipt knowledge remains point-in-time',
+            'Inherited PO amendments, cancellations, reversals and ETA changes require explicit exogeneity confirmation; future historical placements are excluded',
             'Historical sales feedback excludes fulfillment of old backlog to avoid counting original demand twice',
             'Unplaced proposals are not physical pipeline; scheduled-order convention: '+schedule_policy,
             'Variable future receipt delays are common seeded scenarios, not measured customer outcomes']})

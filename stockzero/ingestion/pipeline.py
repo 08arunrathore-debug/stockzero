@@ -18,6 +18,7 @@ from stockzero.domain.schemas import CanonicalDataset,TABLES,decimal,quanta,seri
 from .readers import ImportLimits,read_tables,source_bytes,check_source
 from .profiles import bind_profile_evidence, profile_evidence, profile_drift, migrate_profile
 from stockzero.domain.contracts import validate_record
+from stockzero.storage import parse_json
 
 ALIASES={
  'sku_id':['sku','sku code','stock code','item code','item','article no','product id','material code','artikelnummer','référence','codigo producto','商品コード'],
@@ -58,7 +59,7 @@ DATE_FIELDS={'event_at','known_at','as_of','order_at','eta','cancelled_at','rece
 QTY_FIELDS={'on_hand','unusable','reserved','initial_backlog','ordered_qty','cancelled_qty','accepted_qty','rejected_qty','closure_qty','open_qty','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','quantity_scale','lead','review_periods','capacity','planning_paths','planning_horizon','minimum_lead_observations','max_cost_candidates','max_joint_scenarios','scenario_seed'}
 MONEY_FIELDS={'service_target','unit_price','purchase_unit_price','unit_cost','stockout_cost','holding_cost','min_order_value','fixed_order_fee','max_order_value'}
 BOOL_FIELDS={'confirmed','allow_split','coverage','constraints_confirmed','overreceipt_approved','lead_scenarios_confirmed'}
-JSON_FIELDS={'price_tiers','expected_costs','series_overrides','business_calendar','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','lead_time_scenarios_days'}
+JSON_FIELDS={'price_tiers','expected_costs','series_overrides','business_calendar','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','lead_time_scenarios_days','joint_demand_lead_scenarios','pipeline_eta_scenarios'}
 
 
 def _name(value):
@@ -389,7 +390,7 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                         record[field]=quanta(parse_number(value,options)*factor,field)
                     elif field in MONEY_FIELDS:record[field]=str(decimal(parse_number(value,options),field))
                     elif field in JSON_FIELDS and isinstance(value,str):
-                        try:record[field]=json.loads(value)
+                        try:record[field]=parse_json(value)
                         except (ValueError,TypeError) as exc:raise ValueError('INVALID_JSON_FIELD: '+field+' requires an explicit JSON list or object') from exc
                     elif field in BOOL_FIELDS:
                         if str(value).casefold() not in ('true','false','1','0'):raise ValueError('Explicit boolean required for '+field)
