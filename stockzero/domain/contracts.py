@@ -99,7 +99,9 @@ CONTRACTS = {
      insufficient_lead_action='insufficient_lead_action', expected_costs='expected_costs', series_overrides='series_overrides',
      lead_time_scenarios_days='scenario_leads', lead_scenarios_confirmed='bool', allocation_objective='allocation_objective',
      max_cost_candidates='positive_quanta', max_joint_scenarios='positive_quanta', scenario_seed='quanta',
-     joint_demand_lead_scenarios='joint_scenario_spec',pipeline_eta_scenarios='pipeline_scenario_spec'),
+     joint_demand_lead_scenarios='joint_scenario_spec',pipeline_eta_scenarios='pipeline_scenario_spec',
+     pipeline_delay_scenarios_days='scenario_leads',pipeline_delays_confirmed='bool',
+     pipeline_delay_reason='text',pipeline_delay_known_at='timestamp'),
 }
 
 ENUMS = {
@@ -414,7 +416,7 @@ MAPPABLE_FIELDS = {
  'inventory_movements': ('sku_id','location_id','movement_id','event_at','known_at','movement_type','qty_base','linked_source_id','transfer_id','counterpart_location_id','reservation_id','commitment_id'),
  'availability': ('sku_id','location_id','period_start','period_end','known_at','availability_state','fraction_available','evidence'),
  'economics': ('sku_id','location_id','currency','effective_from','effective_to','known_at','holding_period','shortage_penalty_basis',*MONEY),
- 'planning_policies': ('sku_id','location_id','effective_from','effective_to','known_at','review_periods','planning_paths','planning_horizon','service_target','shortage_mode','commitment_strategy','reservations_strategy','preferred_supplier_id','allow_partial','backlog_includes_overdue_commitments','commitments_exclude_reserved','target_metric','capacity','lead_time_mode','minimum_lead_observations','insufficient_lead_action','expected_costs','series_overrides','lead_time_scenarios_days','lead_scenarios_confirmed','allocation_objective','max_cost_candidates','max_joint_scenarios','scenario_seed','joint_demand_lead_scenarios','pipeline_eta_scenarios'),
+ 'planning_policies': ('sku_id','location_id','effective_from','effective_to','known_at','review_periods','planning_paths','planning_horizon','service_target','shortage_mode','commitment_strategy','reservations_strategy','preferred_supplier_id','allow_partial','backlog_includes_overdue_commitments','commitments_exclude_reserved','target_metric','capacity','lead_time_mode','minimum_lead_observations','insufficient_lead_action','expected_costs','series_overrides','lead_time_scenarios_days','lead_scenarios_confirmed','allocation_objective','max_cost_candidates','max_joint_scenarios','scenario_seed','joint_demand_lead_scenarios','pipeline_eta_scenarios','pipeline_delay_scenarios_days','pipeline_delays_confirmed','pipeline_delay_reason','pipeline_delay_known_at'),
 }
 
 

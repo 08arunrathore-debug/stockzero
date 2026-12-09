@@ -36,10 +36,12 @@ def _main(argv=None):
     p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('validate');p.add_argument('dataset');p.add_argument('--mode',choices=['forecast','basic','advanced'],default='forecast');p.add_argument('--as-of',required=True);p.add_argument('--policy');p.add_argument('--output')
     p=sub.add_parser('forecast');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--horizon',type=int,default=16);p.add_argument('--config');p.add_argument('--output',required=True)
-    p.add_argument('--method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'])
-    p.add_argument('--model-path');p.add_argument('--estimators',type=int);p.add_argument('--cache',choices=['false','repr','true'])
+    p.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'])
+    p.add_argument('--calibration');p.add_argument('--model-path');p.add_argument('--estimators',type=int);p.add_argument('--cache',choices=['false','repr','true'])
     p.add_argument('--fallback-method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal'])
     p=sub.add_parser('plan');p.add_argument('dataset');p.add_argument('--forecast',required=True);p.add_argument('--policy',required=True);p.add_argument('--output',required=True)
+    p=sub.add_parser('evaluate');p.add_argument('dataset');p.add_argument('--origins',required=True);p.add_argument('--horizon',type=int,default=4);p.add_argument('--config');p.add_argument('--partition',choices=['development','calibration','validation','final_test'],default='development');p.add_argument('--output',required=True)
+    p=sub.add_parser('calibrate-cumulative');p.add_argument('evaluation');p.add_argument('--alpha',type=float,default=.9);p.add_argument('--min-rows',type=int,default=20);p.add_argument('--output',required=True)
     p=sub.add_parser('backtest');p.add_argument('dataset');p.add_argument('--actuals',required=True);p.add_argument('--policy',required=True);p.add_argument('--config',required=True);p.add_argument('--output',required=True)
     p.add_argument('--mode',choices=['counterfactual','historical_replay'])
     p=sub.add_parser('optimize');p.add_argument('request');p.add_argument('--output',required=True)
@@ -63,8 +65,15 @@ def _main(argv=None):
             config=_json_option(args.config)
             for key in ('method','model_path','estimators','fallback_method'):
                 if getattr(args,key) is not None:config[key]=getattr(args,key)
+            if args.calibration:config['calibration']=read_json(args.calibration)
             if args.cache is not None:config['cache']={'false':False,'repr':'repr','true':True}[args.cache]
             value=forecast(CanonicalDataset.from_dict(read_json(args.dataset)),args.horizon,config,args.as_of).to_dict()
+        elif command=='evaluate':
+            from stockzero.evaluation import evaluate_forecasts
+            value=evaluate_forecasts(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.origins),args.horizon,_json_option(args.config),partition=args.partition)
+        elif command=='calibrate-cumulative':
+            from stockzero.forecasting.calibration import fit_cumulative_adjustment
+            value=fit_cumulative_adjustment(read_json(args.evaluation),alpha=args.alpha,min_rows=args.min_rows)
         elif command=='plan':value=plan_replenishment(CanonicalDataset.from_dict(read_json(args.dataset)),ForecastBundle(**read_json(args.forecast)),read_json(args.policy)).to_dict()
         elif command=='backtest':
             config=read_json(args.config)

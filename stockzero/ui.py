@@ -216,7 +216,8 @@ def render():
         today=date.today();default_origin=today-timedelta(days=today.weekday()) if frequency=='W' else today.replace(day=1) if frequency=='MS' else today
         as_of=st.text_input('Planning origin (ISO boundary in UTC)',value=default_origin.isoformat(),key='p2_origin')
         horizon=st.number_input('Forecast native periods',1,104,16,key='p2_horizon')
-        method=st.selectbox('Forecast method',['empirical','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
+        method=st.selectbox('Forecast method',['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
+        if method=='adaptive':st.caption('Experimental adaptive level forecast: uses recorded stockout sales only as lower bounds, learns response speed from earlier observations, and requires complete past multi-step errors for purchasing uncertainty. It does not recover unobserved lost demand or guarantee service.')
         manual_text=st.text_area('Manual forecasts for new items (optional JSON keyed SKU|location)',value='{}',key='p2_manual')
         config={'method':method,'n_paths':128,'frequency':frequency,'timezone':timezone,'manual':parse_json(manual_text)}
         with st.expander('Forecast settings',expanded=method.startswith('tabicl_')):

@@ -86,3 +86,27 @@ def pooled_fill_rate(projections):
     if not demand:return None
     fulfilled=sum(r['fulfilled'] for p in projections for r in p['ledger'])
     return fulfilled/demand
+
+
+def pipeline_delay_spec(config,forecast_id,cutoff,supply):
+    """Generate current-state-bound cases from explicitly confirmed ETA delays.
+
+    This is an assumption, not fitted supplier reliability. An overdue/undated
+    ETA needs a corrected anchor or a separately supplied explicit receipt case.
+    """
+    from datetime import timedelta
+    delays=config.get('pipeline_delay_scenarios_days')
+    if delays is None:return None
+    if config.get('pipeline_delays_confirmed') is not True:raise ValueError('PIPELINE_DELAYS_CONFIRMATION_REQUIRED')
+    reason=config.get('pipeline_delay_reason')
+    if not isinstance(reason,str) or not reason.strip() or len(reason)>1000:raise ValueError('PIPELINE_DELAY_REASON_REQUIRED')
+    if not config.get('pipeline_delay_known_at') or timestamp(config['pipeline_delay_known_at'])>timestamp(cutoff):
+        raise ValueError('PIPELINE_DELAY_KNOWLEDGE_AT_OR_BEFORE_ORIGIN_REQUIRED')
+    if not isinstance(delays,list) or not 1<=len(delays)<=32 or any(type(v) is not int or not 0<=v<=365 for v in delays):
+        raise ValueError('PIPELINE_DELAY_SCENARIO_LIMIT')
+    if not supply:return None
+    if any(not r.get('at') or timestamp(r['at'])<timestamp(cutoff) for r in supply):
+        raise ValueError('DATED_PIPELINE_ANCHOR_REQUIRED: correct overdue or undated ETA, or provide explicit receipt scenarios')
+    return {'schema_version':'1.0','forecast_id':forecast_id,'known_at':config['pipeline_delay_known_at'],
+        'confirmed':True,'reason':reason,'pipeline_fingerprint':pipeline_fingerprint(supply),
+        'cases':[{r['po_line_id']:(timestamp(r['at'])+timedelta(days=delay)).isoformat() for r in supply} for delay in delays]}

@@ -40,3 +40,7 @@ Remaining for model promotion: independent calibration/final periods with adequa
 ## Independent continuation — 9 December 2026
 
 The [independent validation](INDEPENDENT_POLICY_VALIDATION.md) adds 2,048 stable and256-per-regime synthetic H4 targets, matched closed-loop policies and100 previously unused public product/store pairs. Public undercoverage and synthetic abrupt-shift failures are retained. These executed experiments strengthen evidence and reject a universal calibration/superiority claim; they do not close customer-specific model acceptance.
+
+## Later 9 December corrections
+
+[The new research and validation record](ADAPTIVE_FORECAST_FIXES.md) documents fixed-origin multi-step error vectors, additional seasonal residual history, opt-in adaptive lower-bound updates and coherent cumulative upper-target correction from disjoint past calibration windows. The new40-series/20-store public cohort retains undercoverage and adaptive point-error regression; no model or coverage guarantee is promoted. Earlier reported reference-method results describe their historical implementation.

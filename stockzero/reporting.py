@@ -192,6 +192,8 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
         manifest_fields('forecast.runtime.',forecasts.manifest)
         manifest_fields('forecast.config.',forecasts.config)
         for item in forecasts.series:
+            if item.get('adaptive_diagnostics'):
+                manifest_fields('forecast.adaptive.'+series_key(item['sku_id'],item['location_id'])+'.',item['adaptive_diagnostics'])
             if item.get('model_metadata'):
                 manifest_fields('forecast.model.'+series_key(item['sku_id'],item['location_id'])+'.',item['model_metadata'])
     if dataset:

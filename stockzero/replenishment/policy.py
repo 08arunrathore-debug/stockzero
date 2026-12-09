@@ -12,7 +12,7 @@ from stockzero.ingestion.validation import validate_dataset,known_rows,effective
 from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision
 from .lead_time import LeadTimePolicy,feasible_dates,supplier_lead_scenarios
 from .projection import InventoryState,remaining_supply,project_inventory
-from .scenarios import checked_spec,scenario_supply,joint_receipt_cases,pipeline_fingerprint,pooled_fill_rate
+from .scenarios import checked_spec,scenario_supply,joint_receipt_cases,pipeline_fingerprint,pooled_fill_rate,pipeline_delay_spec
 from stockzero.manifest import runtime_manifest
 
 
@@ -95,7 +95,8 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             if config.get('target_metric')=='expected_cost' and config.get('allocation_objective')!='expected_cost':
                 raise ValueError('EXPECTED_COST_OBJECTIVE_REQUIRED: set allocation_objective and confirmed expected_costs')
             if series['status']!='FORECAST':raise ValueError('NO_FORECAST: '+','.join(series['reason_codes']))
-            if series.get('planning_eligible') is False:raise ValueError('DIRECT_CUMULATIVE_REQUIRES_JOINT_PATHS')
+            if series.get('planning_eligible') is False:
+                raise ValueError('INSUFFICIENT_MULTISTEP_UNCERTAINTY_SUPPORT' if series.get('method')=='adaptive' else 'DIRECT_CUMULATIVE_REQUIRES_JOINT_PATHS')
             flags=quality.capabilities.get(key,{}).get('flags',[])
             explicit_pipeline=bool(config.get('pipeline_eta_scenarios') or config.get('joint_demand_lead_scenarios'))
             if 'DATED_PLAN' not in flags and not ('APPROXIMATE_PLAN' in flags and (mode=='basic' or explicit_pipeline)):
@@ -106,6 +107,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             rule=SupplierRule.from_record(term);calendar=_calendar(term,series['frequency'])
             supply,supply_issues=remaining_supply(dataset,sku,location,cutoff)
             joint_spec=config.get('joint_demand_lead_scenarios');pipeline_spec=config.get('pipeline_eta_scenarios')
+            if config.get('pipeline_delay_scenarios_days') is not None:
+                if joint_spec or pipeline_spec:raise ValueError('CONFLICTING_PIPELINE_SCENARIO_SPECS')
+                pipeline_spec=pipeline_delay_spec(config,forecasts.run_id,cutoff,supply)
             if joint_spec and pipeline_spec:raise ValueError('CONFLICTING_PIPELINE_SCENARIO_SPECS: include pipeline_receipts in joint cases')
             if joint_spec:
                 if config.get('lead_time_mode','fixed') not in ('fixed','deterministic','joint'):raise ValueError('CONFLICTING_LEAD_SCENARIO_MODES')
@@ -302,6 +306,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             if metric=='fill_rate' and actual_fill is None:warnings.append('ZERO_DEMAND_FILL_RATE_UNDEFINED')
             if target_met is False:warnings.append('SCENARIO_SERVICE_TARGET_NOT_MET')
             if series.get('calibration_status')!='ESTABLISHED':warnings.append('UNVALIDATED_SERVICE_TARGET' if service is not None else 'UNCALIBRATED_SCENARIO_DISTRIBUTION')
+            if series.get('adaptive_diagnostics',{}):
+                if series['adaptive_diagnostics'].get('censored_recent'):warnings.append('CENSORED_DEMAND_REMAINS_PARTIALLY_IDENTIFIED')
+                if series['adaptive_diagnostics'].get('trailing_missing_periods'):warnings.append('STALE_DEMAND_STATE')
             if series.get('anomaly_flags'):warnings.extend(series['anomaly_flags'])
             if decision.status=='FEASIBLE' and warnings:decision.status='REVIEW_REQUIRED'
             line={**base,**decision.to_dict(),'sku_id':sku,'location_id':location,

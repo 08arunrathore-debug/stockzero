@@ -55,15 +55,25 @@ def block_paths(values,horizon,method,seed=42,n_paths=256,lookback=52,alpha=.1,s
             if len(windows):return windows.copy(),'historical_consecutive_paths',len(windows)
         method='mean4'
     point=point_forecast(y,horizon,method,alpha,season)
-    errors=residuals(y[-max(lookback,2*season if method=='seasonal' else lookback):],method,alpha,season)
-    size=min(4,horizon)
-    if len(errors)<size:return point[None,:],'deterministic_no_interval_support',0
-    blocks=np.lib.stride_tricks.sliding_window_view(errors,size)
-    blocks=blocks[np.isfinite(blocks).all(axis=1)]
-    if len(blocks)<5:return point[None,:],'deterministic_no_interval_support',len(blocks)
-    rng=np.random.default_rng(seed)
-    sampled=blocks[rng.integers(0,len(blocks),size=(n_paths,(horizon+size-1)//size))].reshape(n_paths,-1)[:,:horizon]
-    return np.maximum(0,point[None,:]+sampled),'moving_residual_blocks_nonnegative',len(blocks)
+    # Evaluate each complete H-step target against a forecast made at its
+    # original prefix. One-step errors stitched into H-step paths understate
+    # uncertainty when the level estimate changes inside the target window.
+    vectors=[]
+    # lookback bounds scored origins, not the training context available at
+    # each origin. Truncating that context would reset SES/short-window fits.
+    for origin in range(max(1,len(y)-lookback),len(y)-horizon+1):
+        target=y[origin:origin+horizon]
+        if not np.isfinite(target).all():continue
+        try:predicted=point_forecast(y[:origin],horizon,method,alpha,season)
+        except ValueError:continue
+        vectors.append(target-predicted)
+    if len(vectors)<5:return point[None,:],'deterministic_no_interval_support',len(vectors)
+    vectors=np.asarray(vectors)
+    if len(vectors)>n_paths:
+        rng=np.random.default_rng(seed)
+        vectors=vectors[rng.choice(len(vectors),n_paths,replace=False)]
+    return np.maximum(0,point[None,:]+vectors),'fixed_origin_multistep_residual_vectors',len(vectors)
+
 
 
 def select_prior(values,methods,validation_periods=8,horizon=1,alpha=.5,season=52):

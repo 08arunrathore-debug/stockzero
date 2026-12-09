@@ -55,11 +55,11 @@ REQUIRED={
  'availability':['sku_id','period_start','availability_state'],
  'suppliers':['supplier_id'], 'locations':['location_id'], 'planning_policies':['sku_id'],
 }
-DATE_FIELDS={'event_at','known_at','as_of','order_at','eta','cancelled_at','receipt_at','due_at','effective_from','effective_to','active_from','active_to','period_start','period_end'}
+DATE_FIELDS={'event_at','known_at','as_of','order_at','eta','cancelled_at','pipeline_delay_known_at','receipt_at','due_at','effective_from','effective_to','active_from','active_to','period_start','period_end'}
 QTY_FIELDS={'on_hand','unusable','reserved','initial_backlog','ordered_qty','cancelled_qty','accepted_qty','rejected_qty','closure_qty','open_qty','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','quantity_scale','lead','review_periods','capacity','planning_paths','planning_horizon','minimum_lead_observations','max_cost_candidates','max_joint_scenarios','scenario_seed'}
 MONEY_FIELDS={'service_target','unit_price','purchase_unit_price','unit_cost','stockout_cost','holding_cost','min_order_value','fixed_order_fee','max_order_value'}
-BOOL_FIELDS={'confirmed','allow_split','coverage','constraints_confirmed','overreceipt_approved','lead_scenarios_confirmed'}
-JSON_FIELDS={'price_tiers','expected_costs','series_overrides','business_calendar','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','lead_time_scenarios_days','joint_demand_lead_scenarios','pipeline_eta_scenarios'}
+BOOL_FIELDS={'confirmed','allow_split','coverage','constraints_confirmed','overreceipt_approved','lead_scenarios_confirmed','pipeline_delays_confirmed'}
+JSON_FIELDS={'price_tiers','expected_costs','series_overrides','business_calendar','order_weekdays','receive_weekdays','holidays','order_holidays','receive_holidays','lead_time_scenarios_days','joint_demand_lead_scenarios','pipeline_eta_scenarios','pipeline_delay_scenarios_days'}
 
 
 def _name(value):

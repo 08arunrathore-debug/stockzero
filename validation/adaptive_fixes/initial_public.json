@@ -1,0 +1,639 @@
+{
+  "adaptive_source_sha256": "69ef20ddae94e5891e3d69d73274aff14f5310e566f51323d59e388406dc20d8",
+  "adaptive_source_unchanged": true,
+  "decision": "NOT_PROMOTED; adaptive point-MAE regression retained, no parameter/censoring-rule tuning on this cohort",
+  "protocol_sha256": "e704a30c96b1c0a3d02b54d8c30497f243f818f8f7fe13d151a78fe55ea1fbed",
+  "public": {
+    "masked_days": 1455,
+    "methods": {
+      "adaptive": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.3197278911564626,
+            "horizon": 1,
+            "mean_pinball_loss": 0.18292552817191388,
+            "method": "adaptive",
+            "rows": 147,
+            "strict_coverage": 0.24489795918367346
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.54421768707483,
+            "horizon": 1,
+            "mean_pinball_loss": 0.33600661519174185,
+            "method": "adaptive",
+            "rows": 147,
+            "strict_coverage": 0.5170068027210885
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.7891156462585034,
+            "horizon": 1,
+            "mean_pinball_loss": 0.22157274648704336,
+            "method": "adaptive",
+            "rows": 147,
+            "strict_coverage": 0.7891156462585034
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8299319727891157,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1620424033276097,
+            "method": "adaptive",
+            "rows": 147,
+            "strict_coverage": 0.8299319727891157
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8571428571428571,
+            "horizon": 1,
+            "mean_pinball_loss": 0.09802193188988069,
+            "method": "adaptive",
+            "rows": 147,
+            "strict_coverage": 0.8571428571428571
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.2711864406779661,
+            "horizon": 2,
+            "mean_pinball_loss": 0.34526207911327456,
+            "method": "adaptive",
+            "rows": 118,
+            "strict_coverage": 0.2457627118644068
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5677966101694916,
+            "horizon": 2,
+            "mean_pinball_loss": 0.6031907041504364,
+            "method": "adaptive",
+            "rows": 118,
+            "strict_coverage": 0.559322033898305
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8559322033898306,
+            "horizon": 2,
+            "mean_pinball_loss": 0.2860567712204796,
+            "method": "adaptive",
+            "rows": 118,
+            "strict_coverage": 0.8559322033898306
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.923728813559322,
+            "horizon": 2,
+            "mean_pinball_loss": 0.17469846899315405,
+            "method": "adaptive",
+            "rows": 118,
+            "strict_coverage": 0.923728813559322
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.940677966101695,
+            "horizon": 2,
+            "mean_pinball_loss": 0.0758079066296198,
+            "method": "adaptive",
+            "rows": 118,
+            "strict_coverage": 0.940677966101695
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.22916666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.5201869331534655,
+            "method": "adaptive",
+            "rows": 96,
+            "strict_coverage": 0.21875
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5729166666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.8621454769283071,
+            "method": "adaptive",
+            "rows": 96,
+            "strict_coverage": 0.5729166666666666
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8541666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.3729814736889316,
+            "method": "adaptive",
+            "rows": 96,
+            "strict_coverage": 0.8541666666666666
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.90625,
+            "horizon": 3,
+            "mean_pinball_loss": 0.24693041802063737,
+            "method": "adaptive",
+            "rows": 96,
+            "strict_coverage": 0.90625
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9375,
+            "horizon": 3,
+            "mean_pinball_loss": 0.1235607321000236,
+            "method": "adaptive",
+            "rows": 96,
+            "strict_coverage": 0.9375
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 164
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": 0.2391160494031039,
+          "mae": 0.7755586071961382,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 436,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.674667902509011,
+          "wape_denominator": 501.2
+        }
+      },
+      "empirical": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.25170068027210885,
+            "horizon": 1,
+            "mean_pinball_loss": 0.10616780045351475,
+            "method": "empirical",
+            "rows": 147,
+            "strict_coverage": 0.1292517006802721
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4897959183673469,
+            "horizon": 1,
+            "mean_pinball_loss": 0.29342403628117913,
+            "method": "empirical",
+            "rows": 147,
+            "strict_coverage": 0.3945578231292517
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8027210884353742,
+            "horizon": 1,
+            "mean_pinball_loss": 0.2389795918367347,
+            "method": "empirical",
+            "rows": 147,
+            "strict_coverage": 0.7755102040816326
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8299319727891157,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1821995464852608,
+            "method": "empirical",
+            "rows": 147,
+            "strict_coverage": 0.8163265306122449
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8367346938775511,
+            "horizon": 1,
+            "mean_pinball_loss": 0.12649659863945578,
+            "method": "empirical",
+            "rows": 147,
+            "strict_coverage": 0.8231292517006803
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.1864406779661017,
+            "horizon": 2,
+            "mean_pinball_loss": 0.1790960451977401,
+            "method": "empirical",
+            "rows": 118,
+            "strict_coverage": 0.13559322033898305
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4745762711864407,
+            "horizon": 2,
+            "mean_pinball_loss": 0.45183615819209044,
+            "method": "empirical",
+            "rows": 118,
+            "strict_coverage": 0.4322033898305085
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8305084745762712,
+            "horizon": 2,
+            "mean_pinball_loss": 0.26940677966101695,
+            "method": "empirical",
+            "rows": 118,
+            "strict_coverage": 0.8135593220338984
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8728813559322034,
+            "horizon": 2,
+            "mean_pinball_loss": 0.20242937853107348,
+            "method": "empirical",
+            "rows": 118,
+            "strict_coverage": 0.847457627118644
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8898305084745762,
+            "horizon": 2,
+            "mean_pinball_loss": 0.12309322033898305,
+            "method": "empirical",
+            "rows": 118,
+            "strict_coverage": 0.8728813559322034
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.1875,
+            "horizon": 3,
+            "mean_pinball_loss": 0.2580208333333333,
+            "method": "empirical",
+            "rows": 96,
+            "strict_coverage": 0.16666666666666666
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5208333333333334,
+            "horizon": 3,
+            "mean_pinball_loss": 0.5822916666666667,
+            "method": "empirical",
+            "rows": 96,
+            "strict_coverage": 0.4791666666666667
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.84375,
+            "horizon": 3,
+            "mean_pinball_loss": 0.36260416666666667,
+            "method": "empirical",
+            "rows": 96,
+            "strict_coverage": 0.84375
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.875,
+            "horizon": 3,
+            "mean_pinball_loss": 0.26000000000000006,
+            "method": "empirical",
+            "rows": 96,
+            "strict_coverage": 0.8645833333333334
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8854166666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.16066666666666665,
+            "method": "empirical",
+            "rows": 96,
+            "strict_coverage": 0.875
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 164
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": -0.0841554875010012,
+          "mae": 0.5922938226793653,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 436,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5152436286676043,
+          "wape_denominator": 501.2
+        }
+      },
+      "mean4": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.2789115646258503,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1661848072562358,
+            "method": "mean4",
+            "rows": 147,
+            "strict_coverage": 0.19047619047619047
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5374149659863946,
+            "horizon": 1,
+            "mean_pinball_loss": 0.3228174603174603,
+            "method": "mean4",
+            "rows": 147,
+            "strict_coverage": 0.48299319727891155
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.7959183673469388,
+            "horizon": 1,
+            "mean_pinball_loss": 0.22841836734693877,
+            "method": "mean4",
+            "rows": 147,
+            "strict_coverage": 0.7755102040816326
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8299319727891157,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1807227891156463,
+            "method": "mean4",
+            "rows": 147,
+            "strict_coverage": 0.8299319727891157
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8503401360544217,
+            "horizon": 1,
+            "mean_pinball_loss": 0.11093537414965986,
+            "method": "mean4",
+            "rows": 147,
+            "strict_coverage": 0.8503401360544217
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.2542372881355932,
+            "horizon": 2,
+            "mean_pinball_loss": 0.2975494350282485,
+            "method": "mean4",
+            "rows": 118,
+            "strict_coverage": 0.22033898305084745
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5254237288135594,
+            "horizon": 2,
+            "mean_pinball_loss": 0.550635593220339,
+            "method": "mean4",
+            "rows": 118,
+            "strict_coverage": 0.5169491525423728
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.864406779661017,
+            "horizon": 2,
+            "mean_pinball_loss": 0.28311440677966093,
+            "method": "mean4",
+            "rows": 118,
+            "strict_coverage": 0.8389830508474576
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9067796610169492,
+            "horizon": 2,
+            "mean_pinball_loss": 0.19984463276836167,
+            "method": "mean4",
+            "rows": 118,
+            "strict_coverage": 0.8983050847457628
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9152542372881356,
+            "horizon": 2,
+            "mean_pinball_loss": 0.09852259887005652,
+            "method": "mean4",
+            "rows": 118,
+            "strict_coverage": 0.9067796610169492
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.21875,
+            "horizon": 3,
+            "mean_pinball_loss": 0.3933506944444445,
+            "method": "mean4",
+            "rows": 96,
+            "strict_coverage": 0.20833333333333334
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5625,
+            "horizon": 3,
+            "mean_pinball_loss": 0.7508246527777777,
+            "method": "mean4",
+            "rows": 96,
+            "strict_coverage": 0.5520833333333334
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8645833333333334,
+            "horizon": 3,
+            "mean_pinball_loss": 0.37101562499999996,
+            "method": "mean4",
+            "rows": 96,
+            "strict_coverage": 0.8645833333333334
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.875,
+            "horizon": 3,
+            "mean_pinball_loss": 0.26747395833333343,
+            "method": "mean4",
+            "rows": 96,
+            "strict_coverage": 0.875
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.90625,
+            "horizon": 3,
+            "mean_pinball_loss": 0.13828906250000003,
+            "method": "mean4",
+            "rows": 96,
+            "strict_coverage": 0.8958333333333334
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 164
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": 0.012538226299694184,
+          "mae": 0.6334862385321101,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 436,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5510774142059058,
+          "wape_denominator": 501.2
+        }
+      },
+      "ses": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.23809523809523808,
+            "horizon": 1,
+            "mean_pinball_loss": 0.10607905938189892,
+            "method": "ses",
+            "rows": 147,
+            "strict_coverage": 0.19047619047619047
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4897959183673469,
+            "horizon": 1,
+            "mean_pinball_loss": 0.3198170309700623,
+            "method": "ses",
+            "rows": 147,
+            "strict_coverage": 0.4897959183673469
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.7551020408163265,
+            "horizon": 1,
+            "mean_pinball_loss": 0.2939318171051282,
+            "method": "ses",
+            "rows": 147,
+            "strict_coverage": 0.7551020408163265
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.782312925170068,
+            "horizon": 1,
+            "mean_pinball_loss": 0.2418756867117447,
+            "method": "ses",
+            "rows": 147,
+            "strict_coverage": 0.782312925170068
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.8027210884353742,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1819525670780063,
+            "method": "ses",
+            "rows": 147,
+            "strict_coverage": 0.8027210884353742
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.211864406779661,
+            "horizon": 2,
+            "mean_pinball_loss": 0.18244374901302582,
+            "method": "ses",
+            "rows": 118,
+            "strict_coverage": 0.2033898305084746
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5169491525423728,
+            "horizon": 2,
+            "mean_pinball_loss": 0.5181483397180598,
+            "method": "ses",
+            "rows": 118,
+            "strict_coverage": 0.5169491525423728
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8135593220338984,
+            "horizon": 2,
+            "mean_pinball_loss": 0.3923573008012896,
+            "method": "ses",
+            "rows": 118,
+            "strict_coverage": 0.8135593220338984
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8305084745762712,
+            "horizon": 2,
+            "mean_pinball_loss": 0.31884678180311693,
+            "method": "ses",
+            "rows": 118,
+            "strict_coverage": 0.8305084745762712
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.864406779661017,
+            "horizon": 2,
+            "mean_pinball_loss": 0.2319765744304802,
+            "method": "ses",
+            "rows": 118,
+            "strict_coverage": 0.864406779661017
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.19791666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.2580149100872918,
+            "method": "ses",
+            "rows": 96,
+            "strict_coverage": 0.19791666666666666
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5416666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.692517794009331,
+            "method": "ses",
+            "rows": 96,
+            "strict_coverage": 0.5416666666666666
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8125,
+            "horizon": 3,
+            "mean_pinball_loss": 0.5297764969221501,
+            "method": "ses",
+            "rows": 96,
+            "strict_coverage": 0.8125
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8229166666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.43919585055134863,
+            "method": "ses",
+            "rows": 96,
+            "strict_coverage": 0.8229166666666666
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.84375,
+            "horizon": 3,
+            "mean_pinball_loss": 0.32540567284617633,
+            "method": "ses",
+            "rows": 96,
+            "strict_coverage": 0.84375
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 164
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": -0.12084741750803703,
+          "mae": 0.6249964459304352,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 436,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5436920399554465,
+          "wape_denominator": 501.2
+        }
+      }
+    },
+    "rows": 3600,
+    "series": 40,
+    "source_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "stores": 20,
+    "units": "Original globally normalized sales units, not physical demand"
+  },
+  "public_result_sha256": "9860cd2fd9ba595b66309887af49b84165a5485f05cad277b5d230c1664a63f4",
+  "scope": "Initial previously-unused40series/20store cohort; retained after a later reference-training-context correction",
+  "selection": "ID-only40series across20 then-unused stores, source hash verified; all later excluded from new final cohort"
+}

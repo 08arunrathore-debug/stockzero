@@ -1,0 +1,3516 @@
+{
+  "automatic_default_promotion": false,
+  "calibration": [
+    {
+      "calibration_windows": 36,
+      "first_final_origin": "2024-08-12T00:00:00+00:00",
+      "known_by": "2024-08-12T00:00:00+00:00",
+      "per_period_shift": 0.7746039145774853,
+      "regime": "stable",
+      "summary": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.2222222222222222,
+          "horizon": 1,
+          "mean_pinball_loss": 0.6349253488443438,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.2222222222222222
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 1,
+          "mean_pinball_loss": 1.5152907285674833,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.42174076766557755,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.2558014795411228,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.07811380506812579,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.2222222222222222,
+          "horizon": 2,
+          "mean_pinball_loss": 0.646123158853005,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.2222222222222222
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 2,
+          "mean_pinball_loss": 1.9735050928165114,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.7133440612853779,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.4505735508375442,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.10869646565312924,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 3,
+          "mean_pinball_loss": 1.5323526439259325,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 3,
+          "mean_pinball_loss": 2.7197326106674153,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 1.2725255474217396,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 0.7138696480487402,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.1225021461928606,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 4,
+          "mean_pinball_loss": 1.3824286722009396,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 4,
+          "mean_pinball_loss": 2.8425165631031675,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 4,
+          "mean_pinball_loss": 0.9635168116522519,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.5648927055336812,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.1575730848637641,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        }
+      ],
+      "tail_support_warning": true,
+      "variant": "raw"
+    },
+    {
+      "calibration_windows": 36,
+      "first_final_origin": "2024-08-12T00:00:00+00:00",
+      "known_by": "2024-08-12T00:00:00+00:00",
+      "per_period_shift": 0.7746039145774853,
+      "regime": "stable",
+      "summary": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.2222222222222222,
+          "horizon": 1,
+          "mean_pinball_loss": 0.7295991606260362,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.2222222222222222
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 1,
+          "mean_pinball_loss": 1.5583242793773435,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.4992011591233262,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.29453167526999713,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.08585984421390067,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.3333333333333333,
+          "horizon": 2,
+          "mean_pinball_loss": 0.8586646598186598,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.3333333333333333
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.6666666666666666,
+          "horizon": 2,
+          "mean_pinball_loss": 2.114022434735177,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.6666666666666666
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.8682648442008751,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.5280339422952928,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.12418854394467897,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 3,
+          "mean_pinball_loss": 1.558172774411849,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 3,
+          "mean_pinball_loss": 2.8488332630969957,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 1.2467054169358238,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.6713850071617233,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.14574026363018516,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 4,
+          "mean_pinball_loss": 1.4168555128488278,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 4,
+          "mean_pinball_loss": 3.014650766342608,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 1.2692090828906586,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.7198134884491787,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.18855724144686356,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        }
+      ],
+      "tail_support_warning": true,
+      "variant": "corrected"
+    },
+    {
+      "calibration_windows": 36,
+      "first_final_origin": "2024-08-12T00:00:00+00:00",
+      "known_by": "2024-08-12T00:00:00+00:00",
+      "per_period_shift": 0.511320588554355,
+      "regime": "persistent",
+      "summary": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 1,
+          "mean_pinball_loss": 0.7856926021521158,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 1,
+          "mean_pinball_loss": 2.277097501786484,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 1,
+          "mean_pinball_loss": 1.3747167360685142,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 1,
+          "mean_pinball_loss": 1.1595032109324332,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.2087108113307051,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 2,
+          "mean_pinball_loss": 2.452307203716716,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.4444444444444444,
+          "horizon": 2,
+          "mean_pinball_loss": 4.342631284399623,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.4444444444444444
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 2,
+          "mean_pinball_loss": 2.8603702444157295,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 2,
+          "mean_pinball_loss": 1.6282578277834834,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.4128150482807647,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 3,
+          "mean_pinball_loss": 3.6486346921342943,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.4444444444444444,
+          "horizon": 3,
+          "mean_pinball_loss": 6.99398976849535,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.4444444444444444
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 4.774880238693445,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 2.2865749244219855,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.5566492453407574,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 4,
+          "mean_pinball_loss": 4.487938207971345,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.4444444444444444,
+          "horizon": 4,
+          "mean_pinball_loss": 11.005977865756014,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.4444444444444444
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 4,
+          "mean_pinball_loss": 5.530258632789135,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 4,
+          "mean_pinball_loss": 3.139430081333955,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.7621989937876767,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        }
+      ],
+      "tail_support_warning": true,
+      "variant": "raw"
+    },
+    {
+      "calibration_windows": 36,
+      "first_final_origin": "2024-08-12T00:00:00+00:00",
+      "known_by": "2024-08-12T00:00:00+00:00",
+      "per_period_shift": 0.511320588554355,
+      "regime": "persistent",
+      "summary": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 1,
+          "mean_pinball_loss": 0.7913739420249418,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5555555555555556,
+          "horizon": 1,
+          "mean_pinball_loss": 2.305504201150615,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.5555555555555556
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 1,
+          "mean_pinball_loss": 1.3690353961956878,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 1,
+          "mean_pinball_loss": 1.1282558416318893,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.21382401721624864,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 2,
+          "mean_pinball_loss": 2.4636698834623685,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.4444444444444444,
+          "horizon": 2,
+          "mean_pinball_loss": 4.285817885671361,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.4444444444444444
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 2,
+          "mean_pinball_loss": 2.8490075646700768,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 2,
+          "mean_pinball_loss": 1.565763089182396,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.42304146005185184,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 3,
+          "mean_pinball_loss": 3.6656787117527725,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.6666666666666666,
+          "horizon": 3,
+          "mean_pinball_loss": 6.9315645246436395,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.6666666666666666
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 4.757836219074966,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 3,
+          "mean_pinball_loss": 2.1928328165203537,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.5719888629973882,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.1111111111111111,
+          "horizon": 4,
+          "mean_pinball_loss": 4.510663567462649,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.1111111111111111
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.6666666666666666,
+          "horizon": 4,
+          "mean_pinball_loss": 11.042567780746502,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.6666666666666666
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.8888888888888888,
+          "horizon": 4,
+          "mean_pinball_loss": 5.507533273297829,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.8888888888888888,
+          "horizon": 4,
+          "mean_pinball_loss": 3.0144406041317797,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 0.8888888888888888
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.7826518173298509,
+          "method": "adaptive",
+          "rows": 9,
+          "strict_coverage": 1.0
+        }
+      ],
+      "tail_support_warning": true,
+      "variant": "corrected"
+    }
+  ],
+  "customer_savings": "NOT_ESTABLISHED",
+  "date": "2026-12-09",
+  "fail_before_reproductions": {
+    "after": {
+      "H3_first_path_increment": [
+        1.0,
+        1.0
+      ],
+      "H3_method": "fixed_origin_multistep_residual_vectors",
+      "lookback8_first_H3_path": [
+        71.0,
+        72.0,
+        73.0
+      ],
+      "seasonal_support": 7,
+      "seasonal_uncertainty": "fixed_origin_multistep_residual_vectors"
+    },
+    "before": {
+      "H3_first_path_increment": [
+        0.5,
+        0.5
+      ],
+      "H3_method": "moving_residual_blocks_nonnegative",
+      "lookback8_first_H3_path": [
+        69.5,
+        70.0,
+        70.5
+      ],
+      "seasonal_support": 0,
+      "seasonal_uncertainty": "deterministic_no_interval_support"
+    },
+    "before_prefix_context_fix": {
+      "H3_first_path_increment": [
+        1.0,
+        1.0
+      ],
+      "H3_method": "fixed_origin_multistep_residual_vectors",
+      "lookback8_first_H3_path": [
+        69.5,
+        70.5,
+        71.5
+      ],
+      "seasonal_support": 5,
+      "seasonal_uncertainty": "fixed_origin_multistep_residual_vectors"
+    }
+  },
+  "golden_fixture": {
+    "INR_total": "6.0",
+    "base_unit_price": "0.5",
+    "purchase_cases": 1,
+    "quantity": 12,
+    "source_rows": 28
+  },
+  "native_export": {
+    "constant_boolean_rewrites": 12,
+    "engine": "LibreOffice Calc",
+    "formula_injection_executed": false,
+    "quantity_unchanged": true,
+    "sheets": 7,
+    "value_unchanged": true
+  },
+  "neural": [
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.65,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 1.0,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.24999999999999994,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.2250000000000002,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.08500000000000008,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.9500000000000001,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 2.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.24999999999999994,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.2250000000000002,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.09500000000000008,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.55,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 1.75,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.7499999999999998,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.6250000000000006,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.16500000000000015,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.65,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 2.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.9499999999999997,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.5750000000000005,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.15500000000000014,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "empirical",
+      "point": {
+        "bias": 0.17602040816326525,
+        "mae": 2.6096938775510203,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.2067084259446353,
+        "wape_denominator": 101.0
+      },
+      "regime": "stable",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.03005020599994168
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.8,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 1.5625,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.2749999999999999,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.18750000000000017,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.09000000000000008,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.3,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 3.5,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.29999999999999993,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.2250000000000002,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.06000000000000005,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.9750000000000001,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 2.25,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.9749999999999998,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.5625000000000004,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.18500000000000016,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 1.45,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 3.0,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.9499999999999997,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.5750000000000005,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.18500000000000016,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "mean4",
+      "point": {
+        "bias": -0.875,
+        "mae": 2.75,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.21782178217821782,
+        "wape_denominator": 101.0
+      },
+      "regime": "stable",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.031827107000026444
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.6614864414942527,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 1.3624308958165368,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.2897803085461793,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.22492509461726826,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.08372555955694813,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.010136116607479,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 2.592256060828511,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.36145581735482035,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.20992487627135825,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.09497003784690732,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.7054171267203443,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 2.125754919846763,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.9522273423904486,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.6298928782314022,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.16495505677036099,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.7771519273984833,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 2.908253292610624,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.9805817654372124,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.5315238376418692,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.1526846592330048,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "adaptive",
+      "point": {
+        "bias": -0.11902940397243533,
+        "mae": 2.7427475055775252,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.21724732717445744,
+        "wape_denominator": 101.0
+      },
+      "regime": "stable",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.03734778899979574
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.6883417378843222,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 1.5124978785421335,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 0.30299504130494337,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.17119481002583264,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.06155880928039556,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.0201153999060588,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 2.5808774053660866,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.09764826048433385,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.08821103502722377,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.09076185591080624,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.6920509839369582,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 2.6386006638115536,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.5589190637364103,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.3489373189171937,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.16240056642519904,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.9130896485708904,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 3.085922734410156,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.5593268554974226,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.35171224432053927,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.1238912192357133,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "tabicl_regression",
+      "point": {
+        "bias": -0.3356191561772277,
+        "mae": 2.7844063467704334,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.2205470373679551,
+        "wape_denominator": 101.0
+      },
+      "regime": "stable",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 2.8151454950002517
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 1.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 4.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 1.35,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.0,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.04500000000000004,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 2.75,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 10.0,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 6.3,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 2,
+          "mean_pinball_loss": 3.8,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 0.5,
+          "horizon": 2,
+          "mean_pinball_loss": 3.4699999999999998,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 3.8,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 14.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 10.8,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 9.975,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 6.435,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 5.1,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 20.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 20.25,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 19.949999999999996,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 11.879999999999999,
+          "method": "empirical",
+          "rows": 2,
+          "strict_coverage": 0.0
+        }
+      ],
+      "failures": [],
+      "method": "empirical",
+      "point": {
+        "bias": -9.517857142857144,
+        "mae": 9.517857142857144,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.42067876874506716,
+        "wape_denominator": 181.0
+      },
+      "regime": "level_shift",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.030530582999745093
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.7,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 1.1875,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.5374999999999999,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.30000000000000027,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.13375000000000012,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.725,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 4.125,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.6249999999999998,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.6375000000000006,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.14750000000000013,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 2.4375,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 4.375,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 1.1874999999999998,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.7562500000000006,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.18875000000000017,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 3.6,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 7.0,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.8999999999999997,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.8000000000000007,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.19000000000000017,
+          "method": "mean4",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "mean4",
+      "point": {
+        "bias": -3.75,
+        "mae": 4.25,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.1878453038674033,
+        "wape_denominator": 181.0
+      },
+      "regime": "level_shift",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.031965585000762076
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.804675125318774,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 2.127263217025919,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 0.5979274696760488,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.27929291343002416,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.11148146661489,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.881854699637463,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 5.05360608770485,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 2,
+          "mean_pinball_loss": 1.7803856279405132,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.39839627057250837,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.12548838719489927,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 2.8227555678869996,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 6.589981818472726,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 2.9910940447265846,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 1.997388791080664,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.17823258079234883,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 3.8786231448811934,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 8.330157016694525,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 5.481871135432471,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 3.824896637723081,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 4,
+          "mean_pinball_loss": 0.14597677438979842,
+          "method": "adaptive",
+          "rows": 2,
+          "strict_coverage": 1.0
+        }
+      ],
+      "failures": [],
+      "method": "adaptive",
+      "point": {
+        "bias": -4.603126036766977,
+        "mae": 5.72146321197452,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.25288235191047603,
+        "wape_denominator": 181.0
+      },
+      "regime": "level_shift",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 0.03785700700063899
+    },
+    {
+      "cumulative": [
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.6712312118679871,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 2.5264817593144437,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 1,
+          "mean_pinball_loss": 1.041390548967848,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.12766429115744204,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 1,
+          "mean_pinball_loss": 0.08006971521315237,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 1.4885884640263574,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 2,
+          "mean_pinball_loss": 4.613991223908717,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 2,
+          "mean_pinball_loss": 3.57201076582366,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 2,
+          "mean_pinball_loss": 0.7988896833525738,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 2,
+          "mean_pinball_loss": 0.07125265383252916,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 3,
+          "mean_pinball_loss": 2.008352621708041,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 6.849489445779836,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 4.9278452480540516,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 3,
+          "mean_pinball_loss": 4.669311289615878,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 1.0,
+          "horizon": 3,
+          "mean_pinball_loss": 0.06307438233319458,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 1.0
+        },
+        {
+          "alpha": 0.1,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 2.7496464955261333,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.5,
+          "coverage": 0.0,
+          "horizon": 4,
+          "mean_pinball_loss": 9.114853288613114,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.0
+        },
+        {
+          "alpha": 0.9,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 8.013595360868107,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.95,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 6.4961563323837455,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        },
+        {
+          "alpha": 0.99,
+          "coverage": 0.5,
+          "horizon": 4,
+          "mean_pinball_loss": 4.321470406086612,
+          "method": "tabicl_regression",
+          "rows": 2,
+          "strict_coverage": 0.5
+        }
+      ],
+      "failures": [],
+      "method": "tabicl_regression",
+      "point": {
+        "bias": -4.576590206044225,
+        "mae": 5.889148230592792,
+        "mase": null,
+        "mase_rows": 0,
+        "rows": 8,
+        "undefined": [
+          "MASE_SCALE_NOT_SUPPLIED"
+        ],
+        "wape": 0.2602938444460902,
+        "wape_denominator": 181.0
+      },
+      "regime": "level_shift",
+      "scope": "Only2 origins/8 point labels per regime; real CPU checkpoint diagnostic, not superiority/calibration proof",
+      "seconds": 1.6177125160002106
+    }
+  ],
+  "objectives_and_eta_assumptions": [
+    {
+      "assumed_cost": 102.5,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "cycle_service",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 76.2,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 0.9696969696969697,
+      "method": "mean4",
+      "objective": "fill_rate",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 74.5,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "expected_cost",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 94.5,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "adaptive",
+      "objective": "cycle_service",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 76.2,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 0.9696969696969697,
+      "method": "adaptive",
+      "objective": "fill_rate",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 82.3,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 0.9797979797979798,
+      "method": "adaptive",
+      "objective": "expected_cost",
+      "regime": "stable"
+    },
+    {
+      "assumed_cost": 283.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "cycle_service",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 251.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "fill_rate",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 251.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "expected_cost",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 291.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "adaptive",
+      "objective": "cycle_service",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 243.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "adaptive",
+      "objective": "fill_rate",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 283.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "adaptive",
+      "objective": "expected_cost",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 243.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "mean4",
+      "objective": "cycle_service_explicit_ETA_delays",
+      "regime": "dependent_lead"
+    },
+    {
+      "assumed_cost": 251.8,
+      "blocked_decisions": 0,
+      "conservation": true,
+      "fill_rate": 1.0,
+      "method": "adaptive",
+      "objective": "cycle_service_explicit_ETA_delays",
+      "regime": "dependent_lead"
+    }
+  ],
+  "policy": {
+    "all_conserved_and_causal": true,
+    "runs": 72,
+    "scope": "Same cycle-service objective/rules/true demand for both baseline and adaptive; synthetic assumed costs, no verified savings",
+    "summary": [
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9895287958115183,
+        "mean_assumed_USD_cost": 164.75,
+        "method": "empirical",
+        "regime": "stable",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.981675392670157,
+        "mean_assumed_USD_cost": 210.34999999999997,
+        "method": "mean4",
+        "regime": "stable",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9921465968586387,
+        "mean_assumed_USD_cost": 208.8,
+        "method": "adaptive",
+        "regime": "stable",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9870633893919794,
+        "mean_assumed_USD_cost": 335.92499999999995,
+        "method": "empirical",
+        "regime": "seasonal",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9909443725743855,
+        "mean_assumed_USD_cost": 391.5,
+        "method": "mean4",
+        "regime": "seasonal",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9922380336351876,
+        "mean_assumed_USD_cost": 339.025,
+        "method": "adaptive",
+        "regime": "seasonal",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.823170731707317,
+        "mean_assumed_USD_cost": 342.975,
+        "method": "empirical",
+        "regime": "intermittent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9146341463414634,
+        "mean_assumed_USD_cost": 459.85,
+        "method": "mean4",
+        "regime": "intermittent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9146341463414634,
+        "mean_assumed_USD_cost": 454.85,
+        "method": "adaptive",
+        "regime": "intermittent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.6412614980289093,
+        "mean_assumed_USD_cost": 1253.0,
+        "method": "empirical",
+        "regime": "level_shift",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.7463863337713534,
+        "mean_assumed_USD_cost": 903.5,
+        "method": "mean4",
+        "regime": "level_shift",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9408672798948752,
+        "mean_assumed_USD_cost": 370.40000000000003,
+        "method": "adaptive",
+        "regime": "level_shift",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9365671641791045,
+        "mean_assumed_USD_cost": 499.20000000000005,
+        "method": "empirical",
+        "regime": "persistent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.75,
+        "mean_assumed_USD_cost": 942.45,
+        "method": "mean4",
+        "regime": "persistent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9029850746268657,
+        "mean_assumed_USD_cost": 603.05,
+        "method": "adaptive",
+        "regime": "persistent",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9610705596107056,
+        "mean_assumed_USD_cost": 705.075,
+        "method": "empirical",
+        "regime": "dependent_lead",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9124087591240876,
+        "mean_assumed_USD_cost": 659.575,
+        "method": "mean4",
+        "regime": "dependent_lead",
+        "replicates": 4
+      },
+      {
+        "blocked_decisions": 0,
+        "fill_rate": 0.9416058394160584,
+        "mean_assumed_USD_cost": 540.625,
+        "method": "adaptive",
+        "regime": "dependent_lead",
+        "replicates": 4
+      }
+    ]
+  },
+  "previous_public_cohort": {
+    "adaptive_source_unchanged": true,
+    "record": "initial_public.json",
+    "sha256": "1fb4879f2bc8cb84bcd20df9c4b10f9cf6f6e24a876418bf0177ce0c72ed2719"
+  },
+  "protocol": {
+    "calibration": "Separate synthetic partition, H4 disjoint origins96..236 step4; final240..272 step4; alpha0.9, no final refit",
+    "checkpoint_sha256": "0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a",
+    "config": {
+      "lookback": 52,
+      "n_paths": 64,
+      "season_period": 13,
+      "seed": 193740
+    },
+    "implementation": {
+      "code_sha256": {
+        "currencies.py": "4e0f26ffbee788f6157c90cffefd05980f125ae32c23c22cf5164599d3d65dfc",
+        "stockzero/__init__.py": "355eb1e3caeb25d6beda98fac10e2f6f2a28dacd43f11fad28b45797d4256129",
+        "stockzero/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+        "stockzero/backup.py": "4368d722680ce5ce6ccd1e9f60bdcc8d490141f3ae3b255f05b19f30591c0a9f",
+        "stockzero/cli.py": "dec9849cd71e99412efd9a8644f13db358d04965580e449f9094209a10a04866",
+        "stockzero/domain/__init__.py": "7fdc78c640d462c4a22387c7a1c71ec891308aafebd14f91984703bdc7214ced",
+        "stockzero/domain/contracts.py": "c36c2c60e807d1c87d472d5397e439a464fc43f48ed8f7a4c48ecb953d08c49d",
+        "stockzero/domain/schemas.py": "fa0c0dde4c615f4eba1236a121da3a56784354b7544a0c9f2edf2bf4cb4ecd09",
+        "stockzero/evaluation.py": "f280e3ffa4ac2257ff073659b2c43dfd8471b2398baa693e64d8c03d8f534947",
+        "stockzero/forecasting/__init__.py": "971f348f7316e04d95b656680dfcde96bb8ad343751baa059e4fb80d6f77a398",
+        "stockzero/forecasting/adaptive.py": "69ef20ddae94e5891e3d69d73274aff14f5310e566f51323d59e388406dc20d8",
+        "stockzero/forecasting/baselines.py": "53e100f72f0303cc01c8e4e09aafd050fb1e10b92d6ca13a931eb22e5b169c8a",
+        "stockzero/forecasting/calibration.py": "eaac116368f27eebb9e2bd3bb9623dc22c7e1bf1fb338fc63f86a1b474b55d5a",
+        "stockzero/forecasting/interface.py": "3569e76858e0918f1924fe85a965a280426f540133d85ba268c8a7911b7b1a62",
+        "stockzero/forecasting/neural.py": "847788db490be12017c893ada6c19d4b07668374c7d7c20184deec19705c9aeb",
+        "stockzero/forecasting/transforms.py": "7682a080dff378c3cc16ebf775a6bc99db69f8e40a982dc0ec3f80c68be1ece5",
+        "stockzero/ingestion/__init__.py": "72d5d45dc47835d1b9614ca052349aaa31fc45af4384a8c7cf179c6a524f7482",
+        "stockzero/ingestion/pipeline.py": "5b2557361bd2cff4f751eb5759cf9482863c016ff142daece08674f4f41dace2",
+        "stockzero/ingestion/profiles.py": "616ac48deba864ebfa331f994dafd249ae4ae838b9ae0f4c3a92baa44d711663",
+        "stockzero/ingestion/readers.py": "41dab621dac4c01a98c89082fbd3afaac1fbb33cfa29c9f2dc50ea2d9401d5c9",
+        "stockzero/ingestion/validation.py": "b2fa56ecbe28bf657c8a9989511f18025b5e6eae4c27aedaf2822f3a38e9ae2f",
+        "stockzero/jobs.py": "4ea3da52d5c30e0143d1a123f3c646e0ab5559d07f7d4474bd7bbe509bbf173f",
+        "stockzero/legacy.py": "f05596b051355a0b9193f732274f533a2db7015a6e352189c131f5ba0fd07b09",
+        "stockzero/manifest.py": "3af9e6f234d8c38799de19b260e12cd6313fc5f702c2e58163c4301fe7f38d4b",
+        "stockzero/monitoring.py": "770f419d470aa4c713b218b308fc27b4c75ed0d1aee646cd8eb495f6c2ac1ba2",
+        "stockzero/offline.py": "43322c8e0da63ab26d0fa884f0ba43376fc9f3edd4f4bffc2b58f1f21af47be6",
+        "stockzero/replenishment/__init__.py": "c75f48244b013a0ad3450c40db4f74aca63403fc37a4e863ab88ecf06da64e65",
+        "stockzero/replenishment/constraints.py": "9f38236ccc0b7a9be4490ad5c93b6455f6a5bf920a7f05f014a64bb7d54057f5",
+        "stockzero/replenishment/lead_time.py": "db32c62a347457b5b60316396147a2df060bc3edcb07ee85b1674dbc98b5af44",
+        "stockzero/replenishment/optimizer.py": "74a560a4f072935ab9532901afb0ad4302a1293c18c104727f6c964d234d3a68",
+        "stockzero/replenishment/policy.py": "86880e4ef414e7f2e7231bac144c75d9a035d0f2eb0731a3932d550fe3d0e2e3",
+        "stockzero/replenishment/projection.py": "5ec1d285f27324826acf28131b8dec204e7d6f51f64fc0b4854d29d6af8c5d02",
+        "stockzero/replenishment/scenarios.py": "50f76338c8a71cea245a4b857dcb0442a8823f116f08714dc15f71e7a9046dd0",
+        "stockzero/reporting.py": "5125404dfd8a8c14c87844889791a61fd4c01d35f672b331df2991615b4dfc3a",
+        "stockzero/simulation.py": "a96e21b29e9f56291b498b043a85f1171e30b06cad2607a0e6c3468ad9d90a17",
+        "stockzero/storage.py": "16a99f3bc21542f1b44070409f6c63cad0139982fb403395994293ee24513853",
+        "stockzero/templates.py": "09b915ddf3ae403c560144dd0d3e8d88de07b679fc31af5e3d609fca7b17e902",
+        "stockzero/ui.py": "db391a06d90e5bfd1d5a00e91f0516b9fff30b037ce591b42f00bc5d6266b66d",
+        "stockzero/worker.py": "482e93dc09b09d9fb66e0baf2dd6a8e7775f3128c3f5ca6d29a453c3c7ee3262"
+      },
+      "packages": {
+        "defusedxml": "0.7.1",
+        "numpy": "2.5.5",
+        "openpyxl": "3.1.5",
+        "pandas": "3.1.1",
+        "scipy": "1.18.1",
+        "streamlit": "1.67.0",
+        "tabicl": "2.2.0",
+        "torch": "2.15.0+cpu",
+        "xlrd": "2.0.2"
+      }
+    },
+    "interpretation": "Previously exposed regime designs are development stresses with independent new seed. New stores are a fresh public comparison, not independent latent-demand/service evidence. No automatic default promotion.",
+    "methods": [
+      "empirical",
+      "mean4",
+      "adaptive"
+    ],
+    "neural": "Explicit offline CPU TabICLRegressor, estimators1/cachefalse/maxtrain128; stable and level_shift at156,160. Diagnostic small sample, not promotion.",
+    "policy_replicates": 4,
+    "policy_weeks": 16,
+    "public_excluded_stores": [
+      0,
+      1,
+      2,
+      8,
+      12,
+      18,
+      19,
+      24,
+      29,
+      34,
+      35,
+      41,
+      46,
+      53,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "public_origins": [
+      75,
+      78,
+      81,
+      84,
+      87
+    ],
+    "public_selection": "First2 product pairs at first20 distinct stores not in exposed-store exclusion list; IDs only, before outcomes",
+    "public_source_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "regimes": [
+      "stable",
+      "seasonal",
+      "intermittent",
+      "level_shift",
+      "persistent",
+      "dependent_lead"
+    ],
+    "schema_version": "1.0",
+    "script_sha256": "aeb35ef29d1a76cd9556b18de3f1d1294a37451099b78801b84e5d035ea07297",
+    "seed": 969120973
+  },
+  "protocol_sha256": "c23c92aeb9948ec7dde39aac43ba88fc4992fcc63bf76e9b2e895b094ce112f4",
+  "public": {
+    "masked_days": 1178,
+    "methods": {
+      "adaptive": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.2670807453416149,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1702381046671042,
+            "method": "adaptive",
+            "rows": 161,
+            "strict_coverage": 0.19254658385093168
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5279503105590062,
+            "horizon": 1,
+            "mean_pinball_loss": 0.3420764322690759,
+            "method": "adaptive",
+            "rows": 161,
+            "strict_coverage": 0.4968944099378882
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8819875776397516,
+            "horizon": 1,
+            "mean_pinball_loss": 0.18096285977037427,
+            "method": "adaptive",
+            "rows": 161,
+            "strict_coverage": 0.8757763975155279
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.937888198757764,
+            "horizon": 1,
+            "mean_pinball_loss": 0.114874524195836,
+            "method": "adaptive",
+            "rows": 161,
+            "strict_coverage": 0.9316770186335404
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9503105590062112,
+            "horizon": 1,
+            "mean_pinball_loss": 0.04221949622027412,
+            "method": "adaptive",
+            "rows": 161,
+            "strict_coverage": 0.9440993788819876
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.22695035460992907,
+            "horizon": 2,
+            "mean_pinball_loss": 0.31632366014485114,
+            "method": "adaptive",
+            "rows": 141,
+            "strict_coverage": 0.2198581560283688
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5886524822695035,
+            "horizon": 2,
+            "mean_pinball_loss": 0.647853273841714,
+            "method": "adaptive",
+            "rows": 141,
+            "strict_coverage": 0.5886524822695035
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.900709219858156,
+            "horizon": 2,
+            "mean_pinball_loss": 0.2859357274980593,
+            "method": "adaptive",
+            "rows": 141,
+            "strict_coverage": 0.900709219858156
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9432624113475178,
+            "horizon": 2,
+            "mean_pinball_loss": 0.16571470788403325,
+            "method": "adaptive",
+            "rows": 141,
+            "strict_coverage": 0.9432624113475178
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9787234042553191,
+            "horizon": 2,
+            "mean_pinball_loss": 0.04521784913821527,
+            "method": "adaptive",
+            "rows": 141,
+            "strict_coverage": 0.9787234042553191
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.18333333333333332,
+            "horizon": 3,
+            "mean_pinball_loss": 0.4173283655163391,
+            "method": "adaptive",
+            "rows": 120,
+            "strict_coverage": 0.18333333333333332
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5583333333333333,
+            "horizon": 3,
+            "mean_pinball_loss": 0.8605261288367168,
+            "method": "adaptive",
+            "rows": 120,
+            "strict_coverage": 0.5583333333333333
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8666666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.3890968331506903,
+            "method": "adaptive",
+            "rows": 120,
+            "strict_coverage": 0.8666666666666667
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9,
+            "horizon": 3,
+            "mean_pinball_loss": 0.22158178113114635,
+            "method": "adaptive",
+            "rows": 120,
+            "strict_coverage": 0.9
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.925,
+            "horizon": 3,
+            "mean_pinball_loss": 0.07472271679632672,
+            "method": "adaptive",
+            "rows": 120,
+            "strict_coverage": 0.925
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 120
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": 0.28629411561687557,
+          "mae": 0.779866820946497,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 480,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.6990402876831345,
+          "wape_denominator": 535.5
+        }
+      },
+      "empirical": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.11801242236024845,
+            "horizon": 1,
+            "mean_pinball_loss": 0.07664596273291925,
+            "method": "empirical",
+            "rows": 161,
+            "strict_coverage": 0.049689440993788817
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4906832298136646,
+            "horizon": 1,
+            "mean_pinball_loss": 0.2375776397515528,
+            "method": "empirical",
+            "rows": 161,
+            "strict_coverage": 0.391304347826087
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8695652173913043,
+            "horizon": 1,
+            "mean_pinball_loss": 0.20956521739130435,
+            "method": "empirical",
+            "rows": 161,
+            "strict_coverage": 0.8385093167701864
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8944099378881988,
+            "horizon": 1,
+            "mean_pinball_loss": 0.15291925465838516,
+            "method": "empirical",
+            "rows": 161,
+            "strict_coverage": 0.8819875776397516
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9192546583850931,
+            "horizon": 1,
+            "mean_pinball_loss": 0.08201242236024844,
+            "method": "empirical",
+            "rows": 161,
+            "strict_coverage": 0.9130434782608695
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.11347517730496454,
+            "horizon": 2,
+            "mean_pinball_loss": 0.1378723404255319,
+            "method": "empirical",
+            "rows": 141,
+            "strict_coverage": 0.06382978723404255
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4326241134751773,
+            "horizon": 2,
+            "mean_pinball_loss": 0.43652482269503545,
+            "method": "empirical",
+            "rows": 141,
+            "strict_coverage": 0.3829787234042553
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8368794326241135,
+            "horizon": 2,
+            "mean_pinball_loss": 0.30177304964539003,
+            "method": "empirical",
+            "rows": 141,
+            "strict_coverage": 0.8226950354609929
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.900709219858156,
+            "horizon": 2,
+            "mean_pinball_loss": 0.21670212765957453,
+            "method": "empirical",
+            "rows": 141,
+            "strict_coverage": 0.900709219858156
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9219858156028369,
+            "horizon": 2,
+            "mean_pinball_loss": 0.13525531914893615,
+            "method": "empirical",
+            "rows": 141,
+            "strict_coverage": 0.9219858156028369
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.15,
+            "horizon": 3,
+            "mean_pinball_loss": 0.22233333333333333,
+            "method": "empirical",
+            "rows": 120,
+            "strict_coverage": 0.125
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.4166666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.6833333333333333,
+            "method": "empirical",
+            "rows": 120,
+            "strict_coverage": 0.39166666666666666
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.825,
+            "horizon": 3,
+            "mean_pinball_loss": 0.3364166666666667,
+            "method": "empirical",
+            "rows": 120,
+            "strict_coverage": 0.825
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8833333333333333,
+            "horizon": 3,
+            "mean_pinball_loss": 0.23570833333333338,
+            "method": "empirical",
+            "rows": 120,
+            "strict_coverage": 0.875
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.925,
+            "horizon": 3,
+            "mean_pinball_loss": 0.14835833333333334,
+            "method": "empirical",
+            "rows": 120,
+            "strict_coverage": 0.9166666666666666
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 120
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": -0.09111705339893013,
+          "mae": 0.5833204384511288,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 480,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5228642585556337,
+          "wape_denominator": 535.5
+        }
+      },
+      "mean4": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.20496894409937888,
+            "horizon": 1,
+            "mean_pinball_loss": 0.15643374741200827,
+            "method": "mean4",
+            "rows": 161,
+            "strict_coverage": 0.13043478260869565
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5341614906832298,
+            "horizon": 1,
+            "mean_pinball_loss": 0.28731884057971013,
+            "method": "mean4",
+            "rows": 161,
+            "strict_coverage": 0.5031055900621118
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8757763975155279,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1913095238095238,
+            "method": "mean4",
+            "rows": 161,
+            "strict_coverage": 0.8695652173913043
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9316770186335404,
+            "horizon": 1,
+            "mean_pinball_loss": 0.12844979296066258,
+            "method": "mean4",
+            "rows": 161,
+            "strict_coverage": 0.9192546583850931
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9440993788819876,
+            "horizon": 1,
+            "mean_pinball_loss": 0.05264182194616979,
+            "method": "mean4",
+            "rows": 161,
+            "strict_coverage": 0.937888198757764
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.1702127659574468,
+            "horizon": 2,
+            "mean_pinball_loss": 0.28319739952718676,
+            "method": "mean4",
+            "rows": 141,
+            "strict_coverage": 0.15602836879432624
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5319148936170213,
+            "horizon": 2,
+            "mean_pinball_loss": 0.5338652482269504,
+            "method": "mean4",
+            "rows": 141,
+            "strict_coverage": 0.5177304964539007
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8794326241134752,
+            "horizon": 2,
+            "mean_pinball_loss": 0.27745271867612287,
+            "method": "mean4",
+            "rows": 141,
+            "strict_coverage": 0.8581560283687943
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9361702127659575,
+            "horizon": 2,
+            "mean_pinball_loss": 0.1735017730496455,
+            "method": "mean4",
+            "rows": 141,
+            "strict_coverage": 0.9361702127659575
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9361702127659575,
+            "horizon": 2,
+            "mean_pinball_loss": 0.06771453900709222,
+            "method": "mean4",
+            "rows": 141,
+            "strict_coverage": 0.9361702127659575
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.175,
+            "horizon": 3,
+            "mean_pinball_loss": 0.4113680555555556,
+            "method": "mean4",
+            "rows": 120,
+            "strict_coverage": 0.175
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5666666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.7525347222222221,
+            "method": "mean4",
+            "rows": 120,
+            "strict_coverage": 0.5583333333333333
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8416666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.38140277777777776,
+            "method": "mean4",
+            "rows": 120,
+            "strict_coverage": 0.8416666666666667
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8833333333333333,
+            "horizon": 3,
+            "mean_pinball_loss": 0.25452777777777785,
+            "method": "mean4",
+            "rows": 120,
+            "strict_coverage": 0.8833333333333333
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9166666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.11647291666666668,
+            "method": "mean4",
+            "rows": 120,
+            "strict_coverage": 0.9166666666666666
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 120
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": 0.03461805555555554,
+          "mae": 0.6307986111111111,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 480,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5654217242452536,
+          "wape_denominator": 535.5
+        }
+      },
+      "ses": {
+        "cumulative": [
+          {
+            "alpha": 0.1,
+            "coverage": 0.18633540372670807,
+            "horizon": 1,
+            "mean_pinball_loss": 0.10860731642729272,
+            "method": "ses",
+            "rows": 161,
+            "strict_coverage": 0.12422360248447205
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5341614906832298,
+            "horizon": 1,
+            "mean_pinball_loss": 0.26172990490708803,
+            "method": "ses",
+            "rows": 161,
+            "strict_coverage": 0.5341614906832298
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8881987577639752,
+            "horizon": 1,
+            "mean_pinball_loss": 0.212125067394005,
+            "method": "ses",
+            "rows": 161,
+            "strict_coverage": 0.8881987577639752
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9192546583850931,
+            "horizon": 1,
+            "mean_pinball_loss": 0.1580023063537392,
+            "method": "ses",
+            "rows": 161,
+            "strict_coverage": 0.9192546583850931
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9316770186335404,
+            "horizon": 1,
+            "mean_pinball_loss": 0.0838744941201085,
+            "method": "ses",
+            "rows": 161,
+            "strict_coverage": 0.9316770186335404
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.24113475177304963,
+            "horizon": 2,
+            "mean_pinball_loss": 0.19015940882305446,
+            "method": "ses",
+            "rows": 141,
+            "strict_coverage": 0.23404255319148937
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5815602836879432,
+            "horizon": 2,
+            "mean_pinball_loss": 0.4713972781517478,
+            "method": "ses",
+            "rows": 141,
+            "strict_coverage": 0.5815602836879432
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.8865248226950354,
+            "horizon": 2,
+            "mean_pinball_loss": 0.30452300170491436,
+            "method": "ses",
+            "rows": 141,
+            "strict_coverage": 0.8865248226950354
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.9148936170212766,
+            "horizon": 2,
+            "mean_pinball_loss": 0.21309369976001535,
+            "method": "ses",
+            "rows": 141,
+            "strict_coverage": 0.9148936170212766
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9432624113475178,
+            "horizon": 2,
+            "mean_pinball_loss": 0.12440967212511993,
+            "method": "ses",
+            "rows": 141,
+            "strict_coverage": 0.9432624113475178
+          },
+          {
+            "alpha": 0.1,
+            "coverage": 0.225,
+            "horizon": 3,
+            "mean_pinball_loss": 0.31482437386931983,
+            "method": "ses",
+            "rows": 120,
+            "strict_coverage": 0.225
+          },
+          {
+            "alpha": 0.5,
+            "coverage": 0.5166666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.7279870316368188,
+            "method": "ses",
+            "rows": 120,
+            "strict_coverage": 0.5166666666666667
+          },
+          {
+            "alpha": 0.9,
+            "coverage": 0.85,
+            "horizon": 3,
+            "mean_pinball_loss": 0.3930685794383644,
+            "method": "ses",
+            "rows": 120,
+            "strict_coverage": 0.85
+          },
+          {
+            "alpha": 0.95,
+            "coverage": 0.8916666666666667,
+            "horizon": 3,
+            "mean_pinball_loss": 0.29420884300936706,
+            "method": "ses",
+            "rows": 120,
+            "strict_coverage": 0.8916666666666667
+          },
+          {
+            "alpha": 0.99,
+            "coverage": 0.9166666666666666,
+            "horizon": 3,
+            "mean_pinball_loss": 0.20025631242073946,
+            "method": "ses",
+            "rows": 120,
+            "strict_coverage": 0.9166666666666666
+          }
+        ],
+        "excluded": {
+          "censored_cumulative_label": 120
+        },
+        "failed_origins": 0,
+        "point": {
+          "bias": -0.06417777773972383,
+          "mae": 0.584814021972534,
+          "mase": null,
+          "mase_rows": 0,
+          "rows": 480,
+          "undefined": [
+            "MASE_SCALE_NOT_SUPPLIED"
+          ],
+          "wape": 0.5242030449053526,
+          "wape_denominator": 535.5
+        }
+      }
+    },
+    "rows": 3600,
+    "series": 40,
+    "source_sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "stores": 20,
+    "units": "Original globally normalized sales units, not physical demand"
+  },
+  "regression": {
+    "empirical_input_hashes_quantities_calibration_unchanged": true,
+    "scope": "Exposed regression data. Statistical reference uncertainty intentionally changed and is compared separately.",
+    "workbooks": 22
+  },
+  "remaining_failures": [
+    "Adaptive has worse public observed-sales MAE and positive bias; remains opt-in",
+    "Public H3P90 coverage remains below nominal for all compared methods",
+    "Adaptive costs exceed empirical on stable/seasonal/intermittent/persistent synthetic regimes",
+    "Only9 final H4 targets per calibration generator; not a service or extreme-tail guarantee",
+    "Small TabICL diagnostic has8 point labels per regime and does not establish superiority"
+  ],
+  "resource_scope": "Concurrent local validation; process peak not total system memory or isolated performance guarantee",
+  "run": {
+    "peak_rss_mib": 689.4765625,
+    "protocol_sha256": "c23c92aeb9948ec7dde39aac43ba88fc4992fcc63bf76e9b2e895b094ce112f4",
+    "seconds": 89.93084063900005,
+    "stages": {
+      "calibration": {
+        "seconds": 3.2981928429999243,
+        "sha256": "10667f6e3ac94e70aee9d8166d0f2fea21ac090d219f78cb396078877b90412e"
+      },
+      "neural": {
+        "seconds": 4.650166626999635,
+        "sha256": "70b5c03f11743ea3eb3dcff7554d19f612bda0ec2a7abab49e55d6a381ec4bb2"
+      },
+      "objectives": {
+        "seconds": 5.4142347119995975,
+        "sha256": "c3467d00f80fd61c884b4357dda77607598d3506cd21389a74e23d8006a48940"
+      },
+      "policy": {
+        "seconds": 68.41340252400005,
+        "sha256": "c22da7b017dffb612c1f776f546b640b1183050d2523853db8ea75fa74f653c6"
+      },
+      "public": {
+        "seconds": 8.110113193999496,
+        "sha256": "2e91dcfa53aae0d7e0ea8148fc99b1336caf5096765893d6488146d981c59d3c"
+      }
+    }
+  },
+  "tests": {
+    "passed": 353,
+    "seconds": 71.602,
+    "skipped": 0
+  }
+}
