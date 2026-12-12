@@ -41,6 +41,7 @@ def _main(argv=None):
     p.add_argument('--fallback-method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal'])
     p=sub.add_parser('plan');p.add_argument('dataset');p.add_argument('--forecast',required=True);p.add_argument('--policy',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('evaluate');p.add_argument('dataset');p.add_argument('--origins',required=True);p.add_argument('--horizon',type=int,default=4);p.add_argument('--config');p.add_argument('--partition',choices=['development','calibration','validation','final_test'],default='development');p.add_argument('--output',required=True)
+    p=sub.add_parser('uncertainty-report');p.add_argument('evaluation');p.add_argument('--output',required=True)
     p=sub.add_parser('calibrate-cumulative');p.add_argument('evaluation');p.add_argument('--alpha',type=float,default=.9);p.add_argument('--min-rows',type=int,default=20);p.add_argument('--output',required=True)
     p=sub.add_parser('backtest');p.add_argument('dataset');p.add_argument('--actuals',required=True);p.add_argument('--policy',required=True);p.add_argument('--config',required=True);p.add_argument('--output',required=True)
     p.add_argument('--mode',choices=['counterfactual','historical_replay'])
@@ -71,6 +72,9 @@ def _main(argv=None):
         elif command=='evaluate':
             from stockzero.evaluation import evaluate_forecasts
             value=evaluate_forecasts(CanonicalDataset.from_dict(read_json(args.dataset)),read_json(args.origins),args.horizon,_json_option(args.config),partition=args.partition)
+        elif command=='uncertainty-report':
+            from stockzero.forecasting.evidence import coverage_evidence
+            value=coverage_evidence(read_json(args.evaluation))
         elif command=='calibrate-cumulative':
             from stockzero.forecasting.calibration import fit_cumulative_adjustment
             value=fit_cumulative_adjustment(read_json(args.evaluation),alpha=args.alpha,min_rows=args.min_rows)
