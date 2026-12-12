@@ -1,0 +1,292 @@
+{
+  "observed_at": "2026-12-12",
+  "open_pull_requests": [],
+  "runs": [
+    {
+      "id": 48344800022,
+      "head_sha": "2dc4980987600f1d82e180b16f7c50e9249e2c5c",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48344800022",
+      "event": "push",
+      "created_at": "2026-12-09T16:06:33Z",
+      "updated_at": "2026-12-09T16:21:35Z"
+    },
+    {
+      "id": 48342737445,
+      "head_sha": "7b48e7dfe4ae515eb0e2d5c499dc1d7db41771a2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48342737445",
+      "event": "push",
+      "created_at": "2026-12-09T15:56:52Z",
+      "updated_at": "2026-12-09T16:00:04Z"
+    },
+    {
+      "id": 48214016013,
+      "head_sha": "fd3ec6b9d71b2871bd07a15e8045421f78b1c1d3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48214016013",
+      "event": "push",
+      "created_at": "2026-12-09T02:33:14Z",
+      "updated_at": "2026-12-09T02:36:15Z"
+    },
+    {
+      "id": 48213231524,
+      "head_sha": "5a9f1b3cb6340e50655ad7180b3323a54c0e6787",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48213231524",
+      "event": "push",
+      "created_at": "2026-12-09T02:27:28Z",
+      "updated_at": "2026-12-09T02:30:28Z"
+    },
+    {
+      "id": 48078127383,
+      "head_sha": "d63e49b2a7fe19fc639d4abf3c494d675bc44a07",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48078127383",
+      "event": "push",
+      "created_at": "2026-12-08T14:09:37Z",
+      "updated_at": "2026-12-08T14:13:20Z"
+    }
+  ],
+  "latest_jobs": [
+    {
+      "id": 148448804822,
+      "name": "linux",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48344800022,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run python -m pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run python -m compileall -q stockzero",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run python tools/check_source_safety.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run python -m unittest discover -s tests -q",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run git diff --check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run sudo apt-get update && sudo apt-get install -y libreoffice-calc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Run python tools/validate_phase2_release.py --fixture-only --output output/ci_phase2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Run python tools/smoke_platform.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Run python tools/audit_dependencies.py --lock requirements-lock.txt --output output/ci_phase2/security.json",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        }
+      ]
+    },
+    {
+      "id": 148448805520,
+      "name": "desktop (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48344800022,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Prepare platform-specific pinned requirements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run python -m pip install -r ci-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run python -m compileall -q stockzero",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run python tools/check_source_safety.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run python -m unittest discover -s tests -q",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run python tools/smoke_platform.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Run python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Run git diff --check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    },
+    {
+      "id": 148448805572,
+      "name": "desktop (macos-latest)",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_id": 48344800022,
+      "logs_url": null,
+      "steps": null
+    }
+  ],
+  "cancellation_cause": "Unavailable: cancelled macOS job has no steps and its log returned BlobNotFound; workflow has no concurrency setting. No application failure inferred."
+}
