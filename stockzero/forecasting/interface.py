@@ -13,6 +13,7 @@ from .baselines import block_paths,select_prior,point_forecast
 from .neural import NEURAL_METHODS,IneligibleForecast,neural_forecast
 from .calibration import adjust_paths
 from .adaptive import adaptive_paths
+from .diagnostics import demand_profile
 from stockzero.manifest import runtime_manifest
 
 
@@ -52,7 +53,7 @@ def forecast(history,horizon,config=None,as_of=None):
     keys=sorted(keys)
     if len(keys)>int(config.get('max_series',1000)):raise ValueError('SERIES_RESOURCE_LIMIT')
     requested_method=config.get('method','empirical')
-    if requested_method not in (*NEURAL_METHODS,'last','mean4','ses','sba','tsb','seasonal','empirical','adaptive','auto'):
+    if requested_method not in (*NEURAL_METHODS,'last','mean4','ses','sba','tsb','seasonal','empirical','adaptive','auto','holt','damped','ensemble'):
         raise ValueError('UNKNOWN_FORECAST_METHOD: '+str(requested_method))
     if requested_method in NEURAL_METHODS and len(keys)>int(config.get('max_neural_series',40)):
         raise ValueError('NEURAL_SERIES_RESOURCE_LIMIT: use bounded explicitly selected cohorts')
@@ -117,7 +118,9 @@ def forecast(history,horizon,config=None,as_of=None):
             season=quanta(config.get('season_period',{'W':52,'D':7,'MS':12}[frequency]),'season_period',positive=True)
             if season>1000 or not 1<=int(config.get('lookback',52))<=1000:raise ValueError('HISTORY_WINDOW_RESOURCE_LIMIT')
             if method=='auto':
-                method,validation=select_prior(values,['empirical','mean4','last','ses','sba','tsb','seasonal'],
+                candidates=config.get('selection_methods',['empirical','mean4','last','ses','sba','tsb','seasonal'])
+                if not isinstance(candidates,list) or not candidates or len(set(candidates))!=len(candidates) or any(m not in ('empirical','mean4','last','ses','sba','tsb','seasonal','holt','damped','ensemble') for m in candidates):raise ValueError('INVALID_SELECTION_METHODS')
+                method,validation=select_prior(values,candidates,
                     horizon=min(horizon,int(config.get('selection_horizon',horizon))),alpha=float(config.get('selection_alpha',.5)),season=season)
                 fallback.append('EXPERIMENTAL_PRIOR_SELECTION')
             seed=int.from_bytes(sha256(f"{config.get('seed',42)}:{sku}:{location}".encode()).digest()[:4],'little')
@@ -179,7 +182,7 @@ def forecast(history,horizon,config=None,as_of=None):
             'raw_cumulative_quantiles':np.asarray(backend.get('raw_cumulative_quantiles',sums)).tolist(),
             'reconciliation':backend.get('reconciliation',{'method':'joint_nonnegative_path_sums'}),
             'training_last_period_end':max((r['period_end'] for r in selected),default=None),
-            'prior_validation':validation,'anomaly_flags':['EXTREME_RELATIVE_TO_HISTORY'] if extreme else [],
+            'demand_profile':demand_profile(values),'prior_validation':validation,'anomaly_flags':['EXTREME_RELATIVE_TO_HISTORY'] if extreme else [],
             'note':('Direct cumulative forecasts have no identified joint paths and cannot be used for planning.' if paths is None else
                     'Nonnegative joint scenarios preserve cumulative horizon order. Historical/residual sampling does not guarantee calibration, service, or latent demand recovery.')})
     manifest=runtime_manifest()

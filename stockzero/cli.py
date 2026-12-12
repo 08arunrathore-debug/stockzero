@@ -36,7 +36,7 @@ def _main(argv=None):
     p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('validate');p.add_argument('dataset');p.add_argument('--mode',choices=['forecast','basic','advanced'],default='forecast');p.add_argument('--as-of',required=True);p.add_argument('--policy');p.add_argument('--output')
     p=sub.add_parser('forecast');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--horizon',type=int,default=16);p.add_argument('--config');p.add_argument('--output',required=True)
-    p.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'])
+    p.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','holt','damped','ensemble','tabicl_regression','tabicl_native','tabicl_direct'])
     p.add_argument('--calibration');p.add_argument('--model-path');p.add_argument('--estimators',type=int);p.add_argument('--cache',choices=['false','repr','true'])
     p.add_argument('--fallback-method',choices=['empirical','mean4','last','ses','sba','tsb','seasonal'])
     p=sub.add_parser('plan');p.add_argument('dataset');p.add_argument('--forecast',required=True);p.add_argument('--policy',required=True);p.add_argument('--output',required=True)

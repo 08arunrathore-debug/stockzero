@@ -13,7 +13,7 @@ def point_metrics(actual, predicted, scales=None):
     errors = predicted-actual
     denominator = float(np.abs(actual).sum())
     result = {'rows': len(actual), 'mae': float(np.abs(errors).mean()),
-              'bias': float(errors.mean()), 'wape': float(np.abs(errors).sum()/denominator) if denominator else None,
+              'rmse':float(np.sqrt(np.mean(errors**2))), 'bias': float(errors.mean()), 'wape': float(np.abs(errors).sum()/denominator) if denominator else None,
               'wape_denominator': denominator, 'undefined': []}
     if not denominator:result['undefined'].append('WAPE_ZERO_ACTUAL_TOTAL')
     if scales is None:
