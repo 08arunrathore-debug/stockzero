@@ -51,11 +51,19 @@ def _main(argv=None):
     p=sub.add_parser('restore');p.add_argument('archive');p.add_argument('--store',required=True,help='New directory; existing stores are never overwritten')
     p=sub.add_parser('migrate-legacy');p.add_argument('workbook');p.add_argument('--currency',default='USD');p.add_argument('--date-format',default='auto');p.add_argument('--output',required=True)
     p=sub.add_parser('archive-forecast');p.add_argument('forecast');p.add_argument('--recorded-at',required=True);p.add_argument('--metadata');p.add_argument('--output',required=True)
+    p=sub.add_parser('supplier-history');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--deadline-days',type=float);p.add_argument('--independent-censoring-confirmed',action='store_true');p.add_argument('--output',required=True)
+    p=sub.add_parser('supplier-reliability');p.add_argument('observations');p.add_argument('--deadline-days',type=float);p.add_argument('--independent-censoring-confirmed',action='store_true');p.add_argument('--output',required=True)
     p=sub.add_parser('monitor');p.add_argument('dataset');p.add_argument('--archives',required=True);p.add_argument('--as-of',required=True);p.add_argument('--config');p.add_argument('--reference-metadata');p.add_argument('--current-metadata');p.add_argument('--output',required=True)
     args=parser.parse_args(argv)
     try:
         command=args.command
-        if command=='inspect':
+        if command=='supplier-history':
+            from stockzero.replenishment.reliability import supplier_history
+            value=supplier_history(CanonicalDataset.from_dict(read_json(args.dataset)),args.as_of,deadline_days=args.deadline_days,independent_censoring_confirmed=args.independent_censoring_confirmed)
+        elif command=='supplier-reliability':
+            from stockzero.replenishment.reliability import lead_reliability
+            value=lead_reliability(read_json(args.observations),deadline_days=args.deadline_days,independent_censoring_confirmed=args.independent_censoring_confirmed)
+        elif command=='inspect':
             inspection=inspect_sources(args.sources);value={'inspection':inspection,'suggestions':suggest_mappings(inspection,_json_option(args.profile))}
         elif command=='import':value=normalize_sources(args.sources,read_json(args.profile),read_json(args.rules)).to_dict()
         elif command=='validate':
