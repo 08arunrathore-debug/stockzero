@@ -1,0 +1,485 @@
+{
+  "date": "2026-12-12",
+  "scope": "36 generated CSV variants only; header offsets, aliases and explicitly confirmed locales. Existing XLS/XLSX structures remain covered by separate regression tests. Suggestions are heuristics, not probabilities.",
+  "cases": [
+    {
+      "name": "plain_0_0.csv",
+      "source_sha256": "d0c1ac9f5a9d64a08390019b3a8f04977633b0059f7a70434481080f21cff67a",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007870116009144112
+    },
+    {
+      "name": "plain_0_1.csv",
+      "source_sha256": "0016cf65b66afc947751e92f0132dea069cbd07502e7a9623a6822fba1aa0e6d",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.00906807700812351
+    },
+    {
+      "name": "plain_0_2.csv",
+      "source_sha256": "a0a7036d805cb490f52e9870853f2722ececda531f97e3fade7e6373a67d5be8",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008641106993309222
+    },
+    {
+      "name": "plain_2_3.csv",
+      "source_sha256": "36eaa1287d3e7203364c139d1b1bc3200f999b5cb4ba2d25f4bf713a59b5c99d",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.0072860070067690685
+    },
+    {
+      "name": "plain_2_4.csv",
+      "source_sha256": "5cfafd6034b20f4f782dcd16c5b4a27f8d500bf733c0464ba2b594b6e2ef9f03",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.00875523200375028
+    },
+    {
+      "name": "plain_2_5.csv",
+      "source_sha256": "17514284d172f44a4d2f11a1217edf5d0cfce0954e4e557d7376d5fe26f67f80",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009396495996043086
+    },
+    {
+      "name": "plain_5_6.csv",
+      "source_sha256": "9bfd5531892054b3831ef794d0633e41c04e6c02bc7e54fe386f2eda02e9bd41",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007264050000230782
+    },
+    {
+      "name": "plain_5_7.csv",
+      "source_sha256": "ba26a8216b3e07732352804f7fa18a32ef92511c7d470ed2dd91b2709aa5c8aa",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008935900012147613
+    },
+    {
+      "name": "plain_5_8.csv",
+      "source_sha256": "596cf6ad9d1c42fa9b4f497a7eb6bd8b214d05efb8a7ff869df6a8a86f31b334",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.00879808800527826
+    },
+    {
+      "name": "international_0_9.csv",
+      "source_sha256": "6b63a28cb59809031afe8c4b86f84f9d2a9bb32b237edfaeef1cd0bf35467766",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008303328009787947
+    },
+    {
+      "name": "international_0_10.csv",
+      "source_sha256": "4f6456e66ed9239f9124d13c5e7fbc78638df04e690de9961a366f46f871b231",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009298042990849353
+    },
+    {
+      "name": "international_0_11.csv",
+      "source_sha256": "a91c9b542ad3227b1c1a0fd5905901887a3de8427e70726fe18680868f720ba7",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008983020001323894
+    },
+    {
+      "name": "international_2_12.csv",
+      "source_sha256": "81ed67df06a3ef516ca83605361aa49b9b1e96c5eb6a946ac98e5527935ff215",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007271932001458481
+    },
+    {
+      "name": "international_2_13.csv",
+      "source_sha256": "e983614fb5c5d7e8c01c1dfed1ce5553a095a125655c8cbb202b127c3020daee",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.00945932099421043
+    },
+    {
+      "name": "international_2_14.csv",
+      "source_sha256": "cda87c47a9faaf192bade01dcc1f229a46ed5dad09fa9bffae0262aca8df3aff",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009108905011089519
+    },
+    {
+      "name": "international_5_15.csv",
+      "source_sha256": "20c6d01ed7579ffb59634f915ddf5eddd6e626a19889e9d2a90ff456d77eec06",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.0075184180022915825
+    },
+    {
+      "name": "international_5_16.csv",
+      "source_sha256": "089c9bc9fd5b6a2c2d3a84522f9f639afdfb124cc7340254df4cb95772722f14",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009095456000068225
+    },
+    {
+      "name": "international_5_17.csv",
+      "source_sha256": "b82a9522fa842176e0228171fbd2db34555a72249e1b65f1256e0d05e30e19e9",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009443056987947784
+    },
+    {
+      "name": "indian_0_18.csv",
+      "source_sha256": "403b7ae779a22cdfea7e83ade9b5e104ab7f90bd3260d77624eacc4dbb223333",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007526191999204457
+    },
+    {
+      "name": "indian_0_19.csv",
+      "source_sha256": "605814696641bb0ec9c21effade30876a0804e2c9e40242f59267b1b7b9573fd",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008893549995264038
+    },
+    {
+      "name": "indian_0_20.csv",
+      "source_sha256": "be389a9d01cd41868d288179d5f9535d6e11679d672f204db39fc221e15b84b5",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009365723992232233
+    },
+    {
+      "name": "indian_2_21.csv",
+      "source_sha256": "44b149abb4b3cdf924f510fd01e3cb2f94465584e5ff6d922fcb106a16f48cee",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007554123993031681
+    },
+    {
+      "name": "indian_2_22.csv",
+      "source_sha256": "5771f7ecadfee297783f9f62e3450c40b7d682b25e338f04a1377befd971fcf3",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009614982001949102
+    },
+    {
+      "name": "indian_2_23.csv",
+      "source_sha256": "ff8fc3a2fd0fd5d6c0305f3d3883cbf63aeca3d0e50892d878fed54a82f7b0d0",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009311443005572073
+    },
+    {
+      "name": "indian_5_24.csv",
+      "source_sha256": "83dc8f98364bcdaa55c0fc7fb1e63853f07a40a5b0510b829157c9c999d8f8e4",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008045977010624483
+    },
+    {
+      "name": "indian_5_25.csv",
+      "source_sha256": "37a855b737b0278d1f681339d71f34a394da6b48c52dcd16ca7f96096be2fb8c",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.0091108409978915
+    },
+    {
+      "name": "indian_5_26.csv",
+      "source_sha256": "c4ad5e033dd9439db3873dc44f8971896e2231db3d74e28cda9294e70f24c049",
+      "header_correct": true,
+      "correct_preselected_fields": 2,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009273431001929566
+    },
+    {
+      "name": "european_0_27.csv",
+      "source_sha256": "e7ce8b0116e77337d79e3a82dbb791f02cfe21d3ef81cd702783cadd6682ff65",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.0074692439957289025
+    },
+    {
+      "name": "european_0_28.csv",
+      "source_sha256": "4ba625f58762a2bf3a318b8cdcad706402ab1f44f4000e28be12c4150bf3dfc8",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009423623996553943
+    },
+    {
+      "name": "european_0_29.csv",
+      "source_sha256": "a6bc11a49598aa9fc9b420e4422b175fad04088093409d37d6c426d5c9f1641c",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.008835709988488816
+    },
+    {
+      "name": "european_2_30.csv",
+      "source_sha256": "0ea53580b117e0aa9314a637b016c12eb51a07903ec12f9f895a73825de5945a",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007471092001651414
+    },
+    {
+      "name": "european_2_31.csv",
+      "source_sha256": "f619aedc6b7ae62bceb45c7c6cff9a282958002a6095134b25939bd672dca350",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.00896299400483258
+    },
+    {
+      "name": "european_2_32.csv",
+      "source_sha256": "d9ae21c3704fdad2e9da2edfc74c02b50125078ddd0e1527613ebeca1eb55ce8",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009453142003621906
+    },
+    {
+      "name": "european_5_33.csv",
+      "source_sha256": "3a06a3b1874dde4c7f2f5be5454da132015bc0bd24b942aa2aaa45155d241066",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.007626013990375213
+    },
+    {
+      "name": "european_5_34.csv",
+      "source_sha256": "4eb406e9b857a1253326b76aa181487a54c085d5e4fd79cfe4a24317da902523",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009159789988189004
+    },
+    {
+      "name": "european_5_35.csv",
+      "source_sha256": "63d0c2c948a3bccbeae1372119c6ff995117fc436b71e8ce33313f32b737a1fe",
+      "header_correct": true,
+      "correct_preselected_fields": 3,
+      "expected_fields": 3,
+      "incorrect_preselected_fields": {},
+      "accepted": 2,
+      "rejected": 0,
+      "reconciled": true,
+      "seconds": 0.009285891996114515
+    }
+  ],
+  "negative_cases": [
+    {
+      "input": "1,23,456",
+      "rules": {
+        "thousands_separator": ","
+      },
+      "rejected": true
+    },
+    {
+      "input": "1,234,567",
+      "rules": {
+        "thousands_separator": ",",
+        "number_grouping": "indian"
+      },
+      "rejected": true
+    },
+    {
+      "input": "1,234.5,6",
+      "rules": {
+        "thousands_separator": ","
+      },
+      "rejected": true
+    },
+    {
+      "input": "(12)",
+      "rules": {},
+      "rejected": true
+    },
+    {
+      "input": "1.234,56",
+      "rules": {},
+      "rejected": true
+    }
+  ],
+  "summary": {
+    "cases": 36,
+    "correct_header_cases": 36,
+    "correct_preselected_fields": 90,
+    "expected_mapping_fields": 108,
+    "incorrect_preselected_fields": 0,
+    "accepted_rows": 72,
+    "rejected_rows": 0,
+    "all_reconciled": true,
+    "malformed_numeric_cases_rejected": 5,
+    "seconds": 0.3113765680027427,
+    "peak_process_rss_mib": 818.94921875
+  }
+}

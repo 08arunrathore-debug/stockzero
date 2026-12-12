@@ -203,16 +203,31 @@ def suggest_mappings(inspection,profile=None):
 
 
 def parse_number(value,rules):
+    grouping=rules.get('number_grouping','international')
+    if grouping not in ('international','indian'):raise ValueError('Unknown number_grouping; choose international or indian')
+    parentheses=rules.get('negative_parentheses',False)
+    if type(parentheses) is not bool:raise ValueError('negative_parentheses must be an explicit boolean')
     if isinstance(value,str):
         value=value.strip()
+        if value.startswith('(') or value.endswith(')'):
+            if not parentheses or not (value.startswith('(') and value.endswith(')')):raise ValueError('Accounting parentheses require explicit negative_parentheses rule')
+            value=value[1:-1].strip()
+            if value.startswith(('+','-')):raise ValueError('Conflicting accounting sign')
+            value='-'+value
         sep=rules.get('decimal_separator','.')
         thousands=rules.get('thousands_separator','')
-        if sep==thousands or len(sep)!=1 or (thousands and len(thousands)!=1):
+        if not isinstance(sep,str) or not isinstance(thousands,str) or sep==thousands or len(sep)!=1 or (thousands and len(thousands)!=1):
             raise ValueError('Invalid decimal/thousands separator settings')
+        if sep.isdigit() or sep in '+-()eE' or (thousands and (thousands.isdigit() or thousands in '+-()eE')):
+            raise ValueError('Invalid numeric separator')
+        if value.count(sep)>1:raise ValueError('Multiple decimal separators')
         if thousands and thousands in value:
-            integral=value.split(sep)[0].lstrip('+-')
-            if not re.fullmatch(r'\d{1,3}(?:'+re.escape(thousands)+r'\d{3})+',integral):
-                raise ValueError('Invalid thousands grouping')
+            integral,*fraction=value.split(sep)
+            if fraction and thousands in fraction[0]:raise ValueError('Thousands separator in fractional part')
+            integral=integral.lstrip('+-')
+            group=re.escape(thousands)
+            pattern=r'\d{1,3}(?:'+group+r'\d{3})+' if grouping=='international' else r'\d{1,2}(?:'+group+r'\d{2})*'+group+r'\d{3}'
+            if not re.fullmatch(pattern,integral):raise ValueError('Invalid '+grouping+' thousands grouping')
             value=value.replace(thousands,'')
         value=value.replace(sep,'.')
     return decimal(value,'numeric value',nonnegative=False)
