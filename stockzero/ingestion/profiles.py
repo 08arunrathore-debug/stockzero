@@ -9,7 +9,7 @@ from stockzero.domain.schemas import serialize
 PROFILE_VERSION = '2.1'
 SEMANTIC_RULES = ('frequency', 'timezone', 'base_uom', 'quantity_scale', 'quantity_factor',
     'quantity_factors', 'uom_conversions', 'price_basis', 'date_format', 'datetime_format',
-    'decimal_separator', 'thousands_separator', 'week_start', 'negative_quantity', 'event_types',
+    'decimal_separator', 'thousands_separator', 'number_grouping', 'negative_parentheses', 'week_start', 'negative_quantity', 'event_types',
     'source_system', 'single_location_id', 'single_location_confirmed', 'sku_crosswalk',
     'hidden_rows', 'hidden_columns', 'include_hidden_sheets', 'complete_extract',
     'coverage_start', 'coverage_end', 'dst_fold', 'exclude_contains', 'allow_repeated_headers')
