@@ -44,3 +44,11 @@ The [independent validation](INDEPENDENT_POLICY_VALIDATION.md) adds 2,048 stable
 ## Later 9 December corrections
 
 [The new research and validation record](ADAPTIVE_FORECAST_FIXES.md) documents fixed-origin multi-step error vectors, additional seasonal residual history, opt-in adaptive lower-bound updates and coherent cumulative upper-target correction from disjoint past calibration windows. The new40-series/20-store public cohort retains undercoverage and adaptive point-error regression; no model or coverage guarantee is promoted. Earlier reported reference-method results describe their historical implementation.
+
+## Phase5 continuation — 12 December2026
+
+Branch`feat/probabilistic-demand-calibration`, base fetched main2dc4980. A new`uncertainty-report` CLI and`stockzero/forecasting/evidence.py` report method/horizon/declared-regime target coverage, actual/strict coverage, gaps, counts, nominal smaller-tail counts and explicit evidence status. Only available alpha labels are reported; absent quantiles are not fabricated. P50/P75/P90/P95/P99 require an appropriate forecast grid and sufficient labels.
+
+Ordinary temporal/public labels receive **no IID/binomial interval**. A separate programmatic independent-replicate construction requires both explicit confirmation and unique replicate IDs before reporting pointwise Wilson95% intervals. Duplicate labels, invalid values and reused/missing replicate IDs fail. At least20 nominal smaller-tail events only establishes descriptive support, not calibration; every result retains`calibration_status: NOT_ESTABLISHED` and`coverage_guarantee: false`. The public CLI deliberately provides no casual independence flag. Earlier cumulative correction/path coherence remain unchanged.
+
+Four new tests verify dependent-label behavior, independent hand-calculated Wilson intervals, duplicate/replicate rejection, exact support-boundary arithmetic and real CLI serialization. Full branch suite: **357 passed in201.542s**, zero failures/skips, under concurrent local workloads. No model/default/offset was changed and no final cohort was reused to tune an algorithm. Independent adequate-tail prospective validation remains open. PR/CI pending publication; no overall completion percentage is inferred from these tools.
