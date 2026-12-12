@@ -191,6 +191,8 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
     if forecasts:
         manifest_fields('forecast.runtime.',forecasts.manifest)
         manifest_fields('forecast.config.',forecasts.config)
+        from stockzero.forecasting.ui_contract import method_identity
+        manifest_fields('forecast.identity.',method_identity(forecasts))
         for item in forecasts.series:
             if item.get('adaptive_diagnostics'):
                 manifest_fields('forecast.adaptive.'+series_key(item['sku_id'],item['location_id'])+'.',item['adaptive_diagnostics'])
