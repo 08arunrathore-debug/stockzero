@@ -65,7 +65,7 @@ def forecast(history,horizon,config=None,as_of=None):
     series=[]
     for sku,location in keys:
         selected=sorted(grouped.get((sku,location),[]),key=lambda r:timestamp(r['period_start']))
-        entry={'sku_id':sku,'location_id':location,'origin':cutoff.isoformat(),'alphas':alphas.tolist()}
+        entry={'sku_id':sku,'location_id':location,'origin':cutoff.isoformat(),'alphas':alphas.tolist(),'requested_method':requested_method}
         error_issues=[i for i in all_issues if i.get('severity')=='ERROR' and (not i.get('known_at') or timestamp(i['known_at'])<=cutoff) and (not i.get('sku_id') or i.get('sku_id')==sku) and (not i.get('location_id') or i.get('location_id')==location)]
         if error_issues:
             series.append({**entry,'status':'NO_FORECAST','reason_codes':['UNRESOLVED_IMPORT_ERROR'],

@@ -9,6 +9,7 @@ import streamlit as st
 from stockzero.domain.schemas import TABLES,serialize,CanonicalDataset
 from stockzero.domain.contracts import table_fields
 from stockzero.forecasting import forecast,ForecastBundle
+from stockzero.forecasting.ui_contract import configured_controls,method_identity
 from stockzero.replenishment.policy import PlanResult
 from stockzero.jobs import LocalJob
 from stockzero.ingestion.pipeline import REQUIRED,ALIASES,inspect_sources,suggest_mappings,normalize_sources,headers,parse_date,bind_profile_evidence
@@ -229,7 +230,8 @@ def render():
                 if method=='tabicl_direct':st.info('Direct cumulative forecasts are diagnostic. Purchasing requires a backend with coherent joint demand paths.')
             fallback=st.selectbox('Explicit fallback for an ineligible method',['None','empirical','mean4','last','ses','sba','tsb'],key='p2_fallback')
             if fallback!='None':config['fallback_method']=fallback
-            config.update(parse_json(st.text_area('Additional forecast settings (JSON)',value='{}',key='p2_forecast_extra')))
+            config=configured_controls(config,parse_json(st.text_area('Additional forecast settings (JSON)',value='{}',key='p2_forecast_extra')))
+        st.caption('Requested forecast method: '+config['method']+'; explicit fallback: '+str(config.get('fallback_method') or 'none'))
         forecast_signature=hashlib.sha256(json.dumps([data.run_id,as_of,horizon,config],sort_keys=True).encode()).hexdigest()
         if st.session_state.get('p2_forecast_signature')!=forecast_signature:_clear('bundle','plan','reviewed')
         quality=validate_dataset(data,'forecast',as_of)
@@ -240,6 +242,9 @@ def render():
             _start('forecast',{'dataset':data.to_dict(),'horizon':horizon,'config':config,'as_of':as_of},forecast_signature)
         bundle=st.session_state.get('p2_bundle')
         if bundle:
+            identity=method_identity(bundle)
+            st.success('Forecast completed — requested: '+identity['requested_method']+'; actual: '+(', '.join(identity['actual_methods']) or 'no eligible series'))
+            with st.expander('Forecast method confirmation'):st.json(identity)
             st.dataframe(pd.DataFrame([{k:v for k,v in s.items() if k in ('sku_id','location_id','status','method','usable_observations','missing_periods','censored_periods','calibration_status','reason_codes')} for s in bundle.series]),hide_index=True)
             chart_rows=[{'period':at,'series':s['sku_id']+' / '+s['location_id'],'forecast':s['point'][i]} for s in bundle.series if s['status']=='FORECAST' for i,at in enumerate(s['period_starts'])]
             if chart_rows:st.line_chart(pd.DataFrame(chart_rows),x='period',y='forecast',color='series')
