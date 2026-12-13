@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-12",
+  "branch": "fix/ci-and-regression-validation",
+  "baseline": "2dc4980",
+  "fresh_install": {
+    "core_lock_installed": true,
+    "pip_check": "passed",
+    "optional_native_forecast_extras": "not installed in clean core environment"
+  },
+  "tests": {
+    "schema_version": "1.0",
+    "recorded_at": "2026-12-12T05:02:31.563325+00:00",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "tests_run": 356,
+    "passed": 356,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": [],
+    "unexpected_successes": [],
+    "successful": true,
+    "wall_seconds": 57.76025192499219
+  },
+  "regression": {
+    "cases": 22,
+    "unchanged": true
+  },
+  "native_export": {
+    "constant_boolean_rewrites": 12,
+    "engine": "LibreOffice Calc",
+    "formula_injection_executed": false,
+    "quantity_unchanged": true,
+    "sheets": 7,
+    "value_unchanged": true
+  },
+  "cli_worker_smoke": "passed",
+  "source_safety_findings": 0,
+  "compilation": "passed",
+  "new_remote_ci": "pending publication",
+  "macos_latest_previous_run": "cancelled without step/log evidence; cause unknown",
+  "source_sha256": {
+    "tools/run_test_suite.py": "019820205d9b2629b97fbc85586f4d2a6d497b903c9d356a3f67204616df2318",
+    "tests/test_ci_runner.py": "e3e46e14f41042c1466b5e1564dac3fea76e200fddcbcc15abcc622da9a7f3f4",
+    ".github/workflows/tests.yml": "e4a8c8a801b29623a2e760e48ac92d316edf5aa91259d260b61f1c2a9dfe9d8b"
+  }
+}

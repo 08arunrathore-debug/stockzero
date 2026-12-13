@@ -19,7 +19,7 @@ jobs:
       - run: python -m pip check
       - run: python -m compileall -q stockzero
       - run: python tools/check_source_safety.py
-      - run: python -m unittest discover -s tests -q
+      - run: python tools/run_test_suite.py --output output/ci_phase2/tests.json
       - run: git diff --check
       - run: sudo apt-get update && sudo apt-get install -y libreoffice-calc
       - run: python tools/validate_phase2_release.py --fixture-only --output output/ci_phase2
@@ -50,7 +50,7 @@ jobs:
       - run: python -m pip check
       - run: python -m compileall -q stockzero
       - run: python tools/check_source_safety.py
-      - run: python -m unittest discover -s tests -q
+      - run: python tools/run_test_suite.py --output output/ci_phase2/tests.json
       - run: python tools/smoke_platform.py
       - run: python tools/validate_phase2_monitoring.py --output output/ci_phase2/monitoring.json
       - run: git diff --check
