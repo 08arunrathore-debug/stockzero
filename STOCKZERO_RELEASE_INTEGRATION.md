@@ -29,3 +29,5 @@ The branch excludes virtual environments, checkpoints, raw datasets, runtime sto
 ## Executed candidate validation
 
 The [clean pinned-environment suite](validation/release_integration/clean_tests.json) passed 390 tests in 113.620 seconds, with no failures/errors/skips. Pip consistency, compilation and AST checks passed. [Draft PR #11](https://github.com/08arunrathore-debug/stockzero/pull/11) is the combined review path. Head-specific remote CI must pass before any authorized merge; independent phase CI does not substitute for this check.
+
+The restarted permanent candidate additionally passed the [real browser flow](validation/release_integration/browser.json), including actual adaptive identity in displayed/backend/exported results and all nine state/width checks. Preview health returned ok at http://127.0.0.1:8504/.
