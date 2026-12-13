@@ -1,0 +1,34 @@
+{
+  "source_commit": "4252cec9fea2f3f70a138bc378145d0ee14d210a",
+  "run_id": 49050229580,
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 150877293247,
+      "name": "linux",
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 51.137s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "id": 150877293462,
+      "name": "desktop (windows-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 71.015s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "id": 150877293482,
+      "name": "desktop (macos-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 53.879s"
+      ],
+      "source": "GitHub job log"
+    }
+  ]
+}

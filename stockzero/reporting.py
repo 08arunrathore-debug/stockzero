@@ -89,6 +89,14 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
     book=Workbook();book.remove(book.active)
     book.calculation=CalcProperties(calcMode='autoNoTable',iterate=True,iterateCount=100,iterateDelta=.001)
     book._named_styles[0].font=Font(name='Helvetica Neue',size=10)
+    # openpyxl styles are shared immutable values after assignment. Reuse them
+    # across cells rather than constructing identical fonts/alignments per value.
+    body_font=Font(name='Helvetica Neue',size=10,color='222222')
+    header_font=Font(name='Helvetica Neue',size=10,bold=True,color='233B50')
+    header_fill=PatternFill('solid',fgColor='F2F2F2')
+    header_alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+    body_alignments={side:Alignment(horizontal=side,vertical='center',wrap_text=True) for side in ('left','right')}
+    money_formats={}
     def sheet(name,records,columns=None):
         ws=book.create_sheet(name);ws.sheet_view.showGridLines=False
         columns=columns or list(dict.fromkeys(k for row in records for k in row)) or ['status']
@@ -96,8 +104,8 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
         ws['B3']=name;ws.column_dimensions['A'].width=2
         for col,key in enumerate(columns,2):
             cell=ws.cell(5,col);_value(cell,key)
-            cell.fill=PatternFill('solid',fgColor='F2F2F2');cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
-            cell.font=Font(name='Helvetica Neue',size=10,bold=True,color='233B50')
+            cell.fill=header_fill;cell.alignment=header_alignment
+            cell.font=header_font
             ws.cell(2,col).border=Border(bottom=Side(style='thin',color='D9E2E8'))
             widths={'status':26,'reason_codes':52,'currency':12,'value':70,'key':28,'explanation':60}
             ws.column_dimensions[get_column_letter(col)].width=widths.get(key,min(48,max(16,len(key)+2)))
@@ -106,12 +114,14 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
             height=14
             for col,key in enumerate(columns,2):
                 cell=ws.cell(row_index,col);value=record.get(key);_value(cell,value)
-                cell.font=Font(name='Helvetica Neue',size=10,color='222222')
-                cell.alignment=Alignment(horizontal='right' if isinstance(value,(int,float,Decimal)) and not isinstance(value,bool) else 'left',vertical='center',wrap_text=True)
+                cell.font=body_font
+                cell.alignment=body_alignments['right' if isinstance(value,(int,float,Decimal)) and not isinstance(value,bool) else 'left']
                 if isinstance(value,(int,float,Decimal)):cell.number_format='#,##0.00' if isinstance(value,(float,Decimal)) else '#,##0'
                 height=max(height,min(140,14*(1+len(str(value or ''))//max(12,int(ws.column_dimensions[get_column_letter(col)].width)))))
                 if key in ('unit_price_per_base','purchase_unit_price','estimated_total','order_value','fixed_fee','total_including_fee') and value is not None and record.get('currency'):
-                    code=record['currency'];cell.number_format=resolve_currency(code, None if code in ('INR','USD','GBP','EUR','AED','CAD','AUD','SGD','JPY') else code).excel_format
+                    code=record['currency']
+                    if code not in money_formats:money_formats[code]=resolve_currency(code, None if code in ('INR','USD','GBP','EUR','AED','CAD','AUD','SGD','JPY') else code).excel_format
+                    cell.number_format=money_formats[code]
             ws.row_dimensions[row_index].height=height
         ws.freeze_panes='D6';ws.auto_filter.ref=f'B5:{get_column_letter(len(columns)+1)}{max(5,len(records)+5)}'
         ws.sheet_properties.pageSetUpPr.fitToPage=True;ws.page_setup.orientation='landscape';ws.page_setup.fitToWidth=1;ws.page_setup.fitToHeight=0
