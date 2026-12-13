@@ -1,6 +1,6 @@
 # StockZero implementation and validation ledger — 13 December 2026
 
-This continuation delivered ten separately reviewable phase branches and draft PRs. The combined application passed **388 tests with no failures, errors or skips**, all **22 previously exposed workbook regressions** remained identical, and actual Linux browser/LibreOffice checks passed. These facts establish the tested technical scope below. They do **not** establish universal forecast superiority, calibrated extreme quantiles, customer acceptance or verified business savings. Main has not been merged or changed by these phase branches.
+This continuation delivered ten separately reviewable phase branches and draft PRs. The combined application passed **388 tests with no failures, errors or skips**, all **22 previously exposed workbook regressions** remained identical, and actual Linux browser/LibreOffice checks passed. These facts establish the tested technical scope below. They do **not** establish universal forecast superiority, calibrated extreme quantiles, customer acceptance or verified business savings. PR #1 has since been merged upstream. The remaining phases are now available together on feat/release-validation, based on updated main e4c2d2b; this agent has not merged that candidate into main.
 
 ## Scope and calculation
 
@@ -10,7 +10,7 @@ The initial audit indexed 192 files / 34,796 lines and syntax-parsed Python. It 
 
 ## Phase ledger
 
-All PRs target main and remain drafts. Each phase began from the unchanged fetched main because no merge authorization was received. That preserves independent review, but later merge integration still requires the documented additive CLI conflict resolution and fresh checks against the actual merged commits.
+PR #1 is now merged upstream; PRs #2–10 retain the independent phase review history. The initial phases began from the then-current main. The permanent release candidate now combines their changes on updated main e4c2d2b, preserves the resolved CLI/UI/export edits and adds two cross-phase command tests. It is an alternative integration path; do not blindly merge both that candidate and every original PR.
 
 | Phase | Previous gap and implemented change | Added tests / isolated full suite | Local evidence | Draft PR |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ The application deliberately rejects one million benchmark transaction rows at i
 
 | Area | Remaining requirement / honest limit | Evidence needed |
 |---|---|---|
-| Release integration | All draft branches are unmerged. Independent CLI edits conflict when combined; source and tests were locally reconciled only. | Explicit merge authorization, reviewed integration and checks on the resulting actual commits |
+| Release integration | PR #1 is merged upstream. The remaining phase changes are reconciled on feat/release-validation for review, with two additional command-integration tests. | Explicit authorization and successful checks on the combined release candidate’s actual head commit |
 | Customer operations | Business meanings, real availability, stock/PO reconciliation, supplier terms and customer purchasing decisions are not demonstrated by a synthetic workbook. | Genuine pseudonymized records, confirmed mappings and prospective shadow cycles with buyer sign-off |
 | Forecast promotion | No candidate consistently dominates cost, fill, error and tail coverage. No universal default replacement is justified. | Independently reserved real cohorts, predeclared promotion criteria, enough independent tail evidence and drift monitoring |
 | Supplier decisions | Conditional survival diagnostics do not validate cancellation assumptions, correlated supplier shocks or supplier selection recommendations. | Confirmed event semantics, homogeneous prospective cohorts and an explicitly evaluated decision policy |
@@ -91,3 +91,7 @@ No virtual environment, model checkpoint, raw customer/public workbook or runtim
 ## Remote CI acceptance
 
 Every phase implementation has a successful three-platform workflow: Phase 1 run 48934087002 (356 tests/platform), Phase 2 48934382090 (356), Phase 3 48983410411 (356), Phase 4 48983460331 (358), Phase 5 48983965369 (357), Phase 6 48984746311 (358), Phase 7 48984746250 (359), Phase 8 49049839809 (355), Phase 9 49049841036 (355), Phase 10 49050229580 (355). These are 30 successful implementation jobs, not a claim that a future merged commit has been tested. Exact phase-10 source commit is 4252cec9fea2f3f70a138bc378145d0ee14d210a; [job-log evidence](validation/implementation_20261213/phase10_ci.json) records counts/durations. Subsequent documentation/corpus-only follow-ups are distinguished from these accepted runtime implementations.
+
+## Permanent integration candidate
+
+The detached experiment is now a permanent branch based on updated main e4c2d2b. [Release integration guide](STOCKZERO_RELEASE_INTEGRATION.md) explains the alternative review path, reconciled shared files and merge precautions. [Source identity](validation/release_integration/source_identity.json) proves all 45 production Python files exactly match the accepted native/browser/22-case source. [Phase heads](validation/release_integration/phase_heads.json) identify every input. Two additional tests exercise the five combined CLI handlers and ensure a tampered plan cannot publish an explanation. The complete suite now contains 390 tests; executed clean-environment and remote CI results are recorded in this section as they finish.

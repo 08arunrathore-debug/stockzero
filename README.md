@@ -4,6 +4,8 @@ A CPU forecasting experiment for weekly inventory demand. See [the plan](PHASE_1
 
 ## Experimental Phase 2
 
+For the combined implementation candidate, start with the [release integration guide](STOCKZERO_RELEASE_INTEGRATION.md), [current evidence ledger](STOCKZERO_FINAL_COMPLETION_REPORT.md) and [remaining gates](STOCKZERO_REMAINING_BACKLOG.md). The candidate reconciles the phase branches; customer acceptance, model promotion and unsupported operational policies remain separate from passing software tests.
+
 The local app now offers **Phase 2 import and planning** alongside the original **Weekly TabICL** workflow. It supports confirmed multi-table CSV/XLSX/XLS imports, forecast-only use without invented economics, statistical or explicit local TabICL backends, dated supplier-constrained draft orders, cost-aware candidate allocation, operational replay, reviewed exports and local history. Run `python -m stockzero --help` for the separate CLI.
 
 Start with the [import guide](IMPORT_GUIDE.md), [data contract](DATA_CONTRACT.md), [policy guide](POLICY_GUIDE.md) and [customer onboarding](CUSTOMER_ONBOARDING.md). The [completion report](PHASE_2_FINAL_REPORT.md) records the latest deterministic suite, fresh Linux installation, 22 unchanged regression inputs, real-checkpoint integration and native spreadsheet checks. [Model comparisons](FORECAST_MODEL_COMPARISON.md) include a new fixed-prefix FreshRetail holdout: neural methods lose to empirical on comparable rows, so no default is promoted. [Package progress](PHASE_2_PROGRESS.md) separates tested scope, experimental methods, unresolved calibration/platform gates and the external customer pilot. Production readiness is not claimed.
