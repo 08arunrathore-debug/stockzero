@@ -83,5 +83,5 @@ def segment_inventory(items,*,annual_basis_confirmed=False):
             prior+=value*len(same)
     return {'items':result,'automatic_policy_changed':False,
         'assumptions':['ABC per currency; threshold class uses cumulative value before equal-value group, A<80%, B<95%, else C',
-                       'XYZ uses complete uncensored historical sample CV; X<=0.5, Y<=1, else Z; configurable business thresholds are not universal optimal policies',
+                       'XYZ uses complete uncensored historical sample CV; X<=0.5, Y<=1, else Z; these fixed business thresholds are descriptive conventions, not universal optimal policies',
                        'Annual usage and costs are supplied facts; no annualization, foreign-exchange conversion or automatic service assignment']}
