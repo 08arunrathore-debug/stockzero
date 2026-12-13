@@ -1,0 +1,86 @@
+[
+  {
+    "command": "supplier-history",
+    "output_keys": [
+      "origin",
+      "planning_distribution_changed",
+      "suppliers",
+      "warning"
+    ],
+    "passed": true,
+    "returncode": 0
+  },
+  {
+    "command": "supplier-reliability",
+    "output_keys": [
+      "automatic_supplier_selection",
+      "completed_only_mean_days",
+      "completed_only_std_days",
+      "completed_orders",
+      "completion_selection_warning",
+      "confidence_status",
+      "coverage_guarantee",
+      "curve",
+      "deadline_days",
+      "deadline_supported",
+      "independent_censoring_confirmed",
+      "km_curve_reaches_zero",
+      "late_probability",
+      "median_lead_days",
+      "observations",
+      "planning_distribution_changed",
+      "restricted_mean_days",
+      "restriction_horizon_days",
+      "right_censored_orders",
+      "scope",
+      "status",
+      "tail_probability_at_last_followup",
+      "unrestricted_population_mean_identified"
+    ],
+    "passed": true,
+    "returncode": 0
+  },
+  {
+    "command": "explain-plan",
+    "output_keys": [
+      "dataset_id",
+      "forecast_id",
+      "plan_id",
+      "recommendations"
+    ],
+    "passed": true,
+    "returncode": 0
+  },
+  {
+    "command": "pilot-readiness",
+    "output_keys": [
+      "as_of",
+      "calibration_accepted",
+      "capabilities",
+      "commercial_acceptance",
+      "completed_history_rows",
+      "dataset_id",
+      "dated_plan_series",
+      "issues",
+      "next_actions",
+      "observed_available_rows",
+      "operational_acceptance",
+      "savings_verified",
+      "series",
+      "technical_input_status"
+    ],
+    "passed": true,
+    "returncode": 0
+  },
+  {
+    "command": "uncertainty-report",
+    "output_keys": [
+      "default_model_changed",
+      "groups",
+      "partition",
+      "scope"
+    ],
+    "passed": true,
+    "returncode": 0
+  }
+]

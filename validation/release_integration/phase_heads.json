@@ -1,0 +1,163 @@
+{
+  "base_main": "e4c2d2b75caf2c206f58b12fd6295c46942308a0",
+  "phase_heads": {
+    "fix/ci-and-regression-validation": "a62f04d9caf998cfb37091e084ee8da747121e68",
+    "fix/adaptive-browser-workflow": "df31624186ed35e45faefb229d12686b651b8ed4",
+    "feat/universal-spreadsheet-ingestion": "ead890bfc17a6da5b3eee97c23b177d2e3345cdb",
+    "feat/forecast-accuracy-improvements": "8e4da9bcda44d0725fe124e42950a92951418c3b",
+    "feat/probabilistic-demand-calibration": "8e91c45ce73905546054f2d6b15a558a97faa515",
+    "feat/supplier-reliability-modeling": "f31b162dcd4d74b74370cd639ed7deaeba78a0e2",
+    "feat/replenishment-optimization": "9eeac75a63081f0a1f241e6dbea9ad8d1fe1ddef",
+    "feat/independent-business-validation": "773c3dff0b0be914aebe8c5da94681eacda9f0b6",
+    "feat/customer-pilot-readiness": "11ecc66b357765b047d414a17829ecdb3fcfe8f2",
+    "feat/performance-and-accessibility": "75cbe5f7dafa235c0a5fc39a2de6bc3c02bf516d"
+  },
+  "shared_files_preserved_from_tested_combination": [
+    {
+      "path": ".github/workflows/tests.yml",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "STOCKZERO_IMPLEMENTATION_AUDIT.md",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "STOCKZERO_REMAINING_BACKLOG.md",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "stockzero/forecasting/interface.py",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/forecast-accuracy-improvements"
+      ]
+    },
+    {
+      "path": "stockzero/reporting.py",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "stockzero/ui.py",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/forecast-accuracy-improvements",
+        "feat/customer-pilot-readiness"
+      ]
+    },
+    {
+      "path": "tests/test_ci_runner.py",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "tools/run_test_suite.py",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "validation/implementation_20261212/phase1.json",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "validation/implementation_20261212/phase1_ci.json",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "validation/implementation_20261212/remote_baseline.json",
+      "branches": [
+        "fix/adaptive-browser-workflow",
+        "feat/universal-spreadsheet-ingestion",
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/independent-business-validation",
+        "feat/customer-pilot-readiness",
+        "feat/performance-and-accessibility"
+      ]
+    },
+    {
+      "path": "stockzero/cli.py",
+      "branches": [
+        "feat/forecast-accuracy-improvements",
+        "feat/probabilistic-demand-calibration",
+        "feat/supplier-reliability-modeling",
+        "feat/replenishment-optimization",
+        "feat/customer-pilot-readiness"
+      ]
+    }
+  ],
+  "phase_changed_paths": 77,
+  "policy": "Independent phase branches remain unchanged; this aggregate is an alternative review path, not an automatic merge or instruction to merge both paths."
+}

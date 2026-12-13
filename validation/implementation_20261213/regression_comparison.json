@@ -1,0 +1,16 @@
+{
+  "cases": 22,
+  "compared_fields": [
+    "workbook",
+    "currency",
+    "input_sha256",
+    "imported_periods",
+    "imported_quantity",
+    "calibration_summary",
+    "origins",
+    "excluded"
+  ],
+  "current": "integration_20261213/release",
+  "previous": "implementation_20261212/phase1_release",
+  "unchanged": true
+}

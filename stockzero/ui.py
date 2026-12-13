@@ -9,6 +9,7 @@ import streamlit as st
 from stockzero.domain.schemas import TABLES,serialize,CanonicalDataset
 from stockzero.domain.contracts import table_fields
 from stockzero.forecasting import forecast,ForecastBundle
+from stockzero.forecasting.ui_contract import configured_controls,method_identity
 from stockzero.replenishment.policy import PlanResult
 from stockzero.jobs import LocalJob
 from stockzero.ingestion.pipeline import REQUIRED,ALIASES,inspect_sources,suggest_mappings,normalize_sources,headers,parse_date,bind_profile_evidence
@@ -16,7 +17,7 @@ from stockzero.ingestion.validation import validate_dataset
 from stockzero.replenishment.policy import plan_replenishment
 from stockzero.reporting import review_plan,export_workbook
 from stockzero.storage import LocalStore,parse_json
-from stockzero.templates import template_archive
+from stockzero.templates import template_archive,synthetic_example_archive
 from stockzero.backup import backup_store,inspect_backup,restore_store
 from stockzero.monitoring import monitor_forecasts
 from pathlib import Path
@@ -100,6 +101,7 @@ def render():
     st.write('Import local Excel or CSV files, review their meaning, and forecast at their original daily, weekly or monthly frequency.')
     st.caption('Choose a statistical or local TabICL forecast, then review dated purchasing recommendations. Neural uncertainty and simulated costs remain experimental. Supplier orders remain local drafts.')
     st.download_button('Download blank intake templates',template_archive(),'stockzero_intake_templates.zip','application/zip')
+    st.download_button('Download synthetic example and mapping',synthetic_example_archive(),'stockzero_synthetic_example.zip','application/zip')
     store=LocalStore()
     _job_panel()
     if st.session_state.get('p2_job_error'):st.error(st.session_state.pop('p2_job_error'))
@@ -216,7 +218,8 @@ def render():
         today=date.today();default_origin=today-timedelta(days=today.weekday()) if frequency=='W' else today.replace(day=1) if frequency=='MS' else today
         as_of=st.text_input('Planning origin (ISO boundary in UTC)',value=default_origin.isoformat(),key='p2_origin')
         horizon=st.number_input('Forecast native periods',1,104,16,key='p2_horizon')
-        method=st.selectbox('Forecast method',['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
+        method=st.selectbox('Forecast method',['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','holt','damped','ensemble','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
+        if method in ('holt','damped','ensemble'):st.caption('Experimental fixed-parameter statistical candidate. Historical complete multi-step errors provide scenarios; no default promotion or calibration guarantee.')
         if method=='adaptive':st.caption('Experimental adaptive level forecast: uses recorded stockout sales only as lower bounds, learns response speed from earlier observations, and requires complete past multi-step errors for purchasing uncertainty. It does not recover unobserved lost demand or guarantee service.')
         manual_text=st.text_area('Manual forecasts for new items (optional JSON keyed SKU|location)',value='{}',key='p2_manual')
         config={'method':method,'n_paths':128,'frequency':frequency,'timezone':timezone,'manual':parse_json(manual_text)}
@@ -229,7 +232,8 @@ def render():
                 if method=='tabicl_direct':st.info('Direct cumulative forecasts are diagnostic. Purchasing requires a backend with coherent joint demand paths.')
             fallback=st.selectbox('Explicit fallback for an ineligible method',['None','empirical','mean4','last','ses','sba','tsb'],key='p2_fallback')
             if fallback!='None':config['fallback_method']=fallback
-            config.update(parse_json(st.text_area('Additional forecast settings (JSON)',value='{}',key='p2_forecast_extra')))
+            config=configured_controls(config,parse_json(st.text_area('Additional forecast settings (JSON)',value='{}',key='p2_forecast_extra')))
+        st.caption('Requested forecast method: '+config['method']+'; explicit fallback: '+str(config.get('fallback_method') or 'none'))
         forecast_signature=hashlib.sha256(json.dumps([data.run_id,as_of,horizon,config],sort_keys=True).encode()).hexdigest()
         if st.session_state.get('p2_forecast_signature')!=forecast_signature:_clear('bundle','plan','reviewed')
         quality=validate_dataset(data,'forecast',as_of)
@@ -240,6 +244,9 @@ def render():
             _start('forecast',{'dataset':data.to_dict(),'horizon':horizon,'config':config,'as_of':as_of},forecast_signature)
         bundle=st.session_state.get('p2_bundle')
         if bundle:
+            identity=method_identity(bundle)
+            st.success('Forecast completed — requested: '+identity['requested_method']+'; actual: '+(', '.join(identity['actual_methods']) or 'no eligible series'))
+            with st.expander('Forecast method confirmation'):st.json(identity)
             st.dataframe(pd.DataFrame([{k:v for k,v in s.items() if k in ('sku_id','location_id','status','method','usable_observations','missing_periods','censored_periods','calibration_status','reason_codes')} for s in bundle.series]),hide_index=True)
             chart_rows=[{'period':at,'series':s['sku_id']+' / '+s['location_id'],'forecast':s['point'][i]} for s in bundle.series if s['status']=='FORECAST' for i,at in enumerate(s['period_starts'])]
             if chart_rows:st.line_chart(pd.DataFrame(chart_rows),x='period',y='forecast',color='series')

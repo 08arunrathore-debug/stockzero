@@ -53,6 +53,7 @@ class Browser:
         raise AssertionError('Timed out: ' + expression + '\nPage: ' + str(await self.evaluate('document.body.innerText.slice(-6500)')))
 
     async def click_text(self, selector, text):
+        await self.idle()
         expression = """(() => {const nodes = [...document.querySelectorAll(%s)];
             const node = nodes.find(n => n.textContent.trim() === %s);
             if (!node) return null; node.scrollIntoView({block:'center',behavior:'instant'});
@@ -135,6 +136,8 @@ async def audit(args, folder):
             browser = Browser(socket)
             await browser.call('Page.enable')
             await browser.call('Accessibility.enable')
+            downloads=(args.output.parent/'downloads').resolve();downloads.mkdir(exist_ok=True)
+            await browser.call('Page.setDownloadBehavior',{'behavior':'allow','downloadPath':str(downloads)})
             await browser.call('Page.navigate', {'url': args.url})
             await browser.wait("[...document.querySelectorAll('h1')].some(n => n.textContent === 'StockZero')")
             await browser.wait("[...document.querySelectorAll('label')].some(n => n.textContent.trim() === 'Phase 2 import and planning')")
@@ -156,15 +159,44 @@ async def audit(args, folder):
             await browser.wait("document.body.innerText.includes('Forecast imported history')", timeout=60)
             imported = await collect(browser, 'imported_intake', args.output.parent)
             await browser.fill('Planning origin (ISO boundary in UTC)', '2026-12-07')
-            await browser.click_text('button', 'Forecast imported history')
+            await browser.fill('Forecast native periods',str(args.horizon))
+            if args.method!='empirical':
+                await browser.open_select('Forecast method')
+                await browser.wait("[...document.querySelectorAll('[role=option]')].some(n=>n.textContent.trim()==="+json.dumps(args.method)+")")
+                await browser.click_text('[role=option]',args.method)
+                await browser.wait("document.body.innerText.includes("+json.dumps('Requested forecast method: '+args.method+'; explicit fallback: none')+")")
+            for attempt in range(3):
+                await browser.click_text('button', 'Forecast imported history')
+                try:
+                    await browser.wait("document.body.innerText.includes('Forecast running locally') || document.body.innerText.includes('Draft replenishment')",timeout=5)
+                    break
+                except AssertionError:
+                    if attempt==2:raise
             await browser.wait("document.body.innerText.includes('Draft replenishment')", timeout=60)
             await browser.idle()
+            await browser.wait("document.body.innerText.includes("+json.dumps('requested: '+args.method+'; actual: '+args.method)+")")
+            await browser.click_text('button','Download forecasts JSON')
+            forecast_file=downloads/'stockzero_forecasts.json'
+            for _ in range(100):
+                if forecast_file.exists():break
+                await asyncio.sleep(.1)
+            backend=json.loads(forecast_file.read_text())
+            if backend['config']['method']!=args.method or any(s.get('method')!=args.method for s in backend['series'] if s['status']=='FORECAST'):
+                raise AssertionError('Downloaded backend method does not match selection')
             await browser.open_select('Confirmed absent records')
             await browser.wait("[...document.querySelectorAll('[role=option]')].some(n => n.textContent.includes('customer_commitments'))")
             await browser.click_text('[role=option]', 'customer_commitments')
+            await browser.call('Input.dispatchKeyEvent',{'type':'keyDown','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
+            await browser.call('Input.dispatchKeyEvent',{'type':'keyUp','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
             await asyncio.sleep(.2)
             await browser.idle()
-            await browser.click_text('button', 'Plan and revalidate quantities')
+            for attempt in range(3):
+                await browser.click_text('button', 'Plan and revalidate quantities')
+                try:
+                    await browser.wait("document.body.innerText.includes('Plan running locally') || document.body.innerText.includes('Record review and prepare draft export')",timeout=5)
+                    break
+                except AssertionError:
+                    if attempt==2:raise
             await browser.wait("document.body.innerText.includes('Record review and prepare draft export')", timeout=60)
             await browser.idle()
             await browser.fill('Local reviewer', 'Synthetic browser audit')
@@ -173,11 +205,29 @@ async def audit(args, folder):
             await browser.click_text('button', 'Record review and prepare draft export')
             await browser.wait("document.body.innerText.includes('Download reviewed draft workbook')")
             reviewed = await collect(browser, 'reviewed_draft', args.output.parent)
+            await browser.click_text('button','Download reviewed draft workbook')
+            for _ in range(100):
+                books=list(downloads.glob('*.xlsx'))
+                if books:break
+                await asyncio.sleep(.1)
+            if len(books)!=1:raise AssertionError('Expected one actual workbook download')
+            import openpyxl
+            from hashlib import sha256
+            book=openpyxl.load_workbook(books[0],read_only=True)
+            manifest={r[1]:r[2] for r in book['Assumptions_Manifest'].values if len(r)>2}
+            if manifest.get('forecast.config.method')!=args.method:raise AssertionError('Workbook selected method mismatch')
+            if json.loads(manifest.get('forecast.identity.actual_methods','[]'))!=[args.method]:raise AssertionError('Workbook actual method mismatch')
+            forecast_rows=list(book['Forecasts'].values);header=list(forecast_rows[4]);method_column=header.index('method')
+            if any(r[method_column]!=args.method for r in forecast_rows[5:] if r[method_column]):raise AssertionError('Workbook row method mismatch')
+            book.close()
+            proof={'requested_method':args.method,'actual_methods':sorted({s['method'] for s in backend['series'] if s['status']=='FORECAST'}),
+                'backend_config_confirmed':True,'display_confirmed':True,'workbook_manifest_confirmed':True,'workbook_rows_confirmed':True,
+                'forecast_sha256':sha256(forecast_file.read_bytes()).hexdigest(),'workbook_sha256':sha256(books[0].read_bytes()).hexdigest()}
             result = {'scope': 'Linux headless Chromium; synthetic five-file import, forecast, plan and reviewed-draft flow', 'browser': version,
                 'native_windows_excel': 'not_run', 'native_macos_spreadsheet': 'not_run', 'windows_acl': 'not_run',
                 'screen_reader_audit': 'not_run', 'full_wcag_conformance': 'not_claimed',
                 'fixture_files': ['sales.csv', 'inventory.csv', 'supplier.csv', 'orders.csv', 'receipts.csv'],
-                'states': [initial, imported, reviewed]}
+                'states': [initial, imported, reviewed], 'method_proof':proof}
             result['passed'] = all(state['passed'] for state in result['states'])
             return result
     finally:
@@ -246,6 +296,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8503')
     parser.add_argument('--chrome')
+    parser.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses'],default='empirical')
+    parser.add_argument('--horizon',type=int,default=4)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     endpoint = urlparse(args.url)

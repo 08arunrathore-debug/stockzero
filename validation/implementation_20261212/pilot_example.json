@@ -1,0 +1,131 @@
+{
+  "synthetic": true,
+  "usable_observations": 24,
+  "actual_method": "adaptive",
+  "quantity": 12,
+  "estimated_goods_total_INR": "6",
+  "readiness": {
+    "dataset_id": "b260d034d4e92a5fbddd7554",
+    "as_of": "2026-12-07T00:00:00+00:00",
+    "technical_input_status": "VALIDATED_INPUT_SCOPE",
+    "dated_plan_series": 1,
+    "series": 1,
+    "completed_history_rows": 24,
+    "observed_available_rows": 24,
+    "issues": [
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "products",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      },
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "locations",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      },
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "suppliers",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      },
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "demand_periods",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      },
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "inventory_snapshots",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      },
+      {
+        "severity": "WARNING",
+        "code": "LEGACY_PROFILE_HEADER_ONLY",
+        "message": "Profile 2.0 verifies headers only; re-save a reviewed 2.1 profile for type/unit/structure drift checks",
+        "table": "supplier_items",
+        "source_ref": "",
+        "sku_id": "",
+        "location_id": "",
+        "field": "",
+        "source_name": "",
+        "sheet": "",
+        "row": null,
+        "column": ""
+      }
+    ],
+    "capabilities": {
+      "001|A": {
+        "flags": [
+          "FORECAST_ONLY",
+          "DATED_PLAN"
+        ],
+        "usable_observations": 24,
+        "issues": [
+          "LEGACY_PROFILE_HEADER_ONLY",
+          "LEGACY_PROFILE_HEADER_ONLY",
+          "LEGACY_PROFILE_HEADER_ONLY",
+          "LEGACY_PROFILE_HEADER_ONLY",
+          "LEGACY_PROFILE_HEADER_ONLY",
+          "LEGACY_PROFILE_HEADER_ONLY"
+        ]
+      }
+    },
+    "operational_acceptance": "PENDING_GENUINE_CUSTOMER_SHADOW_CYCLES",
+    "commercial_acceptance": "PENDING_CUSTOMER_RECONCILIATION_AND_SIGNOFF",
+    "calibration_accepted": false,
+    "savings_verified": false,
+    "next_actions": [
+      "Confirm source/accounting meanings and units",
+      "Review dated stock/receipts/commitments with purchasing owner",
+      "Freeze policies and prospective comparison dates",
+      "Record buyer overrides, adverse outcomes and matured results",
+      "Reconcile monetary evidence and obtain scope-specific sign-off"
+    ]
+  },
+  "native": "LibreOffice source reimport and reviewed-export values passed"
+}

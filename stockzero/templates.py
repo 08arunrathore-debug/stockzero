@@ -91,3 +91,36 @@ def write_templates(directory):
         if path.is_symlink():raise ValueError('SYMLINK_OUTPUT_REJECTED')
         path.write_bytes(content)
     return len(template_files())
+
+
+def synthetic_example_files():
+    """A clearly labelled demo with a reusable *unconfirmed* mapping profile."""
+    from datetime import datetime,timedelta,timezone
+    from openpyxl import Workbook
+    origin=datetime(2026,12,7,tzinfo=timezone.utc)
+    rows={
+        'products':[{'sku_id':'001','base_uom':'piece','name':'SYNTHETIC example item'}],
+        'locations':[{'location_id':'A','business_timezone':'UTC'}],
+        'suppliers':[{'supplier_id':'S','name':'SYNTHETIC example supplier','currency':'INR'}],
+        'demand_periods':[{'sku_id':'001','location_id':'A','period_start':(origin-timedelta(weeks=24-i)).isoformat(),'quantity':8,'frequency':'W','coverage':True,'availability_state':'OBSERVED_AVAILABLE','known_at':(origin-timedelta(weeks=23-i)).isoformat()} for i in range(24)],
+        'inventory_snapshots':[{'sku_id':'001','location_id':'A','as_of':origin.isoformat(),'on_hand':8,'stock_basis':'physical','known_at':origin.isoformat()}],
+        'supplier_items':[{'sku_id':'001','location_id':'A','supplier_id':'S','lead':7,'lead_unit':'calendar_days','pack_size':12,'order_multiple':12,'moq':12,'unit_price':'0.5','currency':'INR','confirmed':True,'constraints_confirmed':True,'known_at':origin.isoformat()}]}
+    name='stockzero_synthetic_inventory.xlsx';book=Workbook();book.remove(book.active);mappings=[]
+    for table,records in rows.items():
+        sheet=book.create_sheet(table);columns=list(records[0]);sheet.append(columns)
+        for record in records:sheet.append([record.get(c) for c in columns])
+        sheet.freeze_panes='A2';sheet.auto_filter.ref=sheet.dimensions
+        for column in sheet.columns:sheet.column_dimensions[column[0].column_letter].width=min(48,max(18,max(len(str(c.value or '')) for c in column)+2))
+        mappings.append({'source_name':name,'sheet':table,'target':table,'header_row':1,'columns':{c:c for c in columns}})
+    data=BytesIO();book.save(data);book.close()
+    return {name:data.getvalue(),
+        'mapping_profile.json':json.dumps({'profile':{'schema_version':'2.0','confirmed':False,'tables':mappings},
+            'rules':{'frequency':'W','timezone':'UTC','date_format':'auto','complete_extract':True,'base_uom':'piece'}},indent=2).encode(),
+        'README.txt':b'SYNTHETIC DEMONSTRATION ONLY\nUpload the XLSX as Source files, then mapping_profile.json as Saved mapping profile. Review and confirm mappings. Origin: 2026-12-07, horizon: 4. No open purchase orders/customer commitments are included; confirm their absence for this demo only. Prices, lead times, demand and inventory are invented demonstration assumptions, never customer facts. Supplier orders remain drafts.\n'}
+
+
+def synthetic_example_archive():
+    stream=BytesIO()
+    with ZipFile(stream,'w',compression=ZIP_DEFLATED) as archive:
+        for name,content in synthetic_example_files().items():archive.writestr(name,content)
+    return stream.getvalue()

@@ -63,14 +63,8 @@ def feasible_dates(as_of,policy):
     raise ValueError('No feasible receiving date within one year')
 
 
-def empirical_leads(orders,receipts,as_of,minimum=20):
-    """Completion lead observations, linked and strictly known/effective at origin.
-
-    Canceled/closed-short orders are not full-delivery observations. No survival
-    distribution or reliability for the censored open population is fabricated.
-    """
-    minimum=quanta(minimum,'minimum lead observations',positive=True)
-    cutoff=timestamp(as_of);values=[];versions={};bindings={};on_time=[];excluded=0;censored=0
+def known_po_versions(orders,as_of):
+    cutoff=timestamp(as_of);versions={};bindings={}
     for order in orders:
         start=timestamp(order['order_at']);known=timestamp(order.get('known_at') or order['order_at'])
         effective=timestamp(order.get('effective_from') or order.get('cancelled_at') or known)
@@ -81,6 +75,18 @@ def empirical_leads(orders,receipts,as_of,minimum=20):
         version=(effective,known)
         if key not in versions or version>versions[key][0]:versions[key]=(version,order)
         elif version==versions[key][0] and order!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
+    return versions
+
+
+def empirical_leads(orders,receipts,as_of,minimum=20):
+    """Completion lead observations, linked and strictly known/effective at origin.
+
+    Canceled/closed-short orders are not full-delivery observations. No survival
+    distribution or reliability for the censored open population is fabricated.
+    """
+    minimum=quanta(minimum,'minimum lead observations',positive=True)
+    cutoff=timestamp(as_of);values=[];versions={};bindings={};on_time=[];excluded=0;censored=0
+    versions=known_po_versions(orders,as_of)
     usable={};receipt_ids=set()
     for index,receipt in enumerate(receipts):
         if receipt.get('po_line_id') not in versions:continue
