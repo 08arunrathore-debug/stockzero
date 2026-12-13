@@ -1,0 +1,2912 @@
+{
+  "protocol_sha256": "4e0b5fd417950698366028a18e1e677a461fe03512ea0a7515f405901d529337",
+  "results": [
+    {
+      "case": "stable",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "79929932cae9fe14f2372dc5778c23e4c7118be93b18ab2ac62c2c7576071df2",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 158,
+            "immediate_fulfillment_quanta": 155,
+            "fill_rate": 0.9810126582278481,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 5.916666666666667,
+            "ending_on_hand": 1,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.4480268109295333,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "71",
+            "shortage": "27",
+            "ordering": "14.8",
+            "terminal": "-1.7",
+            "total": "111.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "stable",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "79929932cae9fe14f2372dc5778c23e4c7118be93b18ab2ac62c2c7576071df2",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 158,
+            "immediate_fulfillment_quanta": 157,
+            "fill_rate": 0.9936708860759493,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 9.0,
+            "ending_on_hand": 11,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.654746681256314,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "108",
+            "shortage": "9",
+            "ordering": "15.6",
+            "terminal": "-2.3",
+            "total": "130.3"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "stable",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "79929932cae9fe14f2372dc5778c23e4c7118be93b18ab2ac62c2c7576071df2",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 158,
+            "immediate_fulfillment_quanta": 155,
+            "fill_rate": 0.9810126582278481,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 9.916666666666666,
+            "ending_on_hand": 13,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.654746681256314,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "119",
+            "shortage": "27",
+            "ordering": "15.6",
+            "terminal": "-2.5",
+            "total": "159.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "stable",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "85ede526aaf4cd2e30b31e15c3d9199d67d2bc0f5549114f83fb90412d7d8d18",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 141,
+            "immediate_fulfillment_quanta": 140,
+            "fill_rate": 0.9929078014184397,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 6.666666666666667,
+            "ending_on_hand": 8,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.0368111930481,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "80",
+            "shortage": "9",
+            "ordering": "14.0",
+            "terminal": "-2.4",
+            "total": "100.6"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "stable",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "85ede526aaf4cd2e30b31e15c3d9199d67d2bc0f5549114f83fb90412d7d8d18",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 141,
+            "immediate_fulfillment_quanta": 140,
+            "fill_rate": 0.9929078014184397,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 10.333333333333334,
+            "ending_on_hand": 8,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 5.022173057773121,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "124",
+            "shortage": "9",
+            "ordering": "14.0",
+            "terminal": "-2.4",
+            "total": "144.6"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "stable",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "85ede526aaf4cd2e30b31e15c3d9199d67d2bc0f5549114f83fb90412d7d8d18",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 141,
+            "immediate_fulfillment_quanta": 141,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.833333333333334,
+            "ending_on_hand": 11,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.265986323710904,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "118",
+            "shortage": "0",
+            "ordering": "14.4",
+            "terminal": "-2.7",
+            "total": "129.7"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "c7e826fa59060585a2c2d569b5ec8bc09c1af21bbb6c7d049c39b414d5391501",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 122,
+            "immediate_fulfillment_quanta": 122,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 16.666666666666668,
+            "ending_on_hand": 34,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 4.654746681256314,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "200",
+            "shortage": "0",
+            "ordering": "13.2",
+            "terminal": "-3.4",
+            "total": "209.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "c7e826fa59060585a2c2d569b5ec8bc09c1af21bbb6c7d049c39b414d5391501",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 122,
+            "immediate_fulfillment_quanta": 122,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 21.333333333333332,
+            "ending_on_hand": 30,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 9,
+            "proposal_quantity_std": 7.803133273813083,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 9,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "256",
+            "shortage": "0",
+            "ordering": "13.6",
+            "terminal": "-3.8",
+            "total": "265.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "c7e826fa59060585a2c2d569b5ec8bc09c1af21bbb6c7d049c39b414d5391501",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 122,
+            "immediate_fulfillment_quanta": 122,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 20.333333333333332,
+            "ending_on_hand": 26,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 9.255628917943215,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "244",
+            "shortage": "0",
+            "ordering": "13.2",
+            "terminal": "-3.4",
+            "total": "253.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "367dd6be379f2715b610cecd119d294cb51650a5d5483824757c61c12fdb748b",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 138,
+            "immediate_fulfillment_quanta": 138,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 17.416666666666668,
+            "ending_on_hand": 34,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 5.686240703077327,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "209",
+            "shortage": "0",
+            "ordering": "15.6",
+            "terminal": "-4.2",
+            "total": "220.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "367dd6be379f2715b610cecd119d294cb51650a5d5483824757c61c12fdb748b",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 138,
+            "immediate_fulfillment_quanta": 138,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 23.083333333333332,
+            "ending_on_hand": 38,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 10.934146311237816,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "277",
+            "shortage": "0",
+            "ordering": "15.2",
+            "terminal": "-3.8",
+            "total": "288.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "seasonal",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "367dd6be379f2715b610cecd119d294cb51650a5d5483824757c61c12fdb748b",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 138,
+            "immediate_fulfillment_quanta": 138,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 19.083333333333332,
+            "ending_on_hand": 22,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 10.954451150103322,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "229",
+            "shortage": "0",
+            "ordering": "14.4",
+            "terminal": "-3.0",
+            "total": "240.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "a1b3f679beeb07fc08b93b837e31d9684e91ce7bb65d9ad3587cb1f88b4b2cb8",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 81,
+            "immediate_fulfillment_quanta": 44,
+            "fill_rate": 0.5432098765432098,
+            "stockout_periods": 3,
+            "period_no_immediate_shortage_fraction": 0.75,
+            "mean_period_end_on_hand": 14.583333333333334,
+            "ending_on_hand": 0,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 3,
+            "proposal_quantity_std": 5.446711546122731,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 3,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "175",
+            "shortage": "333",
+            "ordering": "3.6",
+            "terminal": "-1.6",
+            "total": "510.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "a1b3f679beeb07fc08b93b837e31d9684e91ce7bb65d9ad3587cb1f88b4b2cb8",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 81,
+            "immediate_fulfillment_quanta": 56,
+            "fill_rate": 0.691358024691358,
+            "stockout_periods": 2,
+            "period_no_immediate_shortage_fraction": 0.8333333333333334,
+            "mean_period_end_on_hand": 17.083333333333332,
+            "ending_on_hand": 0,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 4,
+            "proposal_quantity_std": 5.527707983925667,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 4,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "205",
+            "shortage": "225",
+            "ordering": "4.4",
+            "terminal": "-1.2",
+            "total": "433.2"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "a1b3f679beeb07fc08b93b837e31d9684e91ce7bb65d9ad3587cb1f88b4b2cb8",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 81,
+            "immediate_fulfillment_quanta": 69,
+            "fill_rate": 0.8518518518518519,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 23.333333333333332,
+            "ending_on_hand": 3,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 2,
+            "proposal_quantity_std": 9.521904571390467,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 2,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "280",
+            "shortage": "108",
+            "ordering": "4.8",
+            "terminal": "-0.3",
+            "total": "392.5"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "f089295a91bb01f5ad1c2ec1a200ee203b64eda9893c8b3ebe6ab8f21b3efebd",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 59,
+            "immediate_fulfillment_quanta": 44,
+            "fill_rate": 0.7457627118644068,
+            "stockout_periods": 2,
+            "period_no_immediate_shortage_fraction": 0.8333333333333334,
+            "mean_period_end_on_hand": 8.75,
+            "ending_on_hand": 20,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 3,
+            "proposal_quantity_std": 6.289320754704402,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 3,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "105",
+            "shortage": "135",
+            "ordering": "4.0",
+            "terminal": "-2.0",
+            "total": "242.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "f089295a91bb01f5ad1c2ec1a200ee203b64eda9893c8b3ebe6ab8f21b3efebd",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 59,
+            "immediate_fulfillment_quanta": 54,
+            "fill_rate": 0.9152542372881356,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 26.25,
+            "ending_on_hand": 42,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 5,
+            "proposal_quantity_std": 8.86942313043338,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 5,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "315",
+            "shortage": "45",
+            "ordering": "7.2",
+            "terminal": "-4.2",
+            "total": "363.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "intermittent",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "f089295a91bb01f5ad1c2ec1a200ee203b64eda9893c8b3ebe6ab8f21b3efebd",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 59,
+            "immediate_fulfillment_quanta": 54,
+            "fill_rate": 0.9152542372881356,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 24.916666666666668,
+            "ending_on_hand": 34,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 4,
+            "proposal_quantity_std": 8.692269873603532,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 4,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "299",
+            "shortage": "45",
+            "ordering": "6.4",
+            "terminal": "-3.4",
+            "total": "347.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "273e3256f31fa70ce1e81f271e327e301ae8c467628f51043ba807c59713fcc9",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 306,
+            "immediate_fulfillment_quanta": 192,
+            "fill_rate": 0.6274509803921569,
+            "stockout_periods": 12,
+            "period_no_immediate_shortage_fraction": 0.0,
+            "mean_period_end_on_hand": 0.0,
+            "ending_on_hand": 0,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 2.748737083745107,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "0",
+            "shortage": "1026",
+            "ordering": "18.4",
+            "terminal": "-1.6",
+            "total": "1042.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "273e3256f31fa70ce1e81f271e327e301ae8c467628f51043ba807c59713fcc9",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 306,
+            "immediate_fulfillment_quanta": 255,
+            "fill_rate": 0.8333333333333334,
+            "stockout_periods": 7,
+            "period_no_immediate_shortage_fraction": 0.4166666666666667,
+            "mean_period_end_on_hand": 1.5833333333333333,
+            "ending_on_hand": 9,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 6.137317546507322,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "19",
+            "shortage": "459",
+            "ordering": "25.2",
+            "terminal": "-2.1",
+            "total": "501.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "273e3256f31fa70ce1e81f271e327e301ae8c467628f51043ba807c59713fcc9",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 306,
+            "immediate_fulfillment_quanta": 271,
+            "fill_rate": 0.8856209150326797,
+            "stockout_periods": 5,
+            "period_no_immediate_shortage_fraction": 0.5833333333333334,
+            "mean_period_end_on_hand": 7.583333333333333,
+            "ending_on_hand": 17,
+            "ending_pipeline": 20,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 7.386173268720112,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "91",
+            "shortage": "315",
+            "ordering": "28.4",
+            "terminal": "-3.7",
+            "total": "430.7"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "73a956107460acf90584fe801f839362410933ac3582cdf3569ea58e57f62025",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 270,
+            "immediate_fulfillment_quanta": 190,
+            "fill_rate": 0.7037037037037037,
+            "stockout_periods": 10,
+            "period_no_immediate_shortage_fraction": 0.16666666666666666,
+            "mean_period_end_on_hand": 0.25,
+            "ending_on_hand": 2,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 2.748737083745107,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "3",
+            "shortage": "720",
+            "ordering": "18.4",
+            "terminal": "-1.8",
+            "total": "739.6"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "73a956107460acf90584fe801f839362410933ac3582cdf3569ea58e57f62025",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 270,
+            "immediate_fulfillment_quanta": 238,
+            "fill_rate": 0.8814814814814815,
+            "stockout_periods": 5,
+            "period_no_immediate_shortage_fraction": 0.5833333333333334,
+            "mean_period_end_on_hand": 4.333333333333333,
+            "ending_on_hand": 18,
+            "ending_pipeline": 24,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 5.497474167490215,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "52",
+            "shortage": "288",
+            "ordering": "25.6",
+            "terminal": "-4.2",
+            "total": "361.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "increase",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "73a956107460acf90584fe801f839362410933ac3582cdf3569ea58e57f62025",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 270,
+            "immediate_fulfillment_quanta": 238,
+            "fill_rate": 0.8814814814814815,
+            "stockout_periods": 4,
+            "period_no_immediate_shortage_fraction": 0.6666666666666666,
+            "mean_period_end_on_hand": 5.916666666666667,
+            "ending_on_hand": 22,
+            "ending_pipeline": 24,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 6.209312003399052,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "71",
+            "shortage": "288",
+            "ordering": "26.0",
+            "terminal": "-4.6",
+            "total": "380.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "97b4a885f30166c5c2024c55fbcc89f04216f96f761572c2432155c924d7a392",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 58,
+            "immediate_fulfillment_quanta": 58,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 23.166666666666668,
+            "ending_on_hand": 22,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 3.7712361663282534,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "278",
+            "shortage": "0",
+            "ordering": "6.4",
+            "terminal": "-3.0",
+            "total": "281.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "97b4a885f30166c5c2024c55fbcc89f04216f96f761572c2432155c924d7a392",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 58,
+            "immediate_fulfillment_quanta": 58,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 15.166666666666666,
+            "ending_on_hand": 14,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 7,
+            "proposal_quantity_std": 3.9440531887330774,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 7,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "182",
+            "shortage": "0",
+            "ordering": "5.6",
+            "terminal": "-2.2",
+            "total": "185.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "97b4a885f30166c5c2024c55fbcc89f04216f96f761572c2432155c924d7a392",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 58,
+            "immediate_fulfillment_quanta": 58,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 15.166666666666666,
+            "ending_on_hand": 14,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 7,
+            "proposal_quantity_std": 3.9440531887330774,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 7,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "182",
+            "shortage": "0",
+            "ordering": "5.6",
+            "terminal": "-2.2",
+            "total": "185.4"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "e5b183ca1c641f137a2aeed33d91f440de1bacc6b7dabe22f3cc558347f1112e",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 62,
+            "immediate_fulfillment_quanta": 62,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 21.75,
+            "ending_on_hand": 26,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 3.7712361663282534,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "261",
+            "shortage": "0",
+            "ordering": "6.4",
+            "terminal": "-2.6",
+            "total": "264.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "e5b183ca1c641f137a2aeed33d91f440de1bacc6b7dabe22f3cc558347f1112e",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 62,
+            "immediate_fulfillment_quanta": 62,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 20.416666666666668,
+            "ending_on_hand": 14,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 6,
+            "proposal_quantity_std": 5.446711546122731,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 6,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "245",
+            "shortage": "0",
+            "ordering": "6.0",
+            "terminal": "-2.2",
+            "total": "248.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "decrease",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "e5b183ca1c641f137a2aeed33d91f440de1bacc6b7dabe22f3cc558347f1112e",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 62,
+            "immediate_fulfillment_quanta": 62,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 17.416666666666668,
+            "ending_on_hand": 14,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 6,
+            "proposal_quantity_std": 5.446711546122731,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 6,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "209",
+            "shortage": "0",
+            "ordering": "6.0",
+            "terminal": "-2.2",
+            "total": "212.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "498f90fb1eac778922e5ca86fd1091dc5e039054ea155c1569827a3bb5021f08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.5,
+            "ending_on_hand": 15,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 5.120763831912406,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "114",
+            "shortage": "0",
+            "ordering": "10.4",
+            "terminal": "-2.3",
+            "total": "122.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "498f90fb1eac778922e5ca86fd1091dc5e039054ea155c1569827a3bb5021f08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 10.833333333333334,
+            "ending_on_hand": 15,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 4.853406592853679,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "130",
+            "shortage": "0",
+            "ordering": "10.4",
+            "terminal": "-2.3",
+            "total": "138.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "498f90fb1eac778922e5ca86fd1091dc5e039054ea155c1569827a3bb5021f08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.5,
+            "ending_on_hand": 15,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 5.120763831912406,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "114",
+            "shortage": "0",
+            "ordering": "10.4",
+            "terminal": "-2.3",
+            "total": "122.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "6772667cae468f68e6737caa49eba650399ffa16e49e204a7907f42367920109",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 144,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 7.0,
+            "ending_on_hand": 0,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 4.988876515698588,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "84",
+            "shortage": "0",
+            "ordering": "11.2",
+            "terminal": "-1.6",
+            "total": "93.6"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "6772667cae468f68e6737caa49eba650399ffa16e49e204a7907f42367920109",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 141,
+            "fill_rate": 0.9791666666666666,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 9.25,
+            "ending_on_hand": 3,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 8,
+            "proposal_quantity_std": 7.14142842854285,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 8,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "111",
+            "shortage": "27",
+            "ordering": "10.8",
+            "terminal": "-1.5",
+            "total": "147.3"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "supplier_delay",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "6772667cae468f68e6737caa49eba650399ffa16e49e204a7907f42367920109",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 144,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 7.666666666666667,
+            "ending_on_hand": 4,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 5.022173057773122,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "92",
+            "shortage": "0",
+            "ordering": "11.6",
+            "terminal": "-2.0",
+            "total": "101.6"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "d03ffa6e51bb6b7f9b7377b171b44373fe2f4c560f80862b53727c19dd26703f",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 169,
+            "immediate_fulfillment_quanta": 166,
+            "fill_rate": 0.9822485207100592,
+            "stockout_periods": 2,
+            "period_no_immediate_shortage_fraction": 0.8333333333333334,
+            "mean_period_end_on_hand": 5.583333333333333,
+            "ending_on_hand": 2,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 6.073622386096199,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "67",
+            "shortage": "27",
+            "ordering": "13.6",
+            "terminal": "-1.8",
+            "total": "105.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "d03ffa6e51bb6b7f9b7377b171b44373fe2f4c560f80862b53727c19dd26703f",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 169,
+            "immediate_fulfillment_quanta": 169,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 10.333333333333334,
+            "ending_on_hand": 7,
+            "ending_pipeline": 24,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 6.073622386096199,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "124",
+            "shortage": "0",
+            "ordering": "15.2",
+            "terminal": "-3.1",
+            "total": "136.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "d03ffa6e51bb6b7f9b7377b171b44373fe2f4c560f80862b53727c19dd26703f",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 169,
+            "immediate_fulfillment_quanta": 169,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.333333333333334,
+            "ending_on_hand": 7,
+            "ending_pipeline": 24,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 6.289320754704402,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "112",
+            "shortage": "0",
+            "ordering": "15.2",
+            "terminal": "-3.1",
+            "total": "124.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "328357a060d4bd9eada695f0d8e2d42fa8c1995f9bf080accfb9709a7e13f916",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 11.166666666666666,
+            "ending_on_hand": 11,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 4.459696053419884,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "134",
+            "shortage": "0",
+            "ordering": "10.0",
+            "terminal": "-1.9",
+            "total": "142.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "328357a060d4bd9eada695f0d8e2d42fa8c1995f9bf080accfb9709a7e13f916",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 12.5,
+            "ending_on_hand": 15,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 9,
+            "proposal_quantity_std": 5.849976258261415,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 9,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "150",
+            "shortage": "0",
+            "ordering": "10.4",
+            "terminal": "-2.3",
+            "total": "158.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "partial_receipt",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "328357a060d4bd9eada695f0d8e2d42fa8c1995f9bf080accfb9709a7e13f916",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 129,
+            "immediate_fulfillment_quanta": 129,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.833333333333334,
+            "ending_on_hand": 11,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 9,
+            "proposal_quantity_std": 5.280993172584953,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 9,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "118",
+            "shortage": "0",
+            "ordering": "10.0",
+            "terminal": "-1.9",
+            "total": "126.1"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "2383cc1dbba17823c46c86279b8ceaf0d55296d73afac79b0cd441fb43a87378",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 151,
+            "immediate_fulfillment_quanta": 151,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 5.916666666666667,
+            "ending_on_hand": 5,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 2.309401076758503,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "71",
+            "shortage": "0",
+            "ordering": "14.4",
+            "terminal": "-1.7",
+            "total": "83.7"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "2383cc1dbba17823c46c86279b8ceaf0d55296d73afac79b0cd441fb43a87378",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 151,
+            "immediate_fulfillment_quanta": 151,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.916666666666666,
+            "ending_on_hand": 9,
+            "ending_pipeline": 16,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.570436400267363,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "119",
+            "shortage": "0",
+            "ordering": "15.2",
+            "terminal": "-2.5",
+            "total": "131.7"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "2383cc1dbba17823c46c86279b8ceaf0d55296d73afac79b0cd441fb43a87378",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 151,
+            "immediate_fulfillment_quanta": 151,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 8.583333333333334,
+            "ending_on_hand": 9,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.459696053419884,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "103",
+            "shortage": "0",
+            "ordering": "14.8",
+            "terminal": "-2.1",
+            "total": "115.7"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "f22e9b98c0459fa6c2d7e8940eb8c7b3081c01aa20b120e6c8076a341515ae08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 144,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 7.25,
+            "ending_on_hand": 8,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.0368111930481,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "87",
+            "shortage": "0",
+            "ordering": "14.0",
+            "terminal": "-2.0",
+            "total": "99.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "f22e9b98c0459fa6c2d7e8940eb8c7b3081c01aa20b120e6c8076a341515ae08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 144,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 11.916666666666666,
+            "ending_on_hand": 12,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 5.656854249492381,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "143",
+            "shortage": "0",
+            "ordering": "14.4",
+            "terminal": "-2.4",
+            "total": "155.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "budget",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "f22e9b98c0459fa6c2d7e8940eb8c7b3081c01aa20b120e6c8076a341515ae08",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 144,
+            "immediate_fulfillment_quanta": 144,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 9.916666666666666,
+            "ending_on_hand": 12,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.6514837167011076,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "119",
+            "shortage": "0",
+            "ordering": "14.4",
+            "terminal": "-2.4",
+            "total": "131.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "a7235cd32348f70283a1e5a1c88300ae8b8500a9c1e4a03bbd5de5130d6fc7b3",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 156,
+            "immediate_fulfillment_quanta": 154,
+            "fill_rate": 0.9871794871794872,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 6.666666666666667,
+            "ending_on_hand": 6,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.0368111930481,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "80",
+            "shortage": "18",
+            "ordering": "1480",
+            "terminal": "-180",
+            "total": "1398"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "a7235cd32348f70283a1e5a1c88300ae8b8500a9c1e4a03bbd5de5130d6fc7b3",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 156,
+            "immediate_fulfillment_quanta": 156,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 11.0,
+            "ending_on_hand": 16,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 4.988876515698588,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "132",
+            "shortage": "0",
+            "ordering": "1600",
+            "terminal": "-280",
+            "total": "1452"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "a7235cd32348f70283a1e5a1c88300ae8b8500a9c1e4a03bbd5de5130d6fc7b3",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 156,
+            "immediate_fulfillment_quanta": 154,
+            "fill_rate": 0.9871794871794872,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 8.333333333333334,
+            "ending_on_hand": 14,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.041451884327381,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "100",
+            "shortage": "18",
+            "ordering": "1560",
+            "terminal": "-260",
+            "total": "1418"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "0f5db2a11accd25c8b97ec77ff86c01fa85cdb4b8ffc2765c50dc8d3eb198f38",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 147,
+            "immediate_fulfillment_quanta": 140,
+            "fill_rate": 0.9523809523809523,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 9.75,
+            "ending_on_hand": 16,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.265986323710904,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "117",
+            "shortage": "63",
+            "ordering": "1440",
+            "terminal": "-280",
+            "total": "1340"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "0f5db2a11accd25c8b97ec77ff86c01fa85cdb4b8ffc2765c50dc8d3eb198f38",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 147,
+            "immediate_fulfillment_quanta": 136,
+            "fill_rate": 0.9251700680272109,
+            "stockout_periods": 2,
+            "period_no_immediate_shortage_fraction": 0.8333333333333334,
+            "mean_period_end_on_hand": 9.166666666666666,
+            "ending_on_hand": 16,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 4.268749491621899,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "110",
+            "shortage": "99",
+            "ordering": "1360",
+            "terminal": "-240",
+            "total": "1329"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "high_value",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "0f5db2a11accd25c8b97ec77ff86c01fa85cdb4b8ffc2765c50dc8d3eb198f38",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 147,
+            "immediate_fulfillment_quanta": 136,
+            "fill_rate": 0.9251700680272109,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 8.083333333333334,
+            "ending_on_hand": 16,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.0368111930481,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "97",
+            "shortage": "99",
+            "ordering": "1400",
+            "terminal": "-280",
+            "total": "1316"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "5e62ef35b7742610ed9ba7b83f47d245902fa06dee35b262c397a46a734e49bc",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 128,
+            "immediate_fulfillment_quanta": 104,
+            "fill_rate": 0.8125,
+            "stockout_periods": 6,
+            "period_no_immediate_shortage_fraction": 0.5,
+            "mean_period_end_on_hand": 1.8333333333333333,
+            "ending_on_hand": 0,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 2.2110831935702664,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "22",
+            "shortage": "4.8",
+            "ordering": "8.8",
+            "terminal": "-0.8",
+            "total": "34.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "5e62ef35b7742610ed9ba7b83f47d245902fa06dee35b262c397a46a734e49bc",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 128,
+            "immediate_fulfillment_quanta": 100,
+            "fill_rate": 0.78125,
+            "stockout_periods": 6,
+            "period_no_immediate_shortage_fraction": 0.5,
+            "mean_period_end_on_hand": 2.5,
+            "ending_on_hand": 0,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 3.3166247903554,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "30",
+            "shortage": "5.6",
+            "ordering": "8.4",
+            "terminal": "-0.8",
+            "total": "43.2"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "5e62ef35b7742610ed9ba7b83f47d245902fa06dee35b262c397a46a734e49bc",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 128,
+            "immediate_fulfillment_quanta": 104,
+            "fill_rate": 0.8125,
+            "stockout_periods": 6,
+            "period_no_immediate_shortage_fraction": 0.5,
+            "mean_period_end_on_hand": 1.8333333333333333,
+            "ending_on_hand": 0,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 2.2110831935702664,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "22",
+            "shortage": "4.8",
+            "ordering": "8.8",
+            "terminal": "-0.8",
+            "total": "34.8"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "6664790bfb117cfe3f7e624d01de38ec2eb6aba216df56747a2956b406823983",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 145,
+            "immediate_fulfillment_quanta": 116,
+            "fill_rate": 0.8,
+            "stockout_periods": 7,
+            "period_no_immediate_shortage_fraction": 0.4166666666666667,
+            "mean_period_end_on_hand": 3.1666666666666665,
+            "ending_on_hand": 0,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 11,
+            "proposal_quantity_std": 3.197221015541813,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 11,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "38",
+            "shortage": "5.8",
+            "ordering": "10.4",
+            "terminal": "-1.2",
+            "total": "53.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "6664790bfb117cfe3f7e624d01de38ec2eb6aba216df56747a2956b406823983",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 145,
+            "immediate_fulfillment_quanta": 96,
+            "fill_rate": 0.6620689655172414,
+            "stockout_periods": 6,
+            "period_no_immediate_shortage_fraction": 0.5,
+            "mean_period_end_on_hand": 4.25,
+            "ending_on_hand": 0,
+            "ending_pipeline": 8,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 9,
+            "proposal_quantity_std": 4.10960933531265,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 9,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "51",
+            "shortage": "9.8",
+            "ordering": "8.0",
+            "terminal": "-0.8",
+            "total": "68.0"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "low_margin",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "6664790bfb117cfe3f7e624d01de38ec2eb6aba216df56747a2956b406823983",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 145,
+            "immediate_fulfillment_quanta": 124,
+            "fill_rate": 0.8551724137931035,
+            "stockout_periods": 5,
+            "period_no_immediate_shortage_fraction": 0.5833333333333334,
+            "mean_period_end_on_hand": 6.333333333333333,
+            "ending_on_hand": 8,
+            "ending_pipeline": 12,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 5.291502622129181,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "76",
+            "shortage": "4.2",
+            "ordering": "12.0",
+            "terminal": "-2.0",
+            "total": "90.2"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 0,
+      "method": "empirical",
+      "scenario_id": "9b082c7873a7277121edcfc6188c1f6ba8135f471a28e40d70fa4dfdcdb91017",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 140,
+            "immediate_fulfillment_quanta": 140,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 19.833333333333332,
+            "ending_on_hand": 20,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 2.748737083745107,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "238",
+            "shortage": "0",
+            "ordering": "10.88",
+            "terminal": "-1.60",
+            "total": "247.28"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 0,
+      "method": "mean4",
+      "scenario_id": "9b082c7873a7277121edcfc6188c1f6ba8135f471a28e40d70fa4dfdcdb91017",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 140,
+            "immediate_fulfillment_quanta": 136,
+            "fill_rate": 0.9714285714285714,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 18.5,
+            "ending_on_hand": 20,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.3166247903554,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "222",
+            "shortage": "36",
+            "ordering": "10.56",
+            "terminal": "-1.60",
+            "total": "266.96"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 0,
+      "method": "adaptive",
+      "scenario_id": "9b082c7873a7277121edcfc6188c1f6ba8135f471a28e40d70fa4dfdcdb91017",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 140,
+            "immediate_fulfillment_quanta": 137,
+            "fill_rate": 0.9785714285714285,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 18.666666666666668,
+            "ending_on_hand": 19,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 3.3166247903554,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "224",
+            "shortage": "27",
+            "ordering": "10.56",
+            "terminal": "-1.52",
+            "total": "260.04"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 1,
+      "method": "empirical",
+      "scenario_id": "b20c31de299d79d21513360a25d01a7aabea3be67974b1c6eb8502a4b79c15fe",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 116,
+            "immediate_fulfillment_quanta": 116,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 23.166666666666668,
+            "ending_on_hand": 24,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 12,
+            "proposal_quantity_std": 1.972026594366539,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 12,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "278",
+            "shortage": "0",
+            "ordering": "9.28",
+            "terminal": "-1.92",
+            "total": "285.36"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 1,
+      "method": "mean4",
+      "scenario_id": "b20c31de299d79d21513360a25d01a7aabea3be67974b1c6eb8502a4b79c15fe",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 116,
+            "immediate_fulfillment_quanta": 116,
+            "fill_rate": 1.0,
+            "stockout_periods": 0,
+            "period_no_immediate_shortage_fraction": 1.0,
+            "mean_period_end_on_hand": 22.5,
+            "ending_on_hand": 24,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 5.280993172584953,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "270",
+            "shortage": "0",
+            "ordering": "9.28",
+            "terminal": "-1.92",
+            "total": "277.36"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    },
+    {
+      "case": "multiple_suppliers",
+      "replicate": 1,
+      "method": "adaptive",
+      "scenario_id": "b20c31de299d79d21513360a25d01a7aabea3be67974b1c6eb8502a4b79c15fe",
+      "metrics": {
+        "series": [
+          {
+            "sku_id": "item",
+            "location_id": "store",
+            "periods": 12,
+            "demand_quanta": 116,
+            "immediate_fulfillment_quanta": 114,
+            "fill_rate": 0.9827586206896551,
+            "stockout_periods": 1,
+            "period_no_immediate_shortage_fraction": 0.9166666666666666,
+            "mean_period_end_on_hand": 20.833333333333332,
+            "ending_on_hand": 22,
+            "ending_pipeline": 0,
+            "ending_backlog": 0,
+            "decision_count": 12,
+            "positive_proposals": 10,
+            "proposal_quantity_std": 4.714045207910316,
+            "blocked_decisions": 0
+          }
+        ],
+        "actual_placed_order_lines": 10,
+        "costs_by_currency": {
+          "USD": {
+            "holding": "250",
+            "shortage": "18",
+            "ordering": "8.96",
+            "terminal": "-1.76",
+            "total": "275.20"
+          }
+        },
+        "terminal_accounting": "explicit values applied",
+        "working_capital": null,
+        "working_capital_reason": "A per-series confirmed valuation basis is required; holding cost is not automatically inventory asset value.",
+        "customer_savings_verified": false,
+        "scope": "Synthetic assumed operating scenarios. Inventory quantities stay per series; currencies are not converted or summed. End-period stock is a discrete ledger statistic, not continuous-time average capital."
+      },
+      "conservation": true
+    }
+  ],
+  "seconds": 84.73263213800965,
+  "peak_process_rss_mib": 177.359375,
+  "customer_savings_verified": false
+}
