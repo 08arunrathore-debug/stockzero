@@ -25,3 +25,7 @@ Before merging this candidate, require successful CI on its actual head commit a
 Run the existing application from this checkout and select “Phase 2 import and planning.” The combined local preview uses port 8504. The synthetic example is for testing and must not populate real customer history. No purchase is sent automatically.
 
 The branch excludes virtual environments, checkpoints, raw datasets, runtime stores and generated customer workbooks. Historical synthetic aggregate evidence remains committed for review.
+
+## Executed candidate validation
+
+The [clean pinned-environment suite](validation/release_integration/clean_tests.json) passed 390 tests in 113.620 seconds, with no failures/errors/skips. Pip consistency, compilation and AST checks passed. [Draft PR #11](https://github.com/08arunrathore-debug/stockzero/pull/11) is the combined review path. Head-specific remote CI must pass before any authorized merge; independent phase CI does not substitute for this check.

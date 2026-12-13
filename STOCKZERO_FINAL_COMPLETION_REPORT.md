@@ -75,16 +75,16 @@ The application deliberately rejects one million benchmark transaction rows at i
 
 ## Requested reports and sources of truth
 
-The reports are on their respective independent branches until authorized integration. This ledger complements, rather than rewrites, historical studies.
+All requested reports are now present together in this combined candidate. This ledger complements, rather than rewrites, historical studies.
 
-1. [Implementation audit and initial evidence](https://github.com/08arunrathore-debug/stockzero/blob/fix/ci-and-regression-validation/STOCKZERO_IMPLEMENTATION_AUDIT.md)
-2. [Remaining backlog](https://github.com/08arunrathore-debug/stockzero/blob/fix/ci-and-regression-validation/STOCKZERO_REMAINING_BACKLOG.md)
-3. [Forecast benchmark and primary research sources](https://github.com/08arunrathore-debug/stockzero/blob/feat/forecast-accuracy-improvements/STOCKZERO_FORECAST_BENCHMARK.md)
-4. [Replenishment validation](https://github.com/08arunrathore-debug/stockzero/blob/feat/replenishment-optimization/STOCKZERO_REPLENISHMENT_VALIDATION.md)
-5. [Customer compatibility](https://github.com/08arunrathore-debug/stockzero/blob/feat/universal-spreadsheet-ingestion/STOCKZERO_CUSTOMER_COMPATIBILITY.md)
+1. [Implementation audit and initial evidence](STOCKZERO_IMPLEMENTATION_AUDIT.md)
+2. [Remaining backlog](STOCKZERO_REMAINING_BACKLOG.md)
+3. [Forecast benchmark and primary research sources](STOCKZERO_FORECAST_BENCHMARK.md)
+4. [Replenishment validation](STOCKZERO_REPLENISHMENT_VALIDATION.md)
+5. [Customer compatibility](STOCKZERO_CUSTOMER_COMPATIBILITY.md)
 6. [Performance report](STOCKZERO_PERFORMANCE_REPORT.md)
-7. [Pilot readiness and materials](https://github.com/08arunrathore-debug/stockzero/blob/feat/customer-pilot-readiness/STOCKZERO_PILOT_READINESS.md)
-8. This final completion ledger, with [supplier diagnostics](https://github.com/08arunrathore-debug/stockzero/blob/feat/supplier-reliability-modeling/STOCKZERO_SUPPLIER_RELIABILITY.md), [matched business validation](https://github.com/08arunrathore-debug/stockzero/blob/feat/independent-business-validation/STOCKZERO_BUSINESS_VALIDATION.md), and [cross-platform CI evidence](validation/implementation_20261213/phase2_9_ci.json).
+7. [Pilot readiness and materials](STOCKZERO_PILOT_READINESS.md)
+8. This final completion ledger, with [supplier diagnostics](STOCKZERO_SUPPLIER_RELIABILITY.md), [matched business validation](STOCKZERO_BUSINESS_VALIDATION.md), and [cross-platform CI evidence](validation/implementation_20261213/phase2_9_ci.json).
 
 No virtual environment, model checkpoint, raw customer/public workbook or runtime store is included in the implementation commits. The pre-existing untracked detailed HTML report is preserved.
 
@@ -94,4 +94,6 @@ Every phase implementation has a successful three-platform workflow: Phase 1 run
 
 ## Permanent integration candidate
 
-The detached experiment is now a permanent branch based on updated main e4c2d2b. [Release integration guide](STOCKZERO_RELEASE_INTEGRATION.md) explains the alternative review path, reconciled shared files and merge precautions. [Source identity](validation/release_integration/source_identity.json) proves all 45 production Python files exactly match the accepted native/browser/22-case source. [Phase heads](validation/release_integration/phase_heads.json) identify every input. Two additional tests exercise the five combined CLI handlers and ensure a tampered plan cannot publish an explanation. The complete suite now contains 390 tests; executed clean-environment and remote CI results are recorded in this section as they finish.
+The detached experiment is now a permanent branch based on updated main e4c2d2b. [Release integration guide](STOCKZERO_RELEASE_INTEGRATION.md) explains the alternative review path, reconciled shared files and merge precautions. [Source identity](validation/release_integration/source_identity.json) proves all 45 production Python files exactly match the accepted native/browser/22-case source. [Phase heads](validation/release_integration/phase_heads.json) identify every input. Two additional tests exercise the five combined CLI handlers and ensure a tampered plan cannot publish an explanation. The [complete clean-environment run](validation/release_integration/clean_tests.json) passed **390 tests in 113.620 seconds**, with zero failures, errors or skips. The exact pinned core environment also passed pip consistency. Both added integration tests passed independently. Remote aggregate CI is running at 61fbfad in run 49076166165; it is not inferred successful from the independent phase runs.
+
+Combined draft: [PR #11](https://github.com/08arunrathore-debug/stockzero/pull/11). All requested reports are available together here. This candidate is not merged by this agent, and existing customer/algorithm limits remain explicit.
