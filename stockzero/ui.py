@@ -16,7 +16,7 @@ from stockzero.ingestion.validation import validate_dataset
 from stockzero.replenishment.policy import plan_replenishment
 from stockzero.reporting import review_plan,export_workbook
 from stockzero.storage import LocalStore,parse_json
-from stockzero.templates import template_archive
+from stockzero.templates import template_archive,synthetic_example_archive
 from stockzero.backup import backup_store,inspect_backup,restore_store
 from stockzero.monitoring import monitor_forecasts
 from pathlib import Path
@@ -100,6 +100,7 @@ def render():
     st.write('Import local Excel or CSV files, review their meaning, and forecast at their original daily, weekly or monthly frequency.')
     st.caption('Choose a statistical or local TabICL forecast, then review dated purchasing recommendations. Neural uncertainty and simulated costs remain experimental. Supplier orders remain local drafts.')
     st.download_button('Download blank intake templates',template_archive(),'stockzero_intake_templates.zip','application/zip')
+    st.download_button('Download synthetic example and mapping',synthetic_example_archive(),'stockzero_synthetic_example.zip','application/zip')
     store=LocalStore()
     _job_panel()
     if st.session_state.get('p2_job_error'):st.error(st.session_state.pop('p2_job_error'))
