@@ -30,7 +30,7 @@ class Allocation:
 
 def _prepare(items):
     if not items or len(items)>1000:raise ValueError('RESOURCE_LIMIT: require 1–1000 items')
-    prepared=[];keys=set()
+    prepared=[];keys=set();candidate_count=0
     for item in items:
         key=str(item['key'])
         if key in keys:raise ValueError('DUPLICATE_ITEM')
@@ -38,7 +38,11 @@ def _prepare(items):
         rule=SupplierRule.from_record(item['rule']);context=OrderContext(**item.get('context',{}))
         if not rule.confirmed or rule.unit_price is None:raise ValueError('CONFIRMED_PRICES_REQUIRED')
         candidates=[];quantities=set()
-        for c in item['candidates']:
+        source_candidates=item['candidates']
+        if isinstance(source_candidates,(list,tuple)) and candidate_count+len(source_candidates)>5000:raise ValueError('RESOURCE_LIMIT: maximum 5000 candidates')
+        for c in source_candidates:
+            candidate_count+=1
+            if candidate_count>5000:raise ValueError('RESOURCE_LIMIT: maximum 5000 candidates')
             quantity=quanta(c['quantity']);score=decimal(c['score'],'candidate score',nonnegative=False)
             if quantity in quantities:raise ValueError('DUPLICATE_CANDIDATE')
             quantities.add(quantity);decision=constrain_order(quantity,rule,context)
