@@ -1,0 +1,11 @@
+# Supplier reliability validation — 12 December 2026
+
+Requirement: account for open purchase orders and partial receipts without treating incomplete deliveries as completed lead times. Branch: feat/supplier-reliability-modeling, based on fetched main 2dc4980.
+
+Previously the completed-order empirical lead distribution was supported, but open-order survival evidence was not exposed. Added a diagnostic API and supplier-reliability / supplier-history CLI commands. Canonical history uses only versions and receipts known at the requested date. Partial receipts remain open until the whole order is received; cancelled and short-closed orders are excluded and counted. Supplier/SKU/location cohorts cannot be mixed.
+
+Completed-only mean and standard deviation remain explicitly biased diagnostics when open orders exist. Kaplan–Meier survival, median and restricted mean require an explicit independent administrative censoring assumption. No unrestricted population mean or unobserved tail is inferred. There is no automatic substitution into a planning distribution or automatic supplier ranking. Cancellation is a competing event, not administrative censoring.
+
+Changed files: stockzero/replenishment/reliability.py, lead_time.py, stockzero/cli.py, tests/test_supplier_reliability.py. Five added tests cover hand-computed survival/restricted mean, missing assumptions, unsupported tails, invalid/duplicate/mixed cohorts, partial receipts and future-version invariance. Full suite: **358 passed, 0 failed, 0 skipped**, 146.800 seconds. Hand case: completed at days 2 and 4, censored at day 5; restricted mean through day 5 is 11/3 days. These are correctness tests, not validated customer late-delivery probabilities.
+
+Primary reference: [SciPy empirical distribution and censored data](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ecdf.html). Actual customer censoring assumptions and sample adequacy remain unverified. PR and CI are recorded in the final completion ledger after publication. Technical diagnostic scope is implemented; supplier-policy improvement and commercial acceptance are not established. Completion is tracked by evidence gates, without a fabricated percentage.

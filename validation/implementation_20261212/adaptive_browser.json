@@ -1,0 +1,175 @@
+{
+  "scope": "Linux headless Chromium; synthetic five-file import, forecast, plan and reviewed-draft flow",
+  "browser": "Google Chrome 157.0.8103.50",
+  "native_windows_excel": "not_run",
+  "native_macos_spreadsheet": "not_run",
+  "windows_acl": "not_run",
+  "screen_reader_audit": "not_run",
+  "full_wcag_conformance": "not_claimed",
+  "fixture_files": [
+    "sales.csv",
+    "inventory.csv",
+    "supplier.csv",
+    "orders.csv",
+    "receipts.csv"
+  ],
+  "states": [
+    {
+      "state": "empty_intake",
+      "viewports": [
+        {
+          "width": 390,
+          "document_width": 390,
+          "controls": 7,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 9,
+          "tab_focus_steps": 11,
+          "screenshot": "empty_intake_390.png",
+          "passed": true
+        },
+        {
+          "width": 768,
+          "document_width": 768,
+          "controls": 7,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 9,
+          "tab_focus_steps": 11,
+          "screenshot": "empty_intake_768.png",
+          "passed": true
+        },
+        {
+          "width": 1280,
+          "document_width": 1280,
+          "controls": 7,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 9,
+          "tab_focus_steps": 11,
+          "screenshot": "empty_intake_1280.png",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "state": "imported_intake",
+      "viewports": [
+        {
+          "width": 390,
+          "document_width": 390,
+          "controls": 53,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 54,
+          "tab_focus_steps": 12,
+          "screenshot": "imported_intake_390.png",
+          "passed": true
+        },
+        {
+          "width": 768,
+          "document_width": 768,
+          "controls": 53,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 54,
+          "tab_focus_steps": 11,
+          "screenshot": "imported_intake_768.png",
+          "passed": true
+        },
+        {
+          "width": 1280,
+          "document_width": 1280,
+          "controls": 53,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": false,
+          "service_measure_value": null,
+          "named_ax_controls": 54,
+          "tab_focus_steps": 12,
+          "screenshot": "imported_intake_1280.png",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "state": "reviewed_draft",
+      "viewports": [
+        {
+          "width": 390,
+          "document_width": 390,
+          "controls": 89,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": true,
+          "service_measure_value": "Cycle service (scenario)",
+          "named_ax_controls": 89,
+          "tab_focus_steps": 11,
+          "screenshot": "reviewed_draft_390.png",
+          "passed": true
+        },
+        {
+          "width": 768,
+          "document_width": 768,
+          "controls": 89,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": true,
+          "service_measure_value": "Cycle service (scenario)",
+          "named_ax_controls": 89,
+          "tab_focus_steps": 12,
+          "screenshot": "reviewed_draft_768.png",
+          "passed": true
+        },
+        {
+          "width": 1280,
+          "document_width": 1280,
+          "controls": 89,
+          "unnamed_controls": [],
+          "overflowing_controls": [],
+          "exceptions": 0,
+          "service_measure_selector_present": true,
+          "service_measure_value": "Cycle service (scenario)",
+          "named_ax_controls": 89,
+          "tab_focus_steps": 12,
+          "screenshot": "reviewed_draft_1280.png",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "method_proof": {
+    "requested_method": "adaptive",
+    "actual_methods": [
+      "adaptive"
+    ],
+    "backend_config_confirmed": true,
+    "display_confirmed": true,
+    "workbook_manifest_confirmed": true,
+    "workbook_rows_confirmed": true,
+    "forecast_sha256": "1fdbf5830605ba26ec2f519c956e226da3715c6eda58bf4c5c4f27d4524f890f",
+    "workbook_sha256": "74146f0bdf5b2479163f2d08599b2d9722767a6ea58f896f5fd3f4ad336b65d6"
+  },
+  "passed": true
+}

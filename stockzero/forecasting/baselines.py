@@ -7,6 +7,16 @@ def point_forecast(values,horizon,method='mean4',alpha=.1,season=52):
     known=y[np.isfinite(y)]
     if not len(known):raise ValueError('NO_USABLE_HISTORY')
     if not 0<alpha<=1:raise ValueError('Smoothing alpha must be in (0,1]')
+    if method in ('holt','damped'):
+        if len(y)<3 or not np.isfinite(y).all():raise ValueError('Trend method requires at least three complete uncensored periods')
+        phi=.9 if method=='damped' else 1.;beta=.1
+        level=float(y[0]);trend=float(y[1]-y[0])
+        for value in y[1:]:
+            previous=level;level=alpha*value+(1-alpha)*(level+phi*trend)
+            trend=beta*(level-previous)+(1-beta)*phi*trend
+        return np.maximum(0,level+trend*np.cumsum(phi**np.arange(1,horizon+1)))
+    if method=='ensemble':
+        return np.mean([point_forecast(y,horizon,m,alpha,season) for m in ('last','mean4','ses')],axis=0)
     if method=='last':level=known[-1]
     elif method=='mean4':
         recent=y[-4:];level=np.nanmean(recent) if np.isfinite(recent).any() else known[-1]

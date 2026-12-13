@@ -1,0 +1,21 @@
+{
+  "algorithm_seconds": 24.156445571003132,
+  "limits": {
+    "rss_mib": 1400,
+    "seconds": 120
+  },
+  "peak_process_rss_mib": 353.62890625,
+  "peak_process_tree_rss_mib": 353.62890625,
+  "requested_size": 1000,
+  "scope": "Generated reviewed draft; native interoperability tested separately",
+  "series": 1000,
+  "stage_seconds": {
+    "forecast": 2.7015774009923916,
+    "plan": 13.99326819300768,
+    "review_and_export": 7.461599977003061
+  },
+  "status": "PASSED",
+  "task": "export",
+  "wall_seconds": 25.603938275002292,
+  "workbook_bytes": 804241
+}

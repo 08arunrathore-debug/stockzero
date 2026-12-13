@@ -1,0 +1,285 @@
+{
+  "observed_at": "2026-12-13",
+  "phase2_5": [
+    {
+      "phase": 2,
+      "job": "desktop (macos-latest)",
+      "id": 150504043182,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 55.627s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 2,
+      "job": "desktop (windows-latest)",
+      "id": 150504043509,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 60.793s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 2,
+      "job": "linux",
+      "id": 150504043514,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 64.502s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 3,
+      "job": "desktop (windows-latest)",
+      "id": 150661272549,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 59.421s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 3,
+      "job": "desktop (macos-latest)",
+      "id": 150661272764,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 49.306s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 3,
+      "job": "linux",
+      "id": 150661272808,
+      "conclusion": "success",
+      "counts": [
+        "Ran 356 tests in 40.061s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 4,
+      "job": "linux",
+      "id": 150661431747,
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 46.081s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 4,
+      "job": "desktop (macos-latest)",
+      "id": 150661432012,
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 30.450s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 4,
+      "job": "desktop (windows-latest)",
+      "id": 150661432018,
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 76.465s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 5,
+      "job": "linux",
+      "id": 150663038710,
+      "conclusion": "success",
+      "counts": [
+        "Ran 357 tests in 38.457s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 5,
+      "job": "desktop (windows-latest)",
+      "id": 150663038914,
+      "conclusion": "success",
+      "counts": [
+        "Ran 357 tests in 71.966s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 5,
+      "job": "desktop (macos-latest)",
+      "id": 150663039037,
+      "conclusion": "success",
+      "counts": [
+        "Ran 357 tests in 62.464s"
+      ],
+      "result": [
+        "OK"
+      ],
+      "source": "GitHub job log"
+    }
+  ],
+  "phase6_7": [
+    {
+      "phase": 6,
+      "id": 150665527353,
+      "job": "desktop (macos-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 60.293s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 6,
+      "id": 150665527536,
+      "job": "desktop (windows-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 42.191s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 6,
+      "id": 150665527595,
+      "job": "linux",
+      "conclusion": "success",
+      "counts": [
+        "Ran 358 tests in 42.773s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 7,
+      "id": 150665527278,
+      "job": "desktop (windows-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 359 tests in 65.485s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 7,
+      "id": 150665527451,
+      "job": "desktop (macos-latest)",
+      "conclusion": "success",
+      "counts": [
+        "Ran 359 tests in 57.443s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 7,
+      "id": 150665527520,
+      "job": "linux",
+      "conclusion": "success",
+      "counts": [
+        "Ran 359 tests in 43.247s"
+      ],
+      "source": "GitHub job log"
+    }
+  ],
+  "phase8_9": [
+    {
+      "phase": 8,
+      "job": "desktop (windows-latest)",
+      "id": 150875984701,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 53.084s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 8,
+      "job": "linux",
+      "id": 150875984974,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 39.962s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 8,
+      "job": "desktop (macos-latest)",
+      "id": 150875984991,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 53.658s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 9,
+      "job": "linux",
+      "id": 150875988505,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 40.218s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 9,
+      "job": "desktop (windows-latest)",
+      "id": 150875988745,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 56.743s"
+      ],
+      "source": "GitHub job log"
+    },
+    {
+      "phase": 9,
+      "job": "desktop (macos-latest)",
+      "id": 150875988759,
+      "conclusion": "success",
+      "counts": [
+        "Ran 355 tests in 59.013s"
+      ],
+      "source": "GitHub job log"
+    }
+  ]
+}
