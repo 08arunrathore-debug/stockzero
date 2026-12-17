@@ -1,0 +1,298 @@
+{
+  "cases": 72,
+  "incorrect_preselection": 0,
+  "abstentions": [
+    {
+      "file": "indian_0_18.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_0_19.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_0_20.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_0_54.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_0_55.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_0_56.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_21.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_22.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_23.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_57.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_58.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_2_59.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_24.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_25.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_26.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_60.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_61.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "indian_5_62.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_10.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_11.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_45.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_46.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_47.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_0_9.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_12.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_13.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_14.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_48.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_49.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_2_50.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_15.csv",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_16.csv",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_17.csv",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_51.xlsx",
+      "field": "quantity",
+      "source_column": "Qty",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_52.xlsx",
+      "field": "quantity",
+      "source_column": "Quantity",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    },
+    {
+      "file": "international_5_53.xlsx",
+      "field": "quantity",
+      "source_column": "Units Sold",
+      "score": 1.0,
+      "typed_compatibility": 0.5,
+      "explanation": "Exact normalized alias match; sampled values need review"
+    }
+  ],
+  "root_cause": "Exact aliases score 1, but grouped numeric strings fail the default-locale type check. All 36 missing selections are conservative quantity abstentions, not wrong assignments.",
+  "counts": {
+    "quantity": 36
+  }
+}

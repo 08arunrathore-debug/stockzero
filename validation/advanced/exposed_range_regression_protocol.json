@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "development_seed": 2026121400,
+  "final_seed": 2026121401,
+  "final_design": "10 independently authored canonical source contracts x 10 structural layouts x CSV/XLSX readers = 200 cases",
+  "required_field_target": 0.95,
+  "maximum_wrong_required_assignments": 0,
+  "acceptance_basis": "Conditional on explicitly supplied target, number/date rules and header depth; unconfigured sensitivity also reported.",
+  "claim_limit": "Synthetic structural holdout, not an independent customer-vocabulary or population-accuracy estimate. Never infer format rules from truth.",
+  "formats": [
+    "csv",
+    "xlsx"
+  ],
+  "layouts": [
+    "plain",
+    "preamble",
+    "blank_columns",
+    "reverse",
+    "distractors",
+    "repeated_header",
+    "total_footer",
+    "multilevel",
+    "separate_tables",
+    "typed_ids_dates"
+  ],
+  "source_contracts": {
+    "sales_events": {
+      "sku_id": "Item Code",
+      "event_at": "Invoice Date",
+      "quantity": "Billed Quantity"
+    },
+    "demand_periods": {
+      "sku_id": "Material Code",
+      "period_start": "Week",
+      "quantity": "Units Sold"
+    },
+    "inventory_snapshots": {
+      "sku_id": "Product ID",
+      "as_of": "Snapshot Date",
+      "on_hand": "Physical Stock"
+    },
+    "supplier_items": {
+      "sku_id": "Product Code",
+      "supplier_id": "Vendor Code",
+      "lead": "Lead Days"
+    },
+    "purchase_order_lines": {
+      "sku_id": "Stock Code",
+      "supplier_id": "Supplier Code",
+      "po_line_id": "PO Line ID",
+      "order_at": "Order Date",
+      "ordered_qty": "Ordered Qty",
+      "status": "Status"
+    },
+    "receipts": {
+      "receipt_id": "Receipt ID",
+      "po_line_id": "PO Line",
+      "receipt_at": "Receipt Date",
+      "accepted_qty": "Received Qty"
+    },
+    "customer_commitments": {
+      "sku_id": "SKU",
+      "commitment_id": "Commitment ID",
+      "due_at": "Due At",
+      "open_qty": "Open Qty"
+    },
+    "products": {
+      "sku_id": "SKU Code",
+      "base_uom": "Base Unit"
+    },
+    "economics": {
+      "sku_id": "Part Number",
+      "currency": "Currency Code",
+      "unit_cost": "Unit Cost"
+    },
+    "availability": {
+      "sku_id": "Article Code",
+      "period_start": "Period Start",
+      "availability_state": "Availability State"
+    }
+  },
+  "partition": "regression",
+  "implementation_sha256": {
+    "stockzero/ingestion/pipeline.py": "ae96036396ae6230ed5d251ba04d294b47fb15e047167029bcae141057022a3d",
+    "stockzero/ingestion/readers.py": "17f0fd3d27f6ab49cf4449558e62028c925267617f02529efbf00fe35e2fd015",
+    "tools/benchmark_advanced_intake.py": "177214191eb833cc77bbc9cecd5676249a391b1d978e65b68a6fdc20b3b981cf"
+  }
+}
