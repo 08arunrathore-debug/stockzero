@@ -7,6 +7,12 @@ def point_forecast(values,horizon,method='mean4',alpha=.1,season=52):
     known=y[np.isfinite(y)]
     if not len(known):raise ValueError('NO_USABLE_HISTORY')
     if not 0<alpha<=1:raise ValueError('Smoothing alpha must be in (0,1]')
+    if method=='robust_ses':
+        from .robust import robust_level
+        return robust_level(y,horizon,alpha=.2)
+    if method=='causal_blend':
+        from .robust import causal_blend
+        return causal_blend(y,horizon,season)
     if method in ('holt','damped'):
         if len(y)<3 or not np.isfinite(y).all():raise ValueError('Trend method requires at least three complete uncensored periods')
         phi=.9 if method=='damped' else 1.;beta=.1
