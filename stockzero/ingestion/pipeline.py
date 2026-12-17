@@ -21,16 +21,16 @@ from stockzero.domain.contracts import validate_record
 from stockzero.storage import parse_json
 
 ALIASES={
- 'sku_id':['sku','sku code','stock code','item code','item','article no','product id','material code','artikelnummer','référence','codigo producto','商品コード'],
+ 'sku_id':['sku','sku code','stock code','item code','item','article no','product id','material code','artikelnummer','référence','codigo producto','商品コード','item number','article code','material number','product code','part number','item id','codice articolo','品目コード'],
  'location_id':['location','branch','warehouse','store','warehouse code'],
- 'event_at':['date','invoice date','posting date','transaction date','fecha','datum','日付','तारीख'],
+ 'event_at':['date','invoice date','posting date','transaction date','fecha','datum','日付','तारीख','document date','billing date','belegdatum','fecha factura','data documento','transaction timestamp'],
  'period_start':['week date','week','period','sales date'],
- 'quantity':['qty','quantity','units sold','sales qty','units','cantidad','quantité','menge','数量','मात्रा'],
+ 'quantity':['qty','quantity','units sold','sales qty','units','cantidad','quantité','menge','数量','मात्रा','sold quantity','billed quantity','net quantity','quantité vendue'],
  'source_event_id':['line id','event id','transaction id'],
  'event_type':['type','event type','transaction type'],
- 'on_hand':['on hand','stock on hand','physical stock','closing stock'],
+ 'on_hand':['on hand','stock on hand','physical stock','closing stock','stock quantity','available stock','bestandsmenge'],
  'as_of':['snapshot date','as of','stock date'],
- 'supplier_id':['supplier','vendor','vendor code'],
+ 'supplier_id':['supplier','vendor','vendor code','supplier code','vendor id','vendor number'],
  'unit_price':['unit price','purchase price','base unit cost'],
  'pack_size':['pack size','base units per pack'],
  'moq':['moq','minimum order quantity'],
@@ -40,6 +40,11 @@ ALIASES={
  'po_line_id':['po line id','po line','purchase order line'],
  'receipt_at':['receipt date','received date'],
  'accepted_qty':['accepted qty','received qty'],
+ 'order_at':['order date','purchase date','po date'],
+ 'currency':['currency code','transaction currency','waers'],
+ 'base_uom':['base unit','base unit of measure'],
+ 'purchase_uom':['purchase unit','order unit','purchasing unit'],
+ 'uom':['unit of measure','sales unit'],
 }
 REQUIRED={
  'products':['sku_id','base_uom'],
@@ -55,6 +60,8 @@ REQUIRED={
  'availability':['sku_id','period_start','availability_state'],
  'suppliers':['supplier_id'], 'locations':['location_id'], 'planning_policies':['sku_id'],
 }
+for _required_fields in REQUIRED.values():
+    for _required_field in _required_fields:ALIASES.setdefault(_required_field,[])
 DATE_FIELDS={'event_at','known_at','as_of','order_at','eta','cancelled_at','pipeline_delay_known_at','receipt_at','due_at','effective_from','effective_to','active_from','active_to','period_start','period_end'}
 QTY_FIELDS={'on_hand','unusable','reserved','initial_backlog','ordered_qty','cancelled_qty','accepted_qty','rejected_qty','closure_qty','open_qty','pack_size','order_multiple','moq','line_cap','total_cap','purchase_to_base','quantity_scale','lead','review_periods','capacity','planning_paths','planning_horizon','minimum_lead_observations','max_cost_candidates','max_joint_scenarios','scenario_seed'}
 MONEY_FIELDS={'service_target','unit_price','purchase_unit_price','unit_cost','stockout_cost','holding_cost','min_order_value','fixed_order_fee','max_order_value'}
@@ -101,7 +108,7 @@ def headers(table,selection):
     return values,first,last,start+count
 
 
-def inspect_sources(files,limits=None):
+def inspect_sources(files,limits=None,settings=None):
     limits=limits or ImportLimits()
     if len(files)>limits.files:raise ValueError('FILE_COUNT_LIMIT')
     if sum(len(s[1]) if isinstance(s,tuple) else Path(s).stat().st_size for s in files)>limits.total_bytes:raise ValueError('COMBINED_FILE_SIZE_LIMIT')
@@ -111,11 +118,11 @@ def inspect_sources(files,limits=None):
         name=source[0] if isinstance(source,tuple) else Path(source).name
         if name in names:raise ValueError('Duplicate source filenames; use distinct names')
         names.append(name)
-        for table in read_tables(source,limits=limits,preview=True):
+        for table in read_tables(source,settings=settings,limits=limits,preview=True):
             candidates=[];header_metadata={}
             for index,row in enumerate(table['rows']):
                 nonempty=[v for v in row if v is not None and str(v).strip()]
-                if len(nonempty)>=2 and any(isinstance(v,str) for v in nonempty):
+                if nonempty and any(isinstance(v,str) for v in nonempty):
                     candidates.append(index+1)
                     header_metadata[str(index+1)]={'headers':[str(v).strip() if v is not None else '' for v in row],
                         'fingerprint':sha256(json.dumps(row,default=str).encode()).hexdigest()}
@@ -135,20 +142,52 @@ def inspect_sources(files,limits=None):
             'note':'Previews are bounded; mappings and data completeness require confirmation.'}
 
 
-def suggest_mappings(inspection,profile=None):
+def suggest_mappings(inspection,profile=None,*,target=None,format_rules=None,header_rows=1,table_range=None):
+    if target is not None and target not in REQUIRED:raise ValueError('UNKNOWN_MAPPING_TARGET')
+    if type(header_rows) is not int or not 1<=header_rows<=5:raise ValueError('INVALID_HEADER_LEVELS')
+    if format_rules is not None and not isinstance(format_rules,dict):raise ValueError('FORMAT_RULES_MUST_BE_OBJECT')
+    format_rules=format_rules or {}
+    exclusions=format_rules.get('exclude_contains',{})
+    if not isinstance(exclusions,dict) or any(not isinstance(k,str) or not isinstance(v,(list,tuple)) or any(not isinstance(term,str) or not term for term in v) for k,v in exclusions.items()):
+        raise ValueError('EXPLICIT_EXCLUSION_TERM_LISTS_REQUIRED')
+    allowed=None
+    bounds=None
+    if table_range:
+        from openpyxl.utils.cell import range_boundaries
+        bounds=range_boundaries(table_range)
+        if any(v is None or v<1 for v in bounds):raise ValueError('EXPLICIT_TABLE_RANGE_REQUIRED')
+    if target:
+        from stockzero.domain.contracts import table_fields
+        allowed=set(table_fields(target))|set(REQUIRED[target])
     proposals=[]
     for table in inspection['tables']:
         if not table['header_candidates']:continue
         best=None
         for number in table['header_candidates']:
-            row=table['preview'][number-1]; suggestions={}
+            if bounds and not bounds[1]<=number<=bounds[3]-header_rows+1:continue
+            if number+header_rows-1>len(table['preview']):continue
+            selection={'header_row':number,'header_rows':header_rows}
+            if table_range:selection['range']=table_range
+            try:row,left,right,_=headers({'rows':table['preview'],'merged_ranges':table.get('merged_ranges',[])},selection)
+            except ValueError:continue
+            suggestions={}
+            sample_rows=table['preview'][number+header_rows-1:min(number+header_rows+19,bounds[3] if bounds else len(table['preview']))]
+            if format_rules.get('allow_repeated_headers') is True:
+                sample_rows=[r for r in sample_rows if [str(v).strip() if v is not None else '' for v in r[left:right]]!=row]
+            for excluded_field,terms in exclusions.items():
+                aliases=[_name(excluded_field),*map(_name,ALIASES.get(excluded_field,[]))]
+                matches=[i for i,v in enumerate(row) if _name(str(v).split(' / ')[-1]) in aliases]
+                if len(matches)==1:
+                    i=matches[0]+left
+                    sample_rows=[r for r in sample_rows if not any(str(term).casefold() in str(r[i] if i<len(r) else '').casefold() for term in terms)]
             for field,aliases in ALIASES.items():
+                if allowed is not None and field not in allowed:continue
                 scored=[]
                 for col,value in enumerate(row):
                     if value is None:continue
                     text=_name(value)
                     names=[_name(field),*[_name(alias) for alias in aliases]]
-                    exact=text in names
+                    exact=text in names or (header_rows>1 and _name(str(value).split(' / ')[-1]) in names)
                     similarity=max(SequenceMatcher(None,text,alias).ratio() for alias in names)
                     # Scores are suggestion heuristics, not confidence probabilities.
                     score=1. if exact else .70*similarity
@@ -156,19 +195,19 @@ def suggest_mappings(inspection,profile=None):
                 scored.sort(reverse=True)
                 if scored and scored[0][0]>=.45:
                     margin=scored[0][0]-(scored[1][0] if len(scored)>1 else 0)
-                    column=next(i for i,v in enumerate(row) if str(v)==scored[0][1])
-                    sample=[r[column] for r in table['preview'][number:number+20] if column<len(r) and r[column] not in (None,'')]
+                    column=left+next(i for i,v in enumerate(row) if str(v)==scored[0][1])
+                    sample=[r[column] for r in sample_rows if column<len(r) and r[column] not in (None,'')]
                     compatible=None
                     if field in QTY_FIELDS or field in MONEY_FIELDS or field=='quantity':
                         count=0
                         for value in sample:
-                            try:parse_number(value,{});count+=1
+                            try:parse_number(value,format_rules);count+=1
                             except ValueError:pass
                         compatible=count/len(sample) if sample else None
                     elif field in DATE_FIELDS:
                         count=0
                         for value in sample:
-                            try:parse_date(value,{});count+=1
+                            try:parse_date(value,format_rules);count+=1
                             except (ValueError,TypeError):pass
                         compatible=count/len(sample) if sample else None
                     suggestions[field]={'source_column':scored[0][1],'score':scored[0][0],
@@ -179,6 +218,7 @@ def suggest_mappings(inspection,profile=None):
                         'ambiguity':'Competing header aliases require confirmation' if margin<.15 else ''}
             strength=sum(v['preselect'] for v in suggestions.values())
             if best is None or strength>best[0]:best=(strength,number,suggestions)
+        if best is None:continue
         _,number,suggestions=best
         selected_columns=defaultdict(list)
         for field,suggestion in suggestions.items():
@@ -189,7 +229,7 @@ def suggest_mappings(inspection,profile=None):
                     suggestions[field]['preselect']=False
                     suggestions[field]['ambiguity']='Same column competes for several canonical meanings'
         fingerprint=table.get('header_metadata',{}).get(str(number),{}).get('fingerprint') or sha256(json.dumps(table['preview'][number-1],default=str).encode()).hexdigest()
-        proposals.append({'source_name':table['source_name'],'sheet':table['sheet'],'header_row':number,
+        proposals.append({'source_name':table['source_name'],'sheet':table['sheet'],'header_row':number,'header_rows':header_rows,'target_context':target,'range':table_range,
                           'schema_fingerprint':fingerprint,'suggestions':suggestions,'confirmed':False})
     if profile:
         saved={(t['source_name'],t['sheet']):t for t in profile.get('tables',[])}

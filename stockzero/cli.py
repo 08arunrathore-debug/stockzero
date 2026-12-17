@@ -33,6 +33,7 @@ def _main(argv=None):
     parser=argparse.ArgumentParser(prog='python -m stockzero',description='Local experimental Phase 2 workflow. No model download or automatic purchasing.')
     sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('inspect');p.add_argument('sources',nargs='+');p.add_argument('--profile');p.add_argument('--output')
+    p.add_argument('--rules');p.add_argument('--target');p.add_argument('--header-rows',type=int,default=1);p.add_argument('--table-range')
     p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
     p=sub.add_parser('validate');p.add_argument('dataset');p.add_argument('--mode',choices=['forecast','basic','advanced'],default='forecast');p.add_argument('--as-of',required=True);p.add_argument('--policy');p.add_argument('--output')
     p=sub.add_parser('forecast');p.add_argument('dataset');p.add_argument('--as-of',required=True);p.add_argument('--horizon',type=int,default=16);p.add_argument('--config');p.add_argument('--output',required=True)
@@ -73,7 +74,8 @@ def _main(argv=None):
             from stockzero.pilot import pilot_readiness
             value=pilot_readiness(CanonicalDataset.from_dict(read_json(args.dataset)),args.as_of,read_json(args.policy))
         elif command=='inspect':
-            inspection=inspect_sources(args.sources);value={'inspection':inspection,'suggestions':suggest_mappings(inspection,_json_option(args.profile))}
+            rules=_json_option(args.rules)
+            inspection=inspect_sources(args.sources,settings=rules);value={'inspection':inspection,'suggestions':suggest_mappings(inspection,_json_option(args.profile),target=args.target,format_rules=rules,header_rows=args.header_rows,table_range=args.table_range)}
         elif command=='import':value=normalize_sources(args.sources,read_json(args.profile),read_json(args.rules)).to_dict()
         elif command=='validate':
             settings=_json_option(args.policy)
