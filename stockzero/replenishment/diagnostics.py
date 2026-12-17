@@ -52,8 +52,13 @@ def explain_plan(plan):
     return {'plan_id':plan.run_id,'forecast_id':plan.forecast_id,'dataset_id':plan.dataset_id,'recommendations':result}
 
 
-def segment_inventory(items,*,annual_basis_confirmed=False):
+def segment_inventory(items,*,annual_basis_confirmed=False,abc_thresholds=(.8,.95),xyz_thresholds=(.5,1.),service_targets=None):
     if annual_basis_confirmed is not True:raise ValueError('ANNUAL_USAGE_AND_COST_BASIS_CONFIRMATION_REQUIRED')
+    import math
+    if len(abc_thresholds)!=2 or not 0<float(abc_thresholds[0])<float(abc_thresholds[1])<1:raise ValueError('INVALID_ABC_THRESHOLDS')
+    if len(xyz_thresholds)!=2 or not 0<=float(xyz_thresholds[0])<float(xyz_thresholds[1]) or not all(math.isfinite(float(v)) for v in xyz_thresholds):raise ValueError('INVALID_XYZ_THRESHOLDS')
+    service_targets=service_targets or {}
+    if any(k not in {a+x for a in 'ABC' for x in 'XYZ'} or not 0<float(v)<1 for k,v in service_targets.items()):raise ValueError('INVALID_SEGMENT_SERVICE_TARGET')
     if not isinstance(items,list) or len(items)>1000:raise ValueError('SEGMENTATION_RESOURCE_LIMIT')
     from collections import defaultdict
     import numpy as np
@@ -69,7 +74,7 @@ def segment_inventory(items,*,annual_basis_confirmed=False):
         if item.get('complete_uncensored_demand') is True and len(values)>=8:
             y=np.array([quanta(v) for v in values],float)
             if y.mean()>0:
-                cv=float(y.std(ddof=1)/y.mean());xyz='X' if cv<=.5 else 'Y' if cv<=1 else 'Z'
+                cv=float(y.std(ddof=1)/y.mean());xyz='X' if cv<=float(xyz_thresholds[0]) else 'Y' if cv<=float(xyz_thresholds[1]) else 'Z'
             else:xyz='ZERO_OBSERVED_DEMAND'
         groups[currency].append({'sku_id':key[0],'location_id':key[1],'currency':currency,'annual_usage_value':str(value),'xyz':xyz,'cv':cv})
     result=[]
@@ -78,10 +83,10 @@ def segment_inventory(items,*,annual_basis_confirmed=False):
         # Equal-value groups receive the same class, without identity tie-breaking.
         for value in sorted({decimal(r['annual_usage_value']) for r in rows},reverse=True):
             same=[r for r in rows if decimal(r['annual_usage_value'])==value]
-            label='NO_VALUE' if not total or value==0 else 'A' if prior/total<Decimal('.8') else 'B' if prior/total<Decimal('.95') else 'C'
-            for row in same:result.append({**row,'abc':label,'annual_value_share':str(value/total) if total else None})
+            label='NO_VALUE' if not total or value==0 else 'A' if prior/total<Decimal(str(abc_thresholds[0])) else 'B' if prior/total<Decimal(str(abc_thresholds[1])) else 'C'
+            for row in same:result.append({**row,'abc':label,'suggested_service_target':service_targets.get(label+row['xyz']),'annual_value_share':str(value/total) if total else None})
             prior+=value*len(same)
-    return {'items':result,'automatic_policy_changed':False,
-        'assumptions':['ABC per currency; threshold class uses cumulative value before equal-value group, A<80%, B<95%, else C',
-                       'XYZ uses complete uncensored historical sample CV; X<=0.5, Y<=1, else Z; these fixed business thresholds are descriptive conventions, not universal optimal policies',
+    return {'items':result,'automatic_policy_changed':False,'abc_thresholds':list(abc_thresholds),'xyz_thresholds':list(xyz_thresholds),'service_targets':service_targets,
+        'assumptions':['ABC per currency; configured thresholds use cumulative value before equal-value group',
+                       'XYZ uses complete uncensored historical sample CV and configured thresholds; segment targets are explicit suggestions, not universal optimal policies',
                        'Annual usage and costs are supplied facts; no annualization, foreign-exchange conversion or automatic service assignment']}
