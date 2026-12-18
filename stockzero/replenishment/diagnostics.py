@@ -76,7 +76,13 @@ def segment_inventory(items,*,annual_basis_confirmed=False,abc_thresholds=(.8,.9
             if y.mean()>0:
                 cv=float(y.std(ddof=1)/y.mean());xyz='X' if cv<=float(xyz_thresholds[0]) else 'Y' if cv<=float(xyz_thresholds[1]) else 'Z'
             else:xyz='ZERO_OBSERVED_DEMAND'
-        groups[currency].append({'sku_id':key[0],'location_id':key[1],'currency':currency,'annual_usage_value':str(value),'xyz':xyz,'cv':cv})
+        economic_target=None;economic_scope='COST_BASIS_NOT_CONFIRMED'
+        if item.get('cost_basis_confirmed') is True:
+            horizon=quanta(item['cost_horizon_days'],'cost horizon',positive=True)
+            under=decimal(item['shortage_cost_per_unit']);over=decimal(item['overage_cost_per_unit'])
+            economic_target=str(under/(under+over)) if under+over else None
+            economic_scope=f'Single {horizon}-day marginal shortage/overage cost ratio; not a fill-rate guarantee' if under+over else 'ZERO_MARGINAL_COSTS_UNDEFINED'
+        groups[currency].append({'sku_id':key[0],'location_id':key[1],'currency':currency,'annual_usage_value':str(value),'xyz':xyz,'cv':cv,'cost_ratio_target':economic_target,'economic_scope':economic_scope})
     result=[]
     for currency,rows in groups.items():
         total=sum(decimal(r['annual_usage_value']) for r in rows);prior=Decimal(0)

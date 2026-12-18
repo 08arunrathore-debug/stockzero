@@ -46,3 +46,12 @@ class AdvancedOperationsTests(unittest.TestCase):
           expires_at='2026-01-03',demand_before_expiry=[{'at':'2026-01-02','quantity':10},{'at':'2026-01-03','quantity':100}],confirmed=True)
         self.assertEqual(decision['shelf_life_quantity_cap'],10)
         self.assertEqual(decision['decision']['feasible_qty'],0)
+
+    def test_cost_ratio_is_period_confirmed_and_not_clipped(self):
+        from stockzero.replenishment.diagnostics import segment_inventory
+        item=dict(sku_id='S',location_id='L',currency='INR',annual_usage_units=100,unit_cost=2,
+          cost_basis_confirmed=True,cost_horizon_days=14,shortage_cost_per_unit=99,overage_cost_per_unit=1)
+        result=segment_inventory([item],annual_basis_confirmed=True)
+        self.assertEqual(result['items'][0]['cost_ratio_target'],'0.99')
+        item.pop('cost_horizon_days')
+        with self.assertRaises(KeyError):segment_inventory([item],annual_basis_confirmed=True)

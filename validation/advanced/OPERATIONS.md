@@ -11,3 +11,5 @@ Transfer proposals reserve each confirmed donor excess once, carry explicit tran
 [WHO stock-management guidance](https://emanual.who.int/p06/s06_n/Pages/Home.aspx) supports issuing dated stock by expiry. The implementation uses supplied product expiry facts; it does not provide medical suitability advice or infer expiry dates.
 
 Full branch suite: 397 tests pass, zero failures/skips. The main dated purchase plan and these optional proposal tools remain distinct; integrating every batch/transfer/supplier choice into one globally optimized purchase order is not claimed.
+
+18 December extension: per-item marginal shortage/overage cost ratios require explicit cost-basis confirmation and a stated protection-period day count. No 95% clipping is applied: 99:1 remains 0.99. This is a single-period reference, not calibrated fill rate or automatic policy assignment. Full branch suite: 398 tests, zero failures/skips.
