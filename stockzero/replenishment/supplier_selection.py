@@ -23,6 +23,7 @@ class SupplierAlternative:
         object.__setattr__(self,'fixed_cost',decimal(self.fixed_cost))
         object.__setattr__(self,'minimum_spend',decimal(self.minimum_spend))
         if type(self.emergency)is not bool or type(self.calendar_eligible)is not bool:raise ValueError('EXPLICIT_SUPPLIER_FLAGS_REQUIRED')
+        if not isinstance(self.rule.supplier_id,str) or not self.rule.supplier_id.strip():raise ValueError('SUPPLIER_ID_REQUIRED')
         if not self.rule.confirmed or self.rule.unit_price is None:raise ValueError('CONFIRMED_SUPPLIER_PRICE_REQUIRED')
         if self.evidence_basis not in ('confirmed_terms','observed_history','user_assumption'):raise ValueError('SUPPLIER_EVIDENCE_BASIS_REQUIRED')
 
@@ -80,7 +81,7 @@ def select_suppliers(alternatives,scenarios,*,maximum_units,shortage_cost,holdin
     choices=[_options(a,maximum_units) if allow_emergency or not a.emergency else [constrain_order(0,a.rule)] for a in alternatives]
     count=1
     for options in choices:count*=len(options)
-    if not isinstance(max_combinations,int) or not 1<=max_combinations<=100000 or count>max_combinations:
+    if type(max_combinations)is not int or not 1<=max_combinations<=100000 or count>max_combinations:
         raise ValueError('SUPPLIER_COMBINATION_LIMIT: narrow confirmed bounds')
     ranked=[]
     for decisions in product(*choices):
@@ -147,4 +148,83 @@ def select_dated_suppliers(terms,scenarios,*,as_of,protection_end,**settings):
     result.update(origin=origin.isoformat(),protection_end=end.isoformat(),supplier_calendars=dates,scenario_arrivals=arrivals,
       lead_probability_basis='EXPLICIT_JOINT_SCENARIOS; no fitted supplier reliability probability',
       late_pipeline_warning='Orders arriving after the horizon remain charged; terminal pipeline value is not credited in this bounded comparison.')
+    return result
+
+
+def select_historical_suppliers(dataset,terms,demand_scenarios,*,sku_id,location_id,as_of,
+        protection_end,completion_selection_confirmed=False,independent_demand_lead_confirmed=False,
+        scenario_count=32,seed=42,**settings):
+    """Opt-in completed-history scenario adapter, not population reliability.
+
+    Monte Carlo scenarios deliberately retain selection and independence warnings.
+    Open/cancelled orders do not turn into fabricated full-delivery observations.
+    """
+    from math import ceil
+    import numpy as np
+    from .lead_time import empirical_leads
+    if completion_selection_confirmed is not True or independent_demand_lead_confirmed is not True:
+        raise ValueError('COMPLETION_SELECTION_AND_DEMAND_LEAD_ASSUMPTIONS_REQUIRED')
+    if scenario_count not in (16,32,64) or type(scenario_count)is not int:raise ValueError('HISTORICAL_SCENARIO_LIMIT')
+    if type(seed)is not int or not 0<=seed<2**32:raise ValueError('EXPLICIT_REPRODUCIBLE_SCENARIO_SEED_REQUIRED')
+    if not 1<=len(terms)<=6 or not 1<=len(demand_scenarios)<=100:raise ValueError('HISTORICAL_SUPPLIER_RESOURCE_LIMIT')
+    if len(dataset['purchase_order_lines'])+len(dataset['receipts'])>100000:raise ValueError('SUPPLIER_HISTORY_RESOURCE_LIMIT')
+    probabilities=[decimal(r['probability']) for r in demand_scenarios]
+    if sum(probabilities)!=1:raise ValueError('DEMAND_SCENARIO_PROBABILITIES_MUST_SUM_TO_ONE')
+    demands=[quanta(r['demand']) for r in demand_scenarios];evidence={};observations={}
+    for term in terms:
+        code=term['rule']['supplier_id']
+        if code in evidence:raise ValueError('DUPLICATE_SUPPLIER_ALTERNATIVE')
+        orders=[r for r in dataset['purchase_order_lines'] if (r['sku_id'],r['location_id'],r['supplier_id'])==(sku_id,location_id,code)]
+        report=empirical_leads(orders,dataset['receipts'],as_of,minimum=20)
+        if not report['values_days']:raise ValueError('INSUFFICIENT_COMPLETED_SUPPLIER_HISTORY: '+code)
+        observations[code]=[ceil(v) for v in report['values_days']]
+        evidence[code]={k:v for k,v in report.items() if k!='values_days'}
+    rng=np.random.default_rng(seed);scenarios=[]
+    for _ in range(scenario_count):
+        demand=demands[int(rng.choice(len(demands),p=[float(v) for v in probabilities]))]
+        scenarios.append({'probability':decimal(1)/scenario_count,'demand':demand,
+          'received_fraction':{code:1 for code in observations},
+          'lead_days':{code:int(rng.choice(values)) for code,values in observations.items()}})
+    result=select_dated_suppliers(terms,scenarios,as_of=as_of,protection_end=protection_end,**settings)
+    result.update(historical_lead_evidence=evidence,scenario_seed=seed,scenario_count=scenario_count,
+      probability_basis='MONTE_CARLO_FROM_COMPLETION_SELECTED_HISTORY_AND_EXPLICIT_DEMAND_SCENARIOS',
+      reliability_warning='Conditional on full completion. Cancellation/partial/open-order risks are not recovered. Supplier and demand-lead independence are explicit assumptions; use explicit joint disruption scenarios when these are unsuitable.',
+      calibrated_supplier_reliability=False,observed_delivery_performance=delivery_performance(dataset,sku_id=sku_id,location_id=location_id,supplier_ids=list(observations),as_of=as_of))
+    return result
+
+
+def delivery_performance(dataset,*,sku_id,location_id,supplier_ids,as_of):
+    """Observed cohort fractions only, with no future supplier probability."""
+    from .lead_time import known_po_versions
+    from stockzero.ingestion.validation import known_rows
+    if len(dataset['purchase_order_lines'])+len(dataset['receipts'])>100000:raise ValueError('SUPPLIER_HISTORY_RESOURCE_LIMIT')
+    versions=known_po_versions(dataset['purchase_order_lines'],as_of)
+    receipts=known_rows(dataset['receipts'],as_of,'receipt_at');result={};by_po={};ids=set()
+    for receipt in receipts:
+        identity=receipt['receipt_id']
+        if identity in ids:raise ValueError('DUPLICATE_RECEIPT_ID')
+        ids.add(identity);by_po.setdefault(receipt.get('po_line_id'),[]).append(receipt)
+    for code in supplier_ids:
+        orders=[r for _,r in versions.values() if (r['sku_id'],r['location_id'],r['supplier_id'])==(sku_id,location_id,code) and quanta(r['ordered_qty'])>0]
+        cancelled=partial=complete=late=with_eta=0
+        for order in orders:
+            matches=by_po.get(order['po_line_id'],[])
+            accepted=sum(quanta(r['accepted_qty']) for r in matches);quantity=quanta(order['ordered_qty'])
+            canceled=quanta(order.get('cancelled_qty') or 0)>0 or str(order.get('status','')).upper()=='CANCELLED'
+            cancelled+=int(canceled);partial+=int(0<accepted<quantity and not canceled)
+            if accepted>=quantity:
+                complete+=1
+                if order.get('eta'):
+                    from stockzero.domain.schemas import timestamp
+                    cumulative=0;completed_at=None
+                    for receipt in sorted(matches,key=lambda r:timestamp(r['receipt_at'])):
+                        cumulative+=quanta(receipt['accepted_qty'])
+                        if cumulative>=quantity:completed_at=timestamp(receipt['receipt_at']);break
+                    with_eta+=1;late+=int(completed_at>timestamp(order['eta']))
+        result[code]={'positive_orders':len(orders),'orders_with_observed_cancellation':cancelled,
+          'observed_any_cancellation_fraction':cancelled/len(orders) if orders else None,
+          'currently_partial_orders':partial,'completed_orders':complete,'completed_with_eta':with_eta,
+          'completed_late_orders':late,'completed_only_late_fraction':late/with_eta if with_eta else None,
+          'future_cancellation_probability':None,'future_late_probability':None,
+          'scope':'As-of descriptive cohort. Open follow-up, cancellation and shared shocks prevent a calibrated future probability.'}
     return result

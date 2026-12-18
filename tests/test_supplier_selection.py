@@ -39,3 +39,23 @@ class SupplierSelectionTests(unittest.TestCase):
         self.assertEqual([x['feasible_qty'] for x in result['chosen']['allocations']],[0,5])
         self.assertFalse(result['scenario_arrivals'][0]['normal']['within_protection'])
         self.assertEqual(result['supplier_calendars']['normal']['order_at'][:10],'2026-01-05')
+    def test_completed_history_requires_support_and_ignores_future_receipts(self):
+        from stockzero.domain.schemas import CanonicalDataset
+        from stockzero.replenishment.supplier_selection import select_historical_suppliers
+        from datetime import datetime,timedelta,timezone
+        orders=[];receipts=[];start=datetime(2025,1,1,tzinfo=timezone.utc)
+        for i in range(20):
+            at=start+timedelta(days=i*3)
+            orders.append(dict(po_line_id=str(i),sku_id='S',location_id='L',supplier_id='V',order_at=at.isoformat(),ordered_qty=5))
+            receipts.append(dict(receipt_id='R'+str(i),po_line_id=str(i),receipt_at=(at+timedelta(days=2)).isoformat(),accepted_qty=5))
+        data=CanonicalDataset(tables={'purchase_order_lines':orders,'receipts':receipts})
+        args=dict(terms=[{'rule':dict(supplier_id='V',unit_price=1,currency='INR',confirmed=True),'capacity':10,'calendar':{'lead':2}}],
+          demand_scenarios=[{'probability':1,'demand':5}],sku_id='S',location_id='L',as_of='2026-01-01',protection_end='2026-01-08',
+          maximum_units=5,shortage_cost=20,holding_cost=1,confirmed=True)
+        with self.assertRaises(ValueError):select_historical_suppliers(data,**args)
+        args.update(completion_selection_confirmed=True,independent_demand_lead_confirmed=True)
+        before=select_historical_suppliers(data,**args)
+        data.tables['receipts'].append(dict(receipt_id='FUTURE',po_line_id='0',receipt_at='2027-01-01',accepted_qty=100))
+        self.assertEqual(before,select_historical_suppliers(data,**args))
+        data.tables['receipts']=data.tables['receipts'][1:]
+        with self.assertRaises(ValueError):select_historical_suppliers(data,**args)
