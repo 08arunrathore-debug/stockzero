@@ -1,0 +1,44 @@
+{
+  "attribution": "Fanaee-T, H. (2013). Bike Sharing. UCI Machine Learning Repository. DOI:10.24432/C5W894",
+  "default_promotion": false,
+  "horizon": 7,
+  "label_basis": "Recorded completed rentals, not unconstrained requests.",
+  "landing": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+  "license": "CC BY 4.0 as stated on UCI landing page, checked 2026-12-17",
+  "limitations": [
+    "No stock, prices, expiry or supplier inputs; no inventory or savings claims.",
+    "Only five final origins per series; overlapping historical paths are dependent."
+  ],
+  "methods": [
+    "empirical",
+    "mean4",
+    "seasonal",
+    "robust_ses",
+    "causal_blend"
+  ],
+  "origins": {
+    "calibration": [
+      380,
+      440,
+      480
+    ],
+    "development": [
+      180,
+      240,
+      300
+    ],
+    "final": [
+      520,
+      562,
+      604,
+      646,
+      688
+    ]
+  },
+  "season": 7,
+  "series": [
+    "casual",
+    "registered"
+  ],
+  "source": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip"
+}

@@ -1,0 +1,14 @@
+{
+  "days": 24,
+  "lead_days": 2,
+  "opening_a": 100,
+  "opening_b": 0,
+  "policies": [
+    false,
+    true
+  ],
+  "replications": 3,
+  "scope": "Synthetic matched location transfer study; no procurement or customer savings.",
+  "seed": 2026121705,
+  "unit_transfer_cost": ".2"
+}
