@@ -59,3 +59,11 @@ class SupplierSelectionTests(unittest.TestCase):
         self.assertEqual(before,select_historical_suppliers(data,**args))
         data.tables['receipts']=data.tables['receipts'][1:]
         with self.assertRaises(ValueError):select_historical_suppliers(data,**args)
+
+    def test_partial_scenario_cannot_create_fractional_base_units(self):
+        result=select_suppliers([self.supplier('A',1)],
+          [{'probability':1,'demand':3,'received_fraction':{'A':'.5'}}],maximum_units=5,
+          shortage_cost=20,holding_cost=1,confirmed=True)
+        self.assertEqual(result['chosen']['allocations'][0]['feasible_qty'],4)
+        self.assertEqual(result['chosen']['expected_shortage_units'],'1')
+        self.assertEqual(result['chosen']['expected_total_cost'],'24')

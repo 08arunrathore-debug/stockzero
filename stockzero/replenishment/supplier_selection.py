@@ -90,7 +90,7 @@ def select_suppliers(alternatives,scenarios,*,maximum_units,shortage_cost,holdin
         if errors:continue
         shortage=decimal(0);overage=decimal(0)
         for probability,demand,fractions in checked:
-            received=sum(decimal(d.feasible_qty)*fractions[a.rule.supplier_id] for d,a in zip(decisions,alternatives))
+            received=sum(int(decimal(d.feasible_qty)*fractions[a.rule.supplier_id]) for d,a in zip(decisions,alternatives))
             shortage+=probability*max(decimal(0),decimal(demand)-received)
             overage+=probability*max(decimal(0),received-decimal(demand))
         total=procurement+shortage*shortage_cost+overage*holding_cost
@@ -106,7 +106,7 @@ def select_suppliers(alternatives,scenarios,*,maximum_units,shortage_cost,holdin
       'combinations_examined':count,'feasible_combinations':len(ranked),'currency':next(iter(currencies)),
       'probability_basis':'USER_CONFIRMED_SCENARIOS_NOT_INFERRED_RELIABILITY',
       'optimality':'Minimum over enumerated integer allocations within explicit maximum_units only.',
-      'scope':'Received fractions mean usable arrivals within this decision horizon; costs charge all ordered units. Late pipeline beyond horizon requires separate rolling valuation.',
+      'scope':'Partial receipts are rounded down per supplier to whole base quanta. Received fractions mean usable arrivals within this decision horizon; costs charge all ordered units. Late pipeline beyond horizon requires separate rolling valuation.',
       'automatic_order':False}
 
 
