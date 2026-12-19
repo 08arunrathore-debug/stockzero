@@ -46,13 +46,13 @@ def _bind_profile_controls(blob,rules):
         'p2_uom':rules.get('base_uom',''),'p2_frequency':rules.get('frequency','W'),'p2_timezone':rules.get('timezone','UTC'),
         'p2_date_format':rules.get('date_format','auto'),'p2_complete':rules.get('complete_extract',False),
         'p2_hidden_rows':rules.get('hidden_rows','reject'),'p2_hidden_columns':rules.get('hidden_columns','reject'),
-        'p2_hidden_sheets':rules.get('include_hidden_sheets',False)}
+        'p2_hidden_sheets':rules.get('include_hidden_sheets',False),'p2_ragged_csv':rules.get('ragged_csv','reject')}
     for key in ('p2_location','p2_uom','p2_timezone'):
         if not isinstance(values[key],str):raise ValueError('SAVED_PROFILE_RULE_TYPE: '+key)
     for key in ('p2_location_confirmed','p2_complete','p2_hidden_sheets'):
         if not isinstance(values[key],bool):raise ValueError('SAVED_PROFILE_RULE_TYPE: '+key)
     for key,choices in {'p2_frequency':('W','D','MS'),'p2_date_format':('auto','dmy','mdy'),
-        'p2_hidden_rows':('reject','include','exclude'),'p2_hidden_columns':('reject','include','exclude')}.items():
+        'p2_hidden_rows':('reject','include','exclude'),'p2_hidden_columns':('reject','include','exclude'),'p2_ragged_csv':('reject','pad_trailing')}.items():
         if values[key] not in choices:raise ValueError('SAVED_PROFILE_RULE_VALUE: '+key)
     for key,value in values.items():st.session_state[key]=value
     st.session_state['p2_rules']='{}'
@@ -108,13 +108,24 @@ def render():
     if st.session_state.get('p2_last_job_metrics'):st.caption('Last local operation: '+json.dumps(st.session_state['p2_last_job_metrics']))
     uploads=st.file_uploader('Source files',type=['csv','xlsx','xls'],accept_multiple_files=True,key='p2_sources')
     profile_upload=st.file_uploader('Saved mapping profile (optional)',type=['json'],key='p2_profile')
+    from stockzero.advanced_ui import render_advanced_tools,render_shadow_tools
+    render_advanced_tools()
+    if profile_upload:
+        try:
+            if len(profile_upload.getvalue())>1024**2:raise ValueError('Profile exceeds 1 MiB')
+            initial_profile=parse_json(profile_upload.getvalue())
+            _bind_profile_controls(profile_upload.getvalue(),initial_profile.get('rules',{}))
+        except (ValueError,TypeError,AttributeError) as exc:
+            st.error('Saved profile: '+str(exc));return
+    ragged_csv=st.selectbox('Ragged CSV handling',['reject','pad_trailing'],key='p2_ragged_csv',help='Padding retains all supplied cells. Choose only after confirming that absent trailing fields mean blank cells.')
     if not uploads:
         st.info('Upload sales history first. Inventory, supplier terms, open orders and commitments can be supplied as additional tables. Forecasting does not require prices or stock.')
         _history(store);return
     try:
         if sum(f.size for f in uploads)>100*1024**2:raise ValueError('Combined source limit: 100 MiB')
         sources=[(f.name,f.getvalue()) for f in uploads]
-        inspection=inspect_sources(sources);suggestions=suggest_mappings(inspection)['tables']
+        suggestion_rules={**(initial_profile.get('rules',{}) if profile_upload else {}),**parse_json(st.session_state.get('p2_rules','{}')),'date_format':st.session_state.get('p2_date_format','auto'),'ragged_csv':ragged_csv}
+        inspection=inspect_sources(sources,settings=suggestion_rules)
         loaded_rules={}
         if profile_upload:
             if len(profile_upload.getvalue())>1024**2:raise ValueError('Profile exceeds 1 MiB')
@@ -151,7 +162,8 @@ def render():
                     columns,_,_,_=headers({'rows':display_rows,'merged_ranges':table.get('merged_ranges',[])},header_selection)
                     if len([v for v in columns if v])!=len(set(v for v in columns if v)):
                         st.error('Duplicate headers. Use a confirmed profile with a precise table range.');continue
-                    suggested=next((s.get('suggestions',{}) for s in suggestions if s['source_name']==table['source_name'] and s['sheet']==table['sheet'] and s['header_row']==header),{})
+                    contextual=suggest_mappings({'tables':[table]},target=target,format_rules=suggestion_rules,header_rows=header_rows,table_range=table_range or None)['tables']
+                    suggested=next((s.get('suggestions',{}) for s in contextual if s['header_row']==header),{})
                     mapping={}
                     optional={
                         'demand_periods':['location_id','coverage','availability_state','known_at'],
@@ -196,7 +208,7 @@ def render():
             rules_text=st.text_area('Additional confirmed import rules (JSON)',value=_widget_default('p2_rules','{}'),key='p2_rules',help='For wide files use a saved profile with explicit period_columns. Returns, cancellations, locale and unit conversions require explicit rules.')
             rules={**(uploaded_settings.get('rules',{}) if profile_upload else {}),**parse_json(rules_text),'single_location_id':location,'single_location_confirmed':location_confirmed,
                    'base_uom':base_uom or 'UNCONFIRMED','frequency':frequency,'timezone':timezone,'date_format':date_format,'complete_extract':complete,
-                   'hidden_rows':hidden_rows,'hidden_columns':hidden_columns,'include_hidden_sheets':hidden_sheets}
+                   'hidden_rows':hidden_rows,'hidden_columns':hidden_columns,'include_hidden_sheets':hidden_sheets,**({'ragged_csv':ragged_csv} if ragged_csv!='reject' or 'ragged_csv' in loaded_rules else {})}
             if profile_upload:
                 reconfirm=st.checkbox('Reconfirm a saved profile after reviewing reported structural or semantic changes',value=_widget_default('p2_reconfirm_profile',False),key='p2_reconfirm_profile')
                 if reconfirm:profile={**profile,'tables':[{**s,'profile_review_confirmed':True} for s in profile['tables']]}
@@ -218,7 +230,7 @@ def render():
         today=date.today();default_origin=today-timedelta(days=today.weekday()) if frequency=='W' else today.replace(day=1) if frequency=='MS' else today
         as_of=st.text_input('Planning origin (ISO boundary in UTC)',value=default_origin.isoformat(),key='p2_origin')
         horizon=st.number_input('Forecast native periods',1,104,16,key='p2_horizon')
-        method=st.selectbox('Forecast method',['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','holt','damped','ensemble','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
+        method=st.selectbox('Forecast method',['empirical','adaptive','mean4','last','ses','sba','tsb','seasonal','auto','holt','damped','ensemble','robust_ses','causal_blend','tabicl_regression','tabicl_native','tabicl_direct'],key='p2_method')
         if method in ('holt','damped','ensemble'):st.caption('Experimental fixed-parameter statistical candidate. Historical complete multi-step errors provide scenarios; no default promotion or calibration guarantee.')
         if method=='adaptive':st.caption('Experimental adaptive level forecast: uses recorded stockout sales only as lower bounds, learns response speed from earlier observations, and requires complete past multi-step errors for purchasing uncertainty. It does not recover unobserved lost demand or guarantee service.')
         manual_text=st.text_area('Manual forecasts for new items (optional JSON keyed SKU|location)',value='{}',key='p2_manual')
@@ -295,6 +307,7 @@ def render():
                 reviewed=st.session_state.get('p2_reviewed')
                 if reviewed:
                     st.download_button('Download reviewed draft workbook',reviewed[1],f'stockzero_phase2_{reviewed[0].run_id}.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                    render_shadow_tools(store)
             _simulation(data,policy)
         _history(store)
     except (ValueError,KeyError,TypeError,OSError,json.JSONDecodeError) as exc:st.error(str(exc))
@@ -322,7 +335,7 @@ def _simulation(data,policy):
 def _history(store):
     with st.expander('Local run history'):
         st.caption('Records are stored on this computer. Deletion removes the selected saved JSON record; original files and downloads are not changed.')
-        kind=st.selectbox('Record type',['datasets','forecasts','plans','profiles','simulations'],key='p2_history_kind')
+        kind=st.selectbox('Record type',['datasets','forecasts','plans','profiles','simulations','shadow_cycles','proposals'],key='p2_history_kind')
         records=store.list(kind)
         if records:
             selected=st.selectbox('Saved record',records,key='p2_history_record')

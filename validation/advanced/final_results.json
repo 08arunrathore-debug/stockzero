@@ -1,0 +1,16 @@
+{
+  "protocol_sha256": "477014d1229491481feac36075b3f84f8ef4d9d0a2b75e456ab17a75d45c7216",
+  "summary": {
+    "cases": 200,
+    "required_fields": 660,
+    "correct_automatic_fields": 660,
+    "wrong_automatic_fields": 0,
+    "abstentions": 0,
+    "correct_selection_fraction": 1.0,
+    "automatic_precision": 1.0,
+    "correct_headers": 184,
+    "all_reconciled": true,
+    "seconds": 2.8538259170001083,
+    "selection_target_met": true
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "protocol_sha256": "68eb6546e822d5712d453ab377be4134774cfdf693d687d87da2d49d04201849",
+  "results": [
+    {
+      "replication": 0,
+      "enabled": false,
+      "all_conserved": true,
+      "holding_cost": "210.0",
+      "shortage_cost": "780",
+      "transfer_cost": "0",
+      "total_cost": "990.0",
+      "fill_rate": 0.24271844660194175,
+      "mean_owned_working_capital": 87.5,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    },
+    {
+      "replication": 0,
+      "enabled": true,
+      "all_conserved": true,
+      "holding_cost": "121.4",
+      "shortage_cost": "140",
+      "transfer_cost": "14.8",
+      "total_cost": "276.2",
+      "fill_rate": 0.8640776699029126,
+      "mean_owned_working_capital": 56.75,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    },
+    {
+      "replication": 1,
+      "enabled": false,
+      "all_conserved": true,
+      "holding_cost": "210.7",
+      "shortage_cost": "740",
+      "transfer_cost": "0",
+      "total_cost": "950.7",
+      "fill_rate": 0.25252525252525254,
+      "mean_owned_working_capital": 87.79166666666667,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    },
+    {
+      "replication": 1,
+      "enabled": true,
+      "all_conserved": true,
+      "holding_cost": "135.1",
+      "shortage_cost": "160",
+      "transfer_cost": "13.6",
+      "total_cost": "308.7",
+      "fill_rate": 0.8383838383838383,
+      "mean_owned_working_capital": 61.916666666666664,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    },
+    {
+      "replication": 2,
+      "enabled": false,
+      "all_conserved": true,
+      "holding_cost": "213.8",
+      "shortage_cost": "780",
+      "transfer_cost": "0",
+      "total_cost": "993.8",
+      "fill_rate": 0.23529411764705882,
+      "mean_owned_working_capital": 89.08333333333333,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    },
+    {
+      "replication": 2,
+      "enabled": true,
+      "all_conserved": true,
+      "holding_cost": "126.5",
+      "shortage_cost": "130",
+      "transfer_cost": "14.6",
+      "total_cost": "271.1",
+      "fill_rate": 0.8725490196078431,
+      "mean_owned_working_capital": 58.791666666666664,
+      "scope": "Two locations, same confirmed opening stock and demand truth, fixed transit and costs; no procurement or customer savings."
+    }
+  ]
+}

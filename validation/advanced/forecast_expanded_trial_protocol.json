@@ -1,0 +1,61 @@
+{
+  "calibration_end": 96,
+  "cost_assumptions": {
+    "overage_per_unit": 1,
+    "shortage_per_unit": 9
+  },
+  "cost_scope": "Single protection-period shortage/overage proxy, not a full rolling operating-cost ledger.",
+  "default": "empirical",
+  "development_end": 64,
+  "horizon": 4,
+  "limitations": [
+    "Synthetic assumed costs; no customer savings.",
+    "Overlapping historical residuals are not independent calibration evidence.",
+    "Final evaluation does not tune parameters; no automatic default changes."
+  ],
+  "methods": [
+    "empirical",
+    "mean4",
+    "ensemble",
+    "tsb",
+    "damped",
+    "robust_ses",
+    "causal_blend"
+  ],
+  "origins": {
+    "calibration": [
+      72,
+      80,
+      88
+    ],
+    "development": [
+      40,
+      48,
+      56
+    ],
+    "final": [
+      104,
+      112,
+      120
+    ]
+  },
+  "promotion": {
+    "cost_improvement_fraction": 0.05,
+    "mae_no_worse": true,
+    "worst_regime_cost_increase_max_fraction": 0.1
+  },
+  "regimes": [
+    "stable",
+    "seasonal",
+    "intermittent",
+    "lumpy",
+    "upshift",
+    "downshift",
+    "outliers",
+    "promotion",
+    "cold_start"
+  ],
+  "replications": 3,
+  "seed": 2026121702,
+  "trial": "Expanded fixed-candidate metrics on new seed after initial diagnostic; prior trial retained, no tuning."
+}

@@ -84,7 +84,7 @@ class LocalStore:
         self.root.mkdir(mode=0o700,parents=True,exist_ok=True);os.chmod(self.root,0o700)
 
     def _path(self,kind,key):
-        if kind not in ('profiles','datasets','forecasts','plans','simulations'):raise ValueError('Unknown record type')
+        if kind not in ('profiles','datasets','forecasts','plans','simulations','shadow_cycles','proposals'):raise ValueError('Unknown record type')
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',str(key)):raise ValueError('Unsafe record identifier')
         folder=self.root/kind
         if folder.is_symlink():raise ValueError('SYMLINK_STORE_REJECTED')

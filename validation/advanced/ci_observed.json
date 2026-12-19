@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-19",
+  "all_new_linux_windows_jobs": "passed",
+  "macos": "forecast retry passed; initial intake/uncertainty cancellations retained",
+  "runs": [
+    {
+      "branch": "feat/advanced-spreadsheet-intake",
+      "run_id": 50089681564,
+      "linux": "success",
+      "windows": "success",
+      "macos": "cancelled"
+    },
+    {
+      "branch": "feat/advanced-causal-forecasting",
+      "run_id": 50091956374,
+      "linux": "success",
+      "windows": "success",
+      "macos": "success after retry",
+      "retried_job": 154440229299,
+      "rerun_all_jobs": "success"
+    },
+    {
+      "branch": "feat/advanced-uncertainty-gates",
+      "run_id": 50091958047,
+      "linux": "success",
+      "windows": "success",
+      "macos": "cancelled"
+    }
+  ],
+  "overall_green_claimed": false,
+  "forecast_branch_all_platforms_passed": true,
+  "combined_head": "not published at capture"
+}
