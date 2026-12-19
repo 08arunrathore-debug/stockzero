@@ -31,3 +31,8 @@ The [final evidence ledger](https://github.com/08arunrathore-debug/stockzero/blo
 ## Permanent integration follow-up
 
 Upstream main now includes PR #1 at e4c2d2b. The remaining phase changes are combined on feat/release-validation with explicit CLI/UI/export reconciliation and two new integration tests. This provides an alternative review path while retaining the individual phase PRs. No merge or closure of the remaining PRs is automatic. See [release integration](STOCKZERO_RELEASE_INTEGRATION.md) for head-specific validation.
+
+
+## Advanced expansion update — 18 December 2026
+
+The original release evidence above is historical. New advanced implementation and remaining acceptance gates are tracked in [the advanced report](STOCKZERO_ADVANCED_IMPLEMENTATION.md) and [requirement matrix](STOCKZERO_ADVANCED_REQUIREMENTS.md). Do not interpret the prior completion estimate as acceptance of the new scope, genuine customer outcomes or all-platform CI.

@@ -1,0 +1,9 @@
+{
+  "engine": "LibreOffice headless native reopen/save",
+  "purchase_cells_identical": true,
+  "cell_errors": [],
+  "quantity": 12,
+  "uncertainty_reasons_preserved": true,
+  "visual_layout_inspected": false,
+  "scope": "Synthetic production export; native Windows/macOS and manual assistive-technology checks remain pending."
+}

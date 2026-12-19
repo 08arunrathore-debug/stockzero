@@ -32,6 +32,7 @@ def main(argv=None):
 def _main(argv=None):
     parser=argparse.ArgumentParser(prog='python -m stockzero',description='Local experimental Phase 2 workflow. No model download or automatic purchasing.')
     sub=parser.add_subparsers(dest='command',required=True)
+    p=sub.add_parser('advanced-decision');p.add_argument('request');p.add_argument('--output',required=True)
     p=sub.add_parser('inspect');p.add_argument('sources',nargs='+');p.add_argument('--profile');p.add_argument('--output')
     p.add_argument('--rules');p.add_argument('--target');p.add_argument('--header-rows',type=int,default=1);p.add_argument('--table-range')
     p=sub.add_parser('import');p.add_argument('sources',nargs='+');p.add_argument('--profile',required=True);p.add_argument('--rules',required=True);p.add_argument('--output',required=True)
@@ -61,7 +62,10 @@ def _main(argv=None):
     args=parser.parse_args(argv)
     try:
         command=args.command
-        if command=='supplier-history':
+        if command=='advanced-decision':
+            from stockzero.advanced_requests import run_advanced_request
+            value=run_advanced_request(read_json(args.request))
+        elif command=='supplier-history':
             from stockzero.replenishment.reliability import supplier_history
             value=supplier_history(CanonicalDataset.from_dict(read_json(args.dataset)),args.as_of,deadline_days=args.deadline_days,independent_censoring_confirmed=args.independent_censoring_confirmed)
         elif command=='supplier-reliability':

@@ -53,7 +53,7 @@ def forecast(history,horizon,config=None,as_of=None):
     keys=sorted(keys)
     if len(keys)>int(config.get('max_series',1000)):raise ValueError('SERIES_RESOURCE_LIMIT')
     requested_method=config.get('method','empirical')
-    if requested_method not in (*NEURAL_METHODS,'last','mean4','ses','sba','tsb','seasonal','empirical','adaptive','auto','holt','damped','ensemble'):
+    if requested_method not in (*NEURAL_METHODS,'last','mean4','ses','sba','tsb','seasonal','empirical','adaptive','auto','holt','damped','ensemble','robust_ses','causal_blend'):
         raise ValueError('UNKNOWN_FORECAST_METHOD: '+str(requested_method))
     if requested_method in NEURAL_METHODS and len(keys)>int(config.get('max_neural_series',40)):
         raise ValueError('NEURAL_SERIES_RESOURCE_LIMIT: use bounded explicitly selected cohorts')
@@ -119,7 +119,7 @@ def forecast(history,horizon,config=None,as_of=None):
             if season>1000 or not 1<=int(config.get('lookback',52))<=1000:raise ValueError('HISTORY_WINDOW_RESOURCE_LIMIT')
             if method=='auto':
                 candidates=config.get('selection_methods',['empirical','mean4','last','ses','sba','tsb','seasonal'])
-                if not isinstance(candidates,list) or not candidates or len(set(candidates))!=len(candidates) or any(m not in ('empirical','mean4','last','ses','sba','tsb','seasonal','holt','damped','ensemble') for m in candidates):raise ValueError('INVALID_SELECTION_METHODS')
+                if not isinstance(candidates,list) or not candidates or len(set(candidates))!=len(candidates) or any(m not in ('empirical','mean4','last','ses','sba','tsb','seasonal','holt','damped','ensemble','robust_ses','causal_blend') for m in candidates):raise ValueError('INVALID_SELECTION_METHODS')
                 method,validation=select_prior(values,candidates,
                     horizon=min(horizon,int(config.get('selection_horizon',horizon))),alpha=float(config.get('selection_alpha',.5)),season=season)
                 fallback.append('EXPERIMENTAL_PRIOR_SELECTION')
@@ -164,6 +164,11 @@ def forecast(history,horizon,config=None,as_of=None):
             sums=np.quantile(cumulative,alphas,axis=0,method='inverted_cdf').T
             point=backend.get('point',paths.mean(axis=0));paths_for_output=paths.tolist()
         if (np.diff(sums,axis=0)<-1e-8).any() or (np.diff(sums,axis=1)<-1e-8).any():raise ValueError('CUMULATIVE_RECONCILIATION_FAILURE')
+        candidate_diagnostics={}
+        if method=='causal_blend':
+            from .robust import blend_details
+            candidate_diagnostics=blend_details(values,horizon,season)
+        if method=='robust_ses':candidate_diagnostics={'smoothing_alpha':.2,'innovation_limit':'3 prior MAD scales; release after three already-observed shifted periods','latent_demand_recovery':False}
         historic=values[np.isfinite(values)]
         extreme=bool(len(historic) and np.mean(point)>10*max(1,float(historic[-52:].mean())))
         series.append({**entry,'status':'FORECAST','frequency':frequency,'period_starts':[timestamp(v).isoformat() for v in periods[:-1]],
@@ -176,7 +181,7 @@ def forecast(history,horizon,config=None,as_of=None):
                 'expected_tail_blocks':float(support*min(a,1-a)),
                 'warning':'TAIL_SUPPORT_BELOW_ONE_BLOCK' if support*min(a,1-a)<1 else 'OVERLAPPING_BLOCKS_NOT_INDEPENDENT'} for a in alphas],
             'calibration_status':'HISTORICAL_ADJUSTMENT_UNVERIFIED_ON_FINAL_TEST' if calibration else 'NOT_ESTABLISHED','fallback_reason':fallback,
-            'calibration_artifact_id':calibration.get('artifact_id') if calibration else None,
+            'calibration_artifact_id':calibration.get('artifact_id') if calibration else None,'candidate_diagnostics':candidate_diagnostics,
             'planning_eligible':backend.get('planning_eligible',True),'model_metadata':backend.get('metadata',{}) if method in NEURAL_METHODS else {},
             'adaptive_diagnostics':backend.get('metadata') if method=='adaptive' else None,
             'raw_cumulative_quantiles':np.asarray(backend.get('raw_cumulative_quantiles',sums)).tolist(),

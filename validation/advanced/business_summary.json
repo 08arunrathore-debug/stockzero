@@ -1,0 +1,30 @@
+{
+  "runs": 117,
+  "all_conserved": true,
+  "seconds": 5.956262577999951,
+  "summary": [
+    {
+      "policy": "periodic_single",
+      "runs": 39,
+      "mean_cash_penalty_cost": 916.3410256410257,
+      "mean_fill_rate": 0.48661879801472535
+    },
+    {
+      "policy": "continuous_single",
+      "runs": 39,
+      "mean_cash_penalty_cost": 1172.0641025641025,
+      "mean_fill_rate": 0.3121868866422356
+    },
+    {
+      "policy": "multi_supplier",
+      "runs": 39,
+      "mean_cash_penalty_cost": 368.83589743589744,
+      "mean_fill_rate": 0.886994517237594
+    }
+  ],
+  "limitations": [
+    "Synthetic cash and shortage penalties, no customer savings",
+    "Multiple-location validation separate",
+    "High-value regime changes penalty rates, not inventory acquisition prices"
+  ]
+}

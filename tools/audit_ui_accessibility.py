@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import sys
 import subprocess
 import tempfile
 import time
@@ -19,6 +20,7 @@ import urllib.request
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 
 
 class Browser:
@@ -103,6 +105,12 @@ class Browser:
         await self.call('Input.dispatchMouseEvent',{'type':'mousePressed','button':'left','clickCount':1,**position})
         await self.call('Input.dispatchMouseEvent',{'type':'mouseReleased','button':'left','clickCount':1,**position})
 
+        # React Aria read-only comboboxes may focus without opening on a
+        # coordinate click after a responsive resize. Use real keyboard input.
+        await self.evaluate("(() => {const n=document.querySelector('[aria-label='+JSON.stringify("+json.dumps(label)+")+']');(n?.querySelector('input')||n)?.focus();return true;})()")
+        await self.call('Input.dispatchKeyEvent',{'type':'keyDown','key':'ArrowDown','code':'ArrowDown','windowsVirtualKeyCode':40})
+        await self.call('Input.dispatchKeyEvent',{'type':'keyUp','key':'ArrowDown','code':'ArrowDown','windowsVirtualKeyCode':40})
+
     async def idle(self):
         await self.wait("document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state') === 'notRunning'")
         await asyncio.sleep(.2)
@@ -136,7 +144,7 @@ async def audit(args, folder):
             browser = Browser(socket)
             await browser.call('Page.enable')
             await browser.call('Accessibility.enable')
-            downloads=(args.output.parent/'downloads').resolve();downloads.mkdir(exist_ok=True)
+            downloads=Path(tempfile.mkdtemp(prefix=args.output.stem+'_downloads_',dir=args.output.parent)).resolve()
             await browser.call('Page.setDownloadBehavior',{'behavior':'allow','downloadPath':str(downloads)})
             await browser.call('Page.navigate', {'url': args.url})
             await browser.wait("[...document.querySelectorAll('h1')].some(n => n.textContent === 'StockZero')")
@@ -144,6 +152,10 @@ async def audit(args, folder):
             await browser.click_text('label', 'Phase 2 import and planning')
             await browser.wait("document.body.innerText.includes('Upload sales history first')")
             initial = await collect(browser, 'empty_intake', args.output.parent)
+            advanced=None
+            if getattr(args,'advanced',False):
+                from tools.audit_advanced_controls import audit_advanced_controls
+                advanced=await audit_advanced_controls(browser,args.output.parent)
             fixture = ROOT / 'tests' / 'fixtures' / 'phase2'
             settings = folder / 'settings.json'
             settings.write_text(json.dumps({'profile': json.loads((fixture / 'profile.json').read_text()),
@@ -204,6 +216,10 @@ async def audit(args, folder):
             await browser.wait("[...document.querySelectorAll('button')].some(n => n.textContent.trim() === 'Record review and prepare draft export' && !n.disabled)")
             await browser.click_text('button', 'Record review and prepare draft export')
             await browser.wait("document.body.innerText.includes('Download reviewed draft workbook')")
+            shadow=None
+            if getattr(args,'advanced',False):
+                from tools.audit_advanced_controls import audit_shadow_controls
+                shadow=await audit_shadow_controls(browser)
             reviewed = await collect(browser, 'reviewed_draft', args.output.parent)
             await browser.click_text('button','Download reviewed draft workbook')
             for _ in range(100):
@@ -227,8 +243,8 @@ async def audit(args, folder):
                 'native_windows_excel': 'not_run', 'native_macos_spreadsheet': 'not_run', 'windows_acl': 'not_run',
                 'screen_reader_audit': 'not_run', 'full_wcag_conformance': 'not_claimed',
                 'fixture_files': ['sales.csv', 'inventory.csv', 'supplier.csv', 'orders.csv', 'receipts.csv'],
-                'states': [initial, imported, reviewed], 'method_proof':proof}
-            result['passed'] = all(state['passed'] for state in result['states'])
+                'states': [initial, imported, reviewed], 'method_proof':proof,'advanced_controls':advanced,'shadow_controls':shadow}
+            result['passed'] = all(state['passed'] for state in result['states']) and (advanced is None or advanced['passed'])
             return result
     finally:
         if process.poll() is None:
@@ -296,7 +312,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8503')
     parser.add_argument('--chrome')
-    parser.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses'],default='empirical')
+    parser.add_argument('--method',choices=['empirical','adaptive','mean4','last','ses','robust_ses','causal_blend'],default='empirical')
+    parser.add_argument('--advanced',action='store_true')
     parser.add_argument('--horizon',type=int,default=4)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-12-17T15:46:15.571551+00:00",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "tests_run": 395,
+  "passed": 395,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "expected_failures": [],
+  "unexpected_successes": [],
+  "successful": true,
+  "wall_seconds": 101.0068143819999
+}

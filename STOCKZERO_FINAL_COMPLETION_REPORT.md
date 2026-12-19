@@ -99,3 +99,8 @@ The detached experiment is now a permanent branch based on updated main e4c2d2b.
 Combined draft: [PR #11](https://github.com/08arunrathore-debug/stockzero/pull/11). All requested reports are available together here. This candidate is not merged by this agent, and existing customer/algorithm limits remain explicit.
 
 The permanent candidate was also restarted and [freshly browser-tested](validation/release_integration/browser.json): all nine state/width checks passed, and requested/actual adaptive identity matched backend JSON, displayed results and downloaded Excel. The preview health endpoint returned ok on port 8504. This supplements the source-identity proof; it is not a native Windows/macOS or screen-reader claim.
+
+
+## Advanced expansion update — 18 December 2026
+
+The original release evidence above is historical. New advanced implementation and remaining acceptance gates are tracked in [the advanced report](STOCKZERO_ADVANCED_IMPLEMENTATION.md) and [requirement matrix](STOCKZERO_ADVANCED_REQUIREMENTS.md). Do not interpret the prior completion estimate as acceptance of the new scope, genuine customer outcomes or all-platform CI.

@@ -1,0 +1,8 @@
+{
+  "stockzero/advanced_simulation.py": "8c57100533fc7f626fff5fbce3b66e0a2f0ab693eef3c49c0e84e6056531ab24",
+  "stockzero/replenishment/advanced.py": "504622b63e34b019ad1e07cb2b9d1f98a07a98d9074d53ef65144592cc9baf34",
+  "stockzero/replenishment/supplier_selection.py": "2e8e6af65b2219547733ffee11b99638950e8fbb1d6834e489ec92d9fc177cc0",
+  "tools/benchmark_advanced_business.py": "b0ed83dff8aa656229d660b2ab69e3316877f2b53f355d142ea2d508f26540d5",
+  "tools/benchmark_public_bike.py": "5da891ce7e8dbbec2aab8d91bd35ef9f9cc7bcb4937934511efbb14b5390a2a5",
+  "tools/audit_advanced_business.py": "c40489457fed59ab2a1e43721f702afdaa0678d30203ba9d4fd8cfca52a9bff3"
+}
