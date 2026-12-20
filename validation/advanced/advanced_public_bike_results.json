@@ -1,0 +1,30 @@
+{
+  "protocol_sha256": "119e9457d489d79c5b626eeecf12e62fae1c100746c2a6b4f5739e4cb8825334",
+  "source_sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+  "calendar_rows": 731,
+  "summary": {
+    "empirical": {
+      "final_mean_mae": 764.761038961039,
+      "final_origins": 10
+    },
+    "mean4": {
+      "final_mean_mae": 835.1785714285713,
+      "final_origins": 10
+    },
+    "seasonal": {
+      "final_mean_mae": 715.2285714285714,
+      "final_origins": 10
+    },
+    "robust_ses": {
+      "final_mean_mae": 807.4213316550932,
+      "final_origins": 10
+    },
+    "causal_blend": {
+      "final_mean_mae": 809.1910107914152,
+      "final_origins": 10
+    }
+  },
+  "seconds": 178.22509404999983,
+  "customer_savings_verified": false,
+  "default_changed": false
+}

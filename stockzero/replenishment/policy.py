@@ -305,6 +305,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             if fill_attainable is False:warnings.append('FILL_RATE_TARGET_UNATTAINABLE_BEFORE_RECEIPT')
             if metric=='fill_rate' and actual_fill is None:warnings.append('ZERO_DEMAND_FILL_RATE_UNDEFINED')
             if target_met is False:warnings.append('SCENARIO_SERVICE_TARGET_NOT_MET')
+            from stockzero.forecasting.reliability import purchasing_uncertainty_gate
+            uncertainty_gate=purchasing_uncertainty_gate(series)
+            warnings.extend(uncertainty_gate['reason_codes'])
             if series.get('calibration_status')!='ESTABLISHED':warnings.append('UNVALIDATED_SERVICE_TARGET' if service is not None else 'UNCALIBRATED_SCENARIO_DISTRIBUTION')
             if series.get('adaptive_diagnostics',{}):
                 if series['adaptive_diagnostics'].get('censored_recent'):warnings.append('CENSORED_DEMAND_REMAINS_PARTIALLY_IDENTIFIED')
@@ -325,6 +328,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 'lead_time_evidence':lead_evidence,'receipt_scenario_dates':sorted({v.isoformat() for v in receipt_dates}),
                 'pipeline_fingerprint':pipeline_fingerprint(supply),
                 'scenario_assumptions':{'joint':joint_spec,'pipeline':pipeline_spec},
+                'uncertainty_gate':uncertainty_gate,
                 'projection_basis':'first evaluated explicit scenario case' if joint_spec or pipeline_spec else 'mean demand path and fixed quoted receipt',
                 'expected_cost_candidates':expected_cost_candidates,
                 'source_refs':stock.get('source_refs',[])+term.get('source_refs',[]),

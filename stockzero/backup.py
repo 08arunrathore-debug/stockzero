@@ -15,7 +15,7 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from stockzero.storage import LocalStore, parse_json, local_path
 
-KINDS = ('profiles', 'datasets', 'forecasts', 'plans', 'simulations')
+KINDS = ('profiles', 'datasets', 'forecasts', 'plans', 'simulations', 'shadow_cycles', 'proposals')
 MAX_BYTES = 100 * 1024**2
 MAX_RECORDS = 2000
 
@@ -87,7 +87,7 @@ def inspect_backup(blob):
                 name = record['path']
                 if not isinstance(name, str):raise ValueError('BACKUP_PATH_INVALID')
                 import re
-                if not re.fullmatch(r'(profiles|datasets|forecasts|plans|simulations)/[A-Za-z0-9_-]{1,80}\.json', name):
+                if not re.fullmatch(r'(profiles|datasets|forecasts|plans|simulations|shadow_cycles|proposals)/[A-Za-z0-9_-]{1,80}\.json', name):
                     raise ValueError('BACKUP_PATH_INVALID')
                 if name in expected:raise ValueError('BACKUP_DUPLICATE_RECORD')
                 expected.add(name)

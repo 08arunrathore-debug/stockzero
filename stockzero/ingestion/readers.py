@@ -125,10 +125,18 @@ def _read_tables(source,settings=None,limits=None,preview=False):
             from itertools import islice
             reader=islice(reader,limits.preview_rows)
         rows=_check_rows(reader,limits)
+        ragged=settings.get('ragged_csv','reject')
+        if ragged not in ('reject','pad_trailing'):raise ValueError('RAGGED_CSV_RULE: choose reject or pad_trailing')
+        padded=0
         if rows and any(len(r)!=len(rows[0]) for r in rows):
-            raise ValueError('RAGGED_CSV: malformed rows are never silently skipped')
+            if ragged=='reject':raise ValueError('RAGGED_CSV: malformed rows are never silently skipped')
+            width=max(map(len,rows))
+            if width*len(rows)>limits.cells:raise ValueError('CELL_RESOURCE_LIMIT')
+            padded=sum(len(r)<width for r in rows)
+            rows=[r+[None]*(width-len(r)) for r in rows]
         tables.append({'sheet':'CSV','rows':rows,'hidden':False,'merged_ranges':[],'hidden_rows':[],'hidden_columns':[],
-                       'settings':{'encoding':encoding,'delimiter':delimiter}})
+                       'padded_row_count':padded,
+                       'settings':{'encoding':encoding,'delimiter':delimiter,**({'ragged_csv':ragged} if ragged!='reject' else {})}})
     elif suffix=='.xlsx':
         if not openpyxl.xml.DEFUSEDXML:
             raise ValueError('SAFE_XML_PARSER_UNAVAILABLE: install the pinned defusedxml')
