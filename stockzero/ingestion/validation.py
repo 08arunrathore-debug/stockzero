@@ -28,12 +28,18 @@ def demand_as_of(dataset,as_of):
         _aggregate_events(temp,{})
         direct.extend(temp['demand_periods'])
     rows=[r for r in direct if timestamp(r['period_end'])<=cutoff and timestamp(r.get('known_at') or r['period_end'])<=cutoff]
-    annotations=known_rows(dataset['availability'],as_of,'period_start')
-    for row in rows:
-        matches=[a for a in annotations if (a['sku_id'],a['location_id'],a['period_start'])==(row['sku_id'],row['location_id'],row['period_start'])]
-        if matches:
-            latest=max(matches,key=lambda a:timestamp(a.get('known_at') or a['period_start']))
-            row['availability_state']=latest['availability_state']
+    # Match business instants, not their equivalent ISO spellings. Keep the
+    # latest as-of annotation; contract validation rejects tied conflicting versions.
+    annotations={}
+    for annotation in known_rows(dataset['availability'],as_of,'period_start'):
+        key=(annotation['sku_id'],annotation['location_id'],timestamp(annotation['period_start']))
+        known=timestamp(annotation.get('known_at') or annotation['period_start'])
+        if key not in annotations or known>annotations[key][0]:
+            annotations[key]=(known,annotation['availability_state'])
+    if annotations:
+        for row in rows:
+            key=(row['sku_id'],row['location_id'],timestamp(row['period_start']))
+            if key in annotations:row['availability_state']=annotations[key][1]
     return rows
 
 
@@ -100,7 +106,7 @@ def validate_dataset(dataset,mode='forecast',as_of=None,confirmed_absence=(),max
         rows=[r for r in periods if (r['sku_id'],r['location_id'])==(sku,location)]
         errors=[i for i in report.issues if i.severity=='ERROR' and (not i.sku_id or i.sku_id==sku) and (not i.location_id or i.location_id==location)]
         base_valid=not errors
-        indices=[r['period_start'] for r in rows]
+        indices=[timestamp(r['period_start']) for r in rows]
         if len(indices)!=len(set(indices)):
             add('ERROR','DUPLICATE_PERIOD','Repeated period totals must not be summed blindly');base_valid=False
         usable=0

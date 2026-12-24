@@ -95,3 +95,9 @@ Final 31-case comparison remained exactly equal. The final CLI/worker smoke
 passed import, forecast, plan, review, Excel export, exact quantities and
 money, and worker cancellation/cleanup. Native Excel/LibreOffice and hosted
 Windows/macOS verification remain separate.
+
+### Timestamp-equivalent availability follow-up (24 December)
+
+Equivalent ISO timestamp spellings and offsets now map to the same business instant when selecting availability annotations and validating canonical identity. This prevents a known stockout from becoming an apparently observed zero. Distinct visible knowledge-time versions are retained; conflicting tied versions and duplicate records still block the affected series. The latest as-of annotation is indexed once rather than scanned for every period.
+
+Evidence against commit 7753099: all five new regression cases failed on the previous code and passed after correction (stockout censoring/fingerprint, latest as-of selection, conflicting tie, equivalent duplicate and implicit knowledge time). All 31 valid synthetic purchasing/forecast/workbook/simulation cases remained structurally identical to the previous candidate. The full locked Linux suite ran 407 tests: 406 passed, one Streamlit UI test timed out during the full run; the same unchanged UI test passed independently with its original timeout. Source-safety and CLI/worker smoke passed. Cross-platform verification is pending; the existing Pillow advisory remains an unresolved security gate. No claim of customer-validated savings or production readiness.

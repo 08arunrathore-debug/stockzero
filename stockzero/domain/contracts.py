@@ -306,11 +306,18 @@ def validate_contracts(dataset, as_of=None, *, strict_references=False):
         contract = CONTRACTS[table]; seen = {}
         for row in valid[table]:
             if table=='sales_events' and not row.get('source_event_id'):continue
-            key = tuple(row.get(field, 'default' if field=='source_system' else None) for field in contract.key)
-            if contract.versioned: key += (timestamp(row.get('known_at') or row.get('effective_from') or row.get('as_of') or row.get('order_at') or row.get('event_at') or '1900-01-01'),)
+            # Date-valued identity keys use actual instants, not ISO spelling.
+            def canonical_value(field,value):
+                return timestamp(value) if field in contract.fields and contract.fields[field].kind=='timestamp' and value not in (None,'') else value
+            key = tuple(canonical_value(field,row.get(field, 'default' if field=='source_system' else None)) for field in contract.key)
+            if contract.versioned:
+                fallback=row.get('period_start') if table=='availability' else None
+                key += (timestamp(row.get('known_at') or row.get('effective_from') or row.get('as_of') or row.get('order_at') or row.get('event_at') or fallback or '1900-01-01'),)
             semantic = {k: v for k, v in row.items() if k not in ('source_refs', 'source_details')}
             if key in seen:
-                code = 'DUPLICATE_RECORD' if semantic == seen[key] else 'CONFLICTING_RECORD_VERSION'
+                # Normalize only duplicate candidates; ordinary large imports avoid extra work.
+                identical={k:canonical_value(k,v) for k,v in semantic.items()}=={k:canonical_value(k,v) for k,v in seen[key].items()}
+                code = 'DUPLICATE_RECORD' if identical else 'CONFLICTING_RECORD_VERSION'
                 issues.append(_issue(table, row, code, 'Repeated canonical key; reconcile duplicate or tied conflicting records', ','.join(contract.key)))
             else: seen[key] = semantic
     dimensions = {table: {row[field] for row in valid[table]} for table, field in (('products','sku_id'), ('locations','location_id'), ('suppliers','supplier_id'))}
