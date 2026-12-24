@@ -483,7 +483,7 @@ def simulate(dataset,actual_periods,policy,config=None):
                         fee=decimal(placement.get('supplier_fixed_fee',0))
                         if fee and decimal(cost.get('fixed_order_fee',0)):
                             raise ValueError('SIMULATION_FEE_DOUBLE_COUNT_RISK: use the shared supplier fee or an explicit per-line fee assumption, not both')
-                        group=(decision['supplier_id'],decision['currency'],placement['order_at'])
+                        group=(decision['supplier_id'],decision['currency'],timestamp(placement['order_at']).isoformat())
                         if fee:
                             if decision['currency']!=currency:raise ValueError('CONSISTENT_SUPPLIER_FEE_CURRENCY_REQUIRED')
                             if group in charged_supplier_fees and charged_supplier_fees[group]!=fee:

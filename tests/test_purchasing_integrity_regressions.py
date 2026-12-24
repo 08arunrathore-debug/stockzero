@@ -521,4 +521,39 @@ class PurchasingIntegrityTests(unittest.TestCase):
             simulate(revised,actuals([0,0,0]),self._opening_sim_policy(),self._opening_sim_config())
 
 
+    def test_sz32_simulated_supplier_fee_coalesces_equivalent_instants(self):
+        from stockzero.simulation import simulate
+        def periods(values):
+            start=timestamp(ORIGIN)
+            return [{'sku_id':sku,'location_id':'A','period_start':(start+timedelta(weeks=i)).isoformat(),
+                     'period_end':(start+timedelta(weeks=i+1)).isoformat(),'quantity':value,'frequency':'W'}
+                    for sku in ('001','002') for i,value in enumerate(values)]
+        for timezone,distinct,weeks,budget,fee_count in (
+                ('UTC',False,1,11,1),('Asia/Kolkata',False,1,11,1),
+                ('Asia/Kolkata',True,1,14,2),('Asia/Kolkata',False,2,11,2)):
+            with self.subTest(timezone=timezone,distinct=distinct,weeks=weeks):
+                data=fixture(demand=8,stock=0,lead=0,pack=1)
+                for table in ('demand_periods','products','inventory_snapshots','supplier_items'):
+                    data[table].extend([{**r,'sku_id':'002'} for r in data[table]])
+                data['supplier_items'][0]['timezone']='UTC'
+                data['supplier_items'][1]['timezone']=timezone
+                if distinct:data['supplier_items'][1]['order_weekdays']=[1]
+                config={**POLICY,'budgets':{'INR':budget},'allocation_utility':'units',
+                        'allow_partial':False,'supplier_policies':{'S|INR':{'fixed_fee':3}}}
+                plan=planned(data,config)
+                self.assertEqual(Decimal(plan.policy['allocation_result']['currency_totals']['INR']),Decimal(budget))
+                costs={sku+'|A':{'currency':'INR','holding_per_period':0,'shortage_penalty':0} for sku in ('001','002')}
+                result=simulate(data,periods([8]*weeks),config,{'demand_basis':'synthetic_uncensored','horizon':8,
+                    'costs':costs,'include_purchase_cost':True})
+                placements=[r for r in result['scheduled_order_journal'] if r['event']=='ORDER_PLACED']
+                self.assertEqual(len(placements),2*weeks)
+                self.assertEqual(len({timestamp(r['at']) for r in placements}),fee_count)
+                self.assertEqual(sum(r['placed'] for r in result['ledger']),16*weeks)
+                self.assertEqual(Decimal(result['costs_by_currency']['INR']['ordering']),Decimal(8*weeks+3*fee_count))
+                self.assertTrue(result['conservation_passed'])
+                if timezone=='Asia/Kolkata' and not distinct:
+                    self.assertNotEqual(placements[0]['at'],placements[1]['at'])
+                    self.assertEqual(timestamp(placements[0]['at']),timestamp(placements[1]['at']))
+
+
 if __name__=='__main__':unittest.main()

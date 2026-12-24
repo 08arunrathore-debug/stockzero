@@ -328,3 +328,45 @@ synthetic software invariants, not customer savings, order-identity
 allocation, historical replay completion or commercial readiness.
 Existing unresolved Pillow advisory GHSA-rr9w-vmjp-9cg9 remains a
 separate blocking dependency gate; it was not suppressed.
+
+
+### Simulated supplier fee equivalent-instant follow-up (24 December)
+
+The allocation and reviewed export already normalize actual order
+placement instants, but counterfactual execution keyed its charged
+supplier fixed fees by raw ISO timestamp text. Two simultaneous
+orders for the same supplier/currency could therefore incur duplicated
+simulated fees if their calendars used different timezones.
+
+In the exact synthetic reproduction, two eight-unit orders each cost
+INR 4, with a shared INR 3 fixed fee. Their placement strings were
+2026-12-07T00:00:00+00:00 and 2026-12-07T05:30:00+05:30, the same instant.
+The planner correctly totaled INR 11; execution previously totaled
+INR 14. Two weekly simultaneous offset-different placements cost
+INR 28 instead of INR 22. Identical-text and genuinely distinct
+placement controls already behaved correctly.
+
+The one-line correction normalizes only the execution fee identity
+to UTC, preserving original local journal timestamps, distinct
+placement charging, purchase quantities, budget limits, goods caps,
+and the documented simulation accounting convention.
+
+On exact prior draft head 757bd111d18690090a7da9b63dd259da222f791e,
+the new focused regression failed two intended assertions
+(1.265 seconds); the corrected test passed all four synthetic
+subcases (1.347 seconds), including equivalent offsets, same-text
+timestamps, genuinely distinct placements and two review periods.
+Actual placement quantities and ledger conservation were checked.
+All 31 prior valid synthetic comparison cases remained structurally
+identical.
+
+The unchanged pinned lock installed in isolated Linux Python 3.12.16;
+pip check reported no broken requirements. The full suite passed
+**427/427** (253.323 seconds), with no failed, errored or skipped
+tests. AST source safety returned zero findings. CLI import, forecast,
+plan, review and workbook export, exact money/quantity/literal and
+worker success/cancel/cleanup smoke checks passed. Native Excel and
+hosted platforms remain separate. These are synthetic software
+invariants, not customer savings. The unresolved Pillow advisory
+GHSA-rr9w-vmjp-9cg9 remains a blocking dependency gate and was not
+suppressed.
