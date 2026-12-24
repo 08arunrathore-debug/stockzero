@@ -416,7 +416,7 @@ def _allocate(dataset,forecasts,policy,initial,cutoff):
         target=line['feasible_qty'];step=lcm(rule.pack_size,rule.order_multiple);need=decimal(line['raw_required_qty'])
         weight=decimal(policy.get('allocation_weights',{}).get(series_key(line['sku_id'],line['location_id']),1))
         quantities={0,target}
-        if policy.get('allow_partial',False) and target:
+        if context.allow_partial and target:
             for value in np.linspace(step,target,min(40,max(1,target//step))).astype(int):
                 candidate=constrain_order(int(value),rule,context)
                 if 0<candidate.feasible_qty<=target:quantities.add(candidate.feasible_qty)

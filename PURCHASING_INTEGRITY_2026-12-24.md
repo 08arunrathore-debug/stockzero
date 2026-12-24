@@ -174,3 +174,43 @@ or skips (154.192 seconds). The CLI import, forecast, plan, review and workbook
 export smoke, exact money/quantity/literal checks and worker success/cancel/
 cleanup smoke all passed. The existing 31-case comparison remained identical.
 Native Excel recalculation and hosted platform verification are separate.
+
+
+### Effective per-series partial-order policy follow-up (24 December)
+
+Budget allocation previously generated partial candidates from the global
+allow_partial setting, even though the line's OrderContext correctly
+reflected its effective per-series override or dated planning policy.
+For an eight-unit requirement at INR 0.50 per unit under an INR 2 budget,
+the old planner could recommend four units when the effective policy
+prohibited partial orders, or recommend zero when the effective policy
+explicitly permitted four units.
+
+Candidate generation now uses the effective line-level context. This
+retains zero and full target candidates, exact supplier constraints,
+independent allocation verification, explicit reasoned buyer overrides
+and the separate expected-cost objective. A target unmet by a zero
+allocation is still subject to the existing review semantics; this
+does not place orders automatically.
+
+On exact prior draft head a840c82912cde96909057def8777d86d8c66ec35,
+the four focused synthetic regression tests failed three intended
+assertions (1.401 seconds). With the one-line correction, all four
+passed (1.296 seconds), covering contradictory global/per-series
+settings, an effective dated policy winning over an override across
+two SKUs, full-budget behavior, an explicitly reasoned buyer override,
+exact currency totals, independent plan verification and reviewed
+Excel export. All 31 prior valid synthetic forecast, purchase,
+projection, workbook and simulation comparison cases remained
+exactly structurally equal.
+
+The unchanged full dependency lock installed in the isolated Linux
+Python 3.12.16 environment, and pip check reported no broken
+requirements. The complete suite passed **418/418** (161.011 seconds),
+with no failed, errored or skipped tests. AST source checks returned
+zero findings. CLI import, forecast, plan, review and workbook export,
+worker success/cancel/cleanup, and exact money/quantity/literal smoke
+checks all passed. Native Excel recalculation and hosted platform checks
+remain separate. The existing unresolved Pillow advisory
+GHSA-rr9w-vmjp-9cg9 remains a blocking dependency gate; no suppression
+or customer performance or commercial-readiness claim is made.

@@ -292,4 +292,48 @@ class PurchasingIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'OPENING_RESERVED_BACKLOG_MOVEMENT_CONFLICT'):
             project_inventory(InventoryState(5,3,5),[{'kind':'release_reservation','at':ORIGIN,'qty':4}],
                 periods,shortage_mode='backorder',opening_reserved_backlog=3)
+    def test_sz20_budget_uses_effective_partial_policy(self):
+        for default, override, expected in ((True,False,0),(False,True,4),(True,True,4),(False,False,0)):
+            with self.subTest(default=default,override=override):
+                data=fixture(demand=8,stock=0,lead=0,pack=1)
+                config={**POLICY,'budgets':{'INR':2},'allocation_utility':'units',
+                        'allow_partial':default,'series_overrides':{'001|A':{'allow_partial':override}}}
+                plan=planned(data,config);line=plan.lines[0]
+                self.assertEqual(line['feasible_qty'],expected,plan.lines)
+                self.assertEqual(line['context']['allow_partial'],override)
+                self.assertEqual(Decimal(line['estimated_total']),Decimal(expected)*Decimal('.5'))
+                self.assertEqual(plan.policy['allocation_result']['selected'],[{'key':'001|A','quantity':expected}])
+                verify_plan(plan)
+                self.assertTrue(export_workbook(review_plan(plan,'buyer','review',accept_partial=True)))
+
+    def test_sz21_effective_dated_policy_and_mixed_series(self):
+        data=fixture(demand=8,stock=0,lead=0,pack=1)
+        for table in ('demand_periods','products','inventory_snapshots','supplier_items'):
+            data[table].extend([{**row,'sku_id':'002'} for row in data[table]])
+        data['planning_policies'].append({'sku_id':'001','location_id':'A','allow_partial':False,'known_at':ORIGIN,'effective_from':ORIGIN})
+        config={**POLICY,'budgets':{'INR':2},'allocation_utility':'units','allow_partial':False,
+                'series_overrides':{'001|A':{'allow_partial':True},'002|A':{'allow_partial':True}}}
+        plan=planned(data,config)
+        self.assertEqual({l['sku_id']:l['feasible_qty'] for l in plan.lines},{'001':0,'002':4})
+        self.assertEqual({l['sku_id']:l['context']['allow_partial'] for l in plan.lines},{'001':False,'002':True})
+        verify_plan(plan)
+
+    def test_sz22_full_quantity_does_not_require_partial_permission(self):
+        data=fixture(demand=8,stock=0,lead=0,pack=1)
+        config={**POLICY,'budgets':{'INR':4},'allocation_utility':'units','allow_partial':False}
+        plan=planned(data,config)
+        self.assertEqual(plan.lines[0]['feasible_qty'],8)
+        verify_plan(plan)
+    def test_sz23_explicit_reasoned_buyer_override_remains_reviewable(self):
+        data=fixture(demand=8,stock=0,lead=0,pack=1)
+        config={**POLICY,'budgets':{'INR':2},'allocation_utility':'units','allow_partial':False,
+                'overrides':{'001|A':{'quantity':4,'reason':'buyer explicitly selected smaller lot'}}}
+        plan=planned(data,config)
+        self.assertEqual(plan.lines[0]['feasible_qty'],4)
+        self.assertEqual(plan.lines[0]['status'],'PARTIAL')
+        with self.assertRaisesRegex(ValueError,'PARTIAL_ACCEPTANCE_REQUIRED'):
+            review_plan(plan,'buyer','review')
+        verify_plan(review_plan(plan,'buyer','review',accept_partial=True))
+
+
 if __name__=='__main__':unittest.main()
