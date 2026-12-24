@@ -321,6 +321,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None,*,_allocation_decisio
                 decision=changed
             if decision.feasible_qty<movement_minimum:
                 raise ValueError('HARD_CONSTRAINTS_PREVENT_FIRM_MOVEMENTS: review quantity and receipt timing')
+            if decision.feasible_qty and term.get('effective_to') and timestamp(order_at)>=timestamp(term['effective_to']):
+                base['raw_required_qty']=str(raw)
+                raise ValueError('SUPPLIER_TERMS_EXPIRE_BEFORE_ORDER: confirm terms valid at planned placement')
             chosen=[project(path,decision.feasible_qty,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios]
             representative=chosen[0] if joint_spec or pipeline_spec else project(np.mean(paths,axis=0),decision.feasible_qty)
             actual_fill=pooled_fill_rate(chosen)

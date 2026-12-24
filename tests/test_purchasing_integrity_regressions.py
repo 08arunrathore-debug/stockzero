@@ -159,4 +159,66 @@ class PurchasingIntegrityTests(unittest.TestCase):
         self.assertIn('FORECAST_HISTORY_MISMATCH',plan_replenishment(data,f,POLICY).lines[0]['reason_codes'])
 
 
+    def test_sz13_review_and_export_verify_purchase_unit(self):
+        data=fixture(demand=48,stock=0,lead=0,pack=24)
+        data['supplier_items'][0].update(purchase_to_base=24,purchase_uom='carton')
+        plan=planned(data)
+        verify_plan(plan)
+        line=plan.lines[0]
+        self.assertEqual((line['feasible_qty'],Decimal(line['purchase_qty']),line['purchase_uom']),
+                         (48,Decimal(2),'carton'))
+        for missing in (False,True):
+            with self.subTest(missing=missing):
+                bad=deepcopy(plan)
+                if missing:bad.lines[0].pop('purchase_uom')
+                else:bad.lines[0]['purchase_uom']='piece'
+                with self.assertRaisesRegex(ValueError,'PLAN_MATERIALIZATION_MISMATCH: purchase_uom'):
+                    review_plan(bad,'buyer','review')
+        from io import BytesIO
+        from openpyxl import load_workbook
+        book=load_workbook(BytesIO(export_workbook(review_plan(plan,'buyer','review'))),data_only=True)
+        try:
+            sheet=book['Purchase_Recommendations']
+            headers={cell.value:cell.column for cell in sheet[5]}
+            self.assertEqual(sheet.cell(6,headers['feasible_qty']).value,48)
+            self.assertEqual(sheet.cell(6,headers['purchase_qty']).value,2)
+            self.assertEqual(sheet.cell(6,headers['purchase_uom']).value,'carton')
+            self.assertEqual(sheet.cell(6,headers['purchase_unit_price']).value,12)
+            self.assertEqual(sheet.cell(6,headers['estimated_total']).value,24)
+        finally:book.close()
+
+
+    def test_sz14_supplier_terms_valid_at_planned_placement(self):
+        for expiry, expected in [('2026-12-07T12:00:00Z',0),('2026-12-08T00:00:00Z',0),
+                                 ('2026-12-08T00:00:01Z',48),('2026-12-09T00:00:00Z',48),(None,48)]:
+            with self.subTest(expiry=expiry):
+                data=fixture(demand=48,stock=0,lead=0,pack=24)
+                data['supplier_items'][0].update(order_weekdays=[1])
+                if expiry:data['supplier_items'][0]['effective_to']=expiry
+                line=planned(data).lines[0]
+                self.assertEqual(line['feasible_qty'],expected)
+                if not expected:
+                    self.assertEqual(line['status'],'BLOCKED')
+                    self.assertEqual(line['raw_required_qty'],'48')
+                    self.assertEqual(line['reason_codes'],['SUPPLIER_TERMS_EXPIRE_BEFORE_ORDER'])
+                else:self.assertEqual(timestamp(line['order_at']),timestamp('2026-12-08'))
+        data=fixture(demand=48,stock=200,lead=0,pack=24)
+        data['supplier_items'][0].update(order_weekdays=[1],effective_to='2026-12-08')
+        line=planned(data).lines[0]
+        self.assertEqual(line['feasible_qty'],0)
+        self.assertNotIn('SUPPLIER_TERMS_EXPIRE_BEFORE_ORDER',line['reason_codes'])
+    def test_sz15_expired_term_blocks_only_affected_series(self):
+        data=fixture(demand=48,stock=0,lead=0,pack=24)
+        for table in ('demand_periods','products','inventory_snapshots','supplier_items'):
+            data[table].extend([{**row,'sku_id':'002'} for row in data[table]])
+        data['supplier_items'][0].update(order_weekdays=[1],effective_to='2026-12-08')
+        plan=planned(data)
+        lines={line['sku_id']:line for line in plan.lines}
+        self.assertEqual(lines['001']['status'],'BLOCKED')
+        self.assertEqual(lines['001']['feasible_qty'],0)
+        self.assertEqual(lines['001']['raw_required_qty'],'48')
+        self.assertEqual(lines['001']['reason_codes'],['SUPPLIER_TERMS_EXPIRE_BEFORE_ORDER'])
+        self.assertEqual(lines['002']['feasible_qty'],48)
+        self.assertEqual({row['sku_id'] for row in plan.projections},{'002'})
+
 if __name__=='__main__':unittest.main()

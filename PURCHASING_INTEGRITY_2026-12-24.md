@@ -101,3 +101,36 @@ Windows/macOS verification remain separate.
 Equivalent ISO timestamp spellings and offsets now map to the same business instant when selecting availability annotations and validating canonical identity. This prevents a known stockout from becoming an apparently observed zero. Distinct visible knowledge-time versions are retained; conflicting tied versions and duplicate records still block the affected series. The latest as-of annotation is indexed once rather than scanned for every period.
 
 Evidence against commit 7753099: all five new regression cases failed on the previous code and passed after correction (stockout censoring/fingerprint, latest as-of selection, conflicting tie, equivalent duplicate and implicit knowledge time). All 31 valid synthetic purchasing/forecast/workbook/simulation cases remained structurally identical to the previous candidate. The full locked Linux suite ran 407 tests: 406 passed, one Streamlit UI test timed out during the full run; the same unchanged UI test passed independently with its original timeout. Source-safety and CLI/worker smoke passed. Cross-platform verification is pending; the existing Pillow advisory remains an unresolved security gate. No claim of customer-validated savings or production readiness.
+
+### Purchase-unit and scheduled supplier-term integrity (24 December)
+
+The independent reviewed-plan verifier now checks `purchase_uom` against the
+recomputed supplier decision, just as it already checks quantities, currency,
+price and total. An edited or malformed plan with two cartons of 24 base units
+can no longer pass review and export as two pieces. Correct 48-base-unit / two
+carton / INR 12 per carton / INR 24 total output is unchanged.
+
+The supplier term selected from information available at the planning cutoff
+must also be valid at the actual proposed placement date. A positive purchase
+with an exclusive `effective_to` at or before the planned order instant now
+blocks that series and retains its raw requirement, with a specific reason.
+Other series remain unaffected. The planner does not silently choose future
+terms, a new supplier, or use future-known evidence. A zero purchase is not
+blocked merely because the unused supplier term expires.
+
+On the exact prior candidate tree 339da29682feca6b1d10b27c5d09dbb9fdd31698,
+the three new synthetic regressions failed all five intended assertions.
+After the two minimal checks, all three pass in the same pinned environment.
+The existing 31-case before/after comparison is structurally identical,
+including purchase workbook cells, projections and closed-loop simulations.
+Source-safety checks report zero findings; CLI import through reviewed Excel
+export and worker success/cancellation/cleanup smoke passed. The previous
+407-test suite passed on Linux, Windows and macOS. The Pillow 13.0.0 advisory
+GHSA-rr9w-vmjp-9cg9 remains a distinct unresolved security prerequisite; no
+checks have been waived. These are synthetic test results, not customer
+acceptance, claimed savings, or authority to place orders.
+
+Final independent full locked Linux validation of this revision: **410/410**
+passed, no failures, errors or skips, 166.915 s. The previously observed UI
+timeout did not recur. This run includes the 407 existing cases and three new
+regressions. Hosted cross-platform verification of this revision is pending.

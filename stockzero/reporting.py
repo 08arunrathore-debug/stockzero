@@ -47,7 +47,7 @@ def verify_plan(plan):
         quantity=line['feasible_qty']
         exact=constrain_order(quantity,rule,context)
         if exact.feasible_qty!=quantity or verify_decision(exact,rule,context):raise ValueError('EXPORTED_QUANTITY_VIOLATES_RULES')
-        for field in ('split_lines','purchase_qty','supplier_id','currency','unit_price','estimated_total'):
+        for field in ('split_lines','purchase_qty','purchase_uom','supplier_id','currency','unit_price','estimated_total'):
             if serialize(getattr(exact,field))!=line.get(field):raise ValueError('PLAN_MATERIALIZATION_MISMATCH: '+field)
         if line['status']=='BLOCKED' and quantity:raise ValueError('BLOCKED_POSITIVE_ORDER')
     from stockzero.replenishment.projection import verify_ledger
