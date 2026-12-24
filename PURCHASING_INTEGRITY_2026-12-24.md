@@ -214,3 +214,55 @@ checks all passed. Native Excel recalculation and hosted platform checks
 remain separate. The existing unresolved Pillow advisory
 GHSA-rr9w-vmjp-9cg9 remains a blocking dependency gate; no suppression
 or customer performance or commercial-readiness claim is made.
+
+
+### Fixed supplier fee by actual placement follow-up (24 December)
+
+The dated simulation already charged a fixed order fee once for each
+distinct supplier/currency/actual placement timestamp, but budget
+allocation, independent review verification and Supplier_Summary
+previously charged it only once per supplier/currency, even when
+different SKU order calendars produced separate purchase placements.
+
+In the reproduced synthetic case, two eight-unit recommendations each
+cost INR 4 in goods, with a shared supplier fixed fee of INR 3 and
+placement dates of 7 and 8 December. The previous planner selected both
+under an INR 11 budget and reported INR 11; two distinct fees would
+actually cost INR 14. Same-instant placements correctly cost INR 11.
+
+The bounded allocator now forwards and normalizes actual placement
+timestamps, activates a fee once per distinct positive placement,
+and verifies the result independently with exact Decimal arithmetic.
+The explicit expected-cost objective counts the same fees. The existing
+aggregate supplier/currency goods minimum/maximum policies, quantity
+constraints, budget currency separation, buyer review and supplier
+totals schema are retained. Legacy undated optimizer groups model one
+placement; mixed dated/undated fee-bearing groups are rejected. The
+aggregate Supplier_Summary corrects the fee and total and adds
+placement_count and order_placements_UTC evidence only for multiple
+distinct selected placements. The purchase recommendation sheet and
+single-placement supplier-summary schema are unchanged.
+
+On exact prior draft head c44f0b343fe9f6fbf51ee1a5ad47d39d8ec4ab71,
+the four focused synthetic regression tests failed five intended
+assertions (0.586 seconds). All four passed with the correction
+(0.890 seconds), including same-instant UTC equivalence, distinct
+placements one second apart, mixed dated/undated independent
+verification, the expected-cost objective, retained aggregate goods
+caps, and actual reviewed workbook totals. Distinct dates under the
+INR 11 budget now select one eight-unit order at INR 7 total; the
+INR 14 budget permits both with INR 6 in fees, INR 14 total. Same-instant
+placements still permit both at INR 11. All 31 prior valid synthetic
+forecast, purchase, projection, workbook and simulation comparison
+cases remained structurally identical.
+
+The unchanged pinned lock installed in the isolated Linux Python
+3.12.16 environment; pip check reported no broken requirements. The
+complete suite passed **422/422** (161.338 seconds), with no failures,
+errors or skips. AST source checks returned zero findings. CLI import,
+forecast, plan, review and workbook export, worker success/cancel/cleanup
+and exact money/quantity/literal checks passed. Native Excel recalculation
+and hosted platform validation remain separate. No customer savings,
+automatic purchasing or commercial-readiness claim is made. The
+existing unresolved Pillow advisory GHSA-rr9w-vmjp-9cg9 remains a
+blocking dependency gate and has not been suppressed.

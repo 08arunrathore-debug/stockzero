@@ -336,4 +336,90 @@ class PurchasingIntegrityTests(unittest.TestCase):
         verify_plan(review_plan(plan,'buyer','review',accept_partial=True))
 
 
+    def _fee_fixture(self,distinct=True):
+        data=fixture(demand=8,stock=0,lead=0,pack=1)
+        for table in ('demand_periods','products','inventory_snapshots','supplier_items'):
+            data[table].extend([{**row,'sku_id':'002'} for row in data[table]])
+        if distinct:data['supplier_items'][1]['order_weekdays']=[1]
+        return data
+
+    def test_sz24_budget_fees_follow_actual_placement(self):
+        for distinct,budget,quantity,total in ((True,11,8,7),(False,11,16,11),(True,14,16,14)):
+            with self.subTest(distinct=distinct,budget=budget):
+                data=self._fee_fixture(distinct)
+                config={**POLICY,'budgets':{'INR':budget},'allocation_utility':'units',
+                        'allow_partial':False,'supplier_policies':{'S|INR':{'fixed_fee':3}}}
+                plan=planned(data,config)
+                self.assertEqual(sum(l['feasible_qty'] for l in plan.lines),quantity)
+                self.assertEqual(Decimal(plan.policy['allocation_result']['currency_totals']['INR']),Decimal(total))
+                self.assertEqual(Decimal(plan.policy['allocation_result']['supplier_totals']['S|INR']),Decimal(quantity)*Decimal('.5'))
+                self.assertEqual(len({timestamp(l['order_at']) for l in plan.lines}),2 if distinct else 1)
+                verify_plan(plan)
+                self.assertTrue(export_workbook(review_plan(plan,'buyer','review',accept_partial=True)))
+
+    def test_sz25_review_and_summary_recount_distinct_fees(self):
+        from io import BytesIO
+        from openpyxl import load_workbook
+        data=self._fee_fixture()
+        config={**POLICY,'budgets':{'INR':14},'allocation_utility':'units',
+                'supplier_policies':{'S|INR':{'fixed_fee':'3'}}}
+        plan=planned(data,config)
+        invalid=deepcopy(plan);invalid.policy['budgets']['INR']='11'
+        with self.assertRaisesRegex(ValueError,'EXPORTED_ALLOCATION_INVALID: CURRENCY_BUDGET'):
+            review_plan(invalid,'buyer','review')
+        book=load_workbook(BytesIO(export_workbook(review_plan(plan,'buyer','review'))),data_only=True)
+        try:
+            sheet=book['Supplier_Summary']
+            headers={cell.value:cell.column for cell in sheet[5]}
+            for key,expected in (('positive_lines',2),('order_value',8),('fixed_fee',6),('total_including_fee',14),('placement_count',2)):
+                self.assertEqual(sheet.cell(6,headers[key]).value,expected)
+            import json
+            self.assertEqual(json.loads(sheet.cell(6,headers['order_placements_UTC']).value),
+                [timestamp('2026-12-07').isoformat(),timestamp('2026-12-08').isoformat()])
+        finally:book.close()
+
+    def test_sz26_fee_group_normalizes_instants_and_preserves_legacy(self):
+        from stockzero.replenishment.optimizer import optimize_candidates,verify_allocation
+        rule=self._fee_fixture()['supplier_items'][0]
+        def items(left=None,right=None):
+            rows=[{'key':key,'rule':rule,'candidates':[{'quantity':0,'score':0},{'quantity':8,'score':8}]}
+                  for key in ('a','b')]
+            if left is not None:rows[0]['order_at']=left
+            if right is not None:rows[1]['order_at']=right
+            return rows
+        fees={'S|INR':{'fixed_fee':3}};budget={'INR':11}
+        for dates in ((None,None),('2026-12-07T00:00:00Z','2026-12-07T05:30:00+05:30')):
+            with self.subTest(dates=dates):
+                result=optimize_candidates(items(*dates),budget,fees,utility_unit='units')
+                self.assertEqual(sum(l['quantity'] for l in result.selected),16)
+                self.assertEqual(Decimal(result.currency_totals['INR']),Decimal(11))
+        distinct=items('2026-12-07T00:00:00Z','2026-12-07T00:00:01Z')
+        selected=[{'key':'a','quantity':8},{'key':'b','quantity':8}]
+        errors,totals,*_=verify_allocation(distinct,selected,budget,fees)
+        self.assertIn('CURRENCY_BUDGET',errors)
+        self.assertEqual(Decimal(totals['INR']),Decimal(14))
+        with self.assertRaisesRegex(ValueError,'MIXED_DATED_UNDATED_SUPPLIER_PLACEMENTS'):
+            optimize_candidates(items('2026-12-07',None),budget,fees,utility_unit='units')
+        with self.assertRaisesRegex(ValueError,'MIXED_DATED_UNDATED_SUPPLIER_PLACEMENTS'):
+            verify_allocation(items('2026-12-07',None),selected,budget,fees)
+
+    def test_sz27_expected_cost_fees_and_aggregate_goods_caps(self):
+        from stockzero.replenishment.optimizer import optimize_expected_cost,optimize_candidates
+        rule=self._fee_fixture()['supplier_items'][0]
+        items=[{'key':key,'rule':rule,'order_at':at,'candidates':[{'quantity':0,'expected_cost':'10'},{'quantity':8,'expected_cost':'4'}]}
+              for key,at in (('a','2026-12-07'),('b','2026-12-08'))]
+        fees={'S|INR':{'fixed_fee':3}}
+        result=optimize_expected_cost(items,{'INR':11},fees)
+        self.assertEqual(sum(l['quantity'] for l in result.selected),8)
+        self.assertEqual(Decimal(result.currency_totals['INR']),Decimal(7))
+        self.assertEqual(Decimal(result.diagnostics['expected_cost_by_currency']['INR']),Decimal(17))
+        result=optimize_expected_cost(items,{'INR':14},fees)
+        self.assertEqual(sum(l['quantity'] for l in result.selected),16)
+        self.assertEqual(Decimal(result.diagnostics['expected_cost_by_currency']['INR']),Decimal(14))
+        weighted=[{**item,'candidates':[{'quantity':0,'score':0},{'quantity':8,'score':8}]} for item in items]
+        for limit,qty in (({'min_value':6},16),({'max_value':6},8)):
+            result=optimize_candidates(weighted,{'INR':20},{'S|INR':{'fixed_fee':3,**limit}},utility_unit='units')
+            self.assertEqual(sum(l['quantity'] for l in result.selected),qty)
+
+
 if __name__=='__main__':unittest.main()

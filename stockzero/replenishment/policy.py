@@ -410,7 +410,7 @@ def _allocate(dataset,forecasts,policy,initial,cutoff):
         rule=SupplierRule.from_record(line['rule']);context=OrderContext(**line['context'])
         if expected:
             if line.get('expected_cost_candidates') is None:return block_all('EXPECTED_COST_CANDIDATES_REQUIRED')
-            items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],
+            items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],'order_at':line['order_at'],
                           'candidates':line['expected_cost_candidates']})
             continue
         target=line['feasible_qty'];step=lcm(rule.pack_size,rule.order_multiple);need=decimal(line['raw_required_qty'])
@@ -420,7 +420,7 @@ def _allocate(dataset,forecasts,policy,initial,cutoff):
             for value in np.linspace(step,target,min(40,max(1,target//step))).astype(int):
                 candidate=constrain_order(int(value),rule,context)
                 if 0<candidate.feasible_qty<=target:quantities.add(candidate.feasible_qty)
-        items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],
+        items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],'order_at':line['order_at'],
             'candidates':[{'quantity':q,'score':str(min(need,Decimal(q))*weight)} for q in sorted(quantities)]})
     if not items:return initial
     try:

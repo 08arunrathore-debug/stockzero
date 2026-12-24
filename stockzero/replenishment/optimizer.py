@@ -12,7 +12,7 @@ import numpy as np
 from scipy.optimize import Bounds,LinearConstraint,milp
 from scipy.sparse import lil_matrix
 
-from stockzero.domain.schemas import decimal,quanta,serialize,currency_code
+from stockzero.domain.schemas import decimal,quanta,serialize,currency_code,timestamp
 from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision,quantity_cost
 
 
@@ -50,15 +50,31 @@ def _prepare(items):
             candidates.append({'quantity':quantity,'score':score,'cost':decision.estimated_total or Decimal(0),
                                'decision':decision.to_dict()})
         if 0 not in quantities:raise ValueError('ZERO_CANDIDATE_REQUIRED')
-        prepared.append({'key':key,'rule':rule,'context':context,'candidates':candidates})
+        prepared.append({'key':key,'rule':rule,'context':context,'candidates':candidates,
+                         'order_at':timestamp(item['order_at']).isoformat() if item.get('order_at') is not None else None})
     if sum(len(i['candidates']) for i in prepared)>5000:raise ValueError('RESOURCE_LIMIT: maximum 5000 candidates')
     return prepared
+
+
+def _supplier_group(item):
+    rule=item['rule'];return f'{rule.supplier_id}|{rule.currency}'
+
+
+def _placement_times(prepared,supplier_policies):
+    """Legacy undated groups represent one modeled placement; dated fees stay distinct."""
+    groups={}
+    for item in prepared:groups.setdefault(_supplier_group(item),set()).add(item['order_at'])
+    for group,dates in groups.items():
+        if None in dates and len(dates)>1 and decimal(supplier_policies.get(group,{}).get('fixed_fee',0)):
+            raise ValueError('MIXED_DATED_UNDATED_SUPPLIER_PLACEMENTS')
+    return groups
 
 
 def verify_allocation(items,selected,budgets,supplier_policies):
     """Independent exact feasibility check; never trust solver tolerance alone."""
     budgets,supplier_policies=_limits(budgets,supplier_policies)
-    prepared=_prepare(items);errors=[];totals={};supplier_totals={};score=Decimal(0)
+    prepared=_prepare(items);_placement_times(prepared,supplier_policies)
+    errors=[];totals={};supplier_totals={};score=Decimal(0);active_placements=set()
     selected_by={s['key']:s for s in selected}
     if len(selected_by)!=len(selected) or set(selected_by)!={i['key'] for i in prepared}:errors.append('ITEM_SELECTION_MISMATCH')
     for item in prepared:
@@ -69,13 +85,16 @@ def verify_allocation(items,selected,budgets,supplier_policies):
         candidate=matches[0];rule=item['rule'];score+=candidate['score']
         if not candidate['quantity']:continue
         currency=rule.currency;group=f'{rule.supplier_id}|{currency}'
+        active_placements.add((group,item['order_at']))
         supplier_totals[group]=supplier_totals.get(group,Decimal(0))+candidate['cost']
         totals[currency]=totals.get(currency,Decimal(0))+candidate['cost']
     for group,value in supplier_totals.items():
         config=supplier_policies.get(group,{})
-        minimum=decimal(config.get('min_value',0));fee=decimal(config.get('fixed_fee',0))
+        minimum=decimal(config.get('min_value',0))
         if value<minimum:errors.append('SUPPLIER_MINIMUM_VALUE')
         if config.get('max_value') is not None and value>decimal(config['max_value']):errors.append('SUPPLIER_MAXIMUM_VALUE')
+    for group,_ in sorted(active_placements,key=lambda value:(value[0],value[1] or '')):
+        fee=decimal(supplier_policies.get(group,{}).get('fixed_fee',0))
         currency=group.rsplit('|',1)[1];totals[currency]=totals.get(currency,Decimal(0))+fee
     for currency,maximum in budgets.items():
         if totals.get(currency,Decimal(0))>decimal(maximum):errors.append('CURRENCY_BUDGET')
@@ -109,6 +128,14 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
         for candidate in item['candidates']:columns.append((i,candidate))
     groups=sorted({f"{i['rule'].supplier_id}|{i['rule'].currency}" for i in prepared})
     group_indices={g:len(columns)+n for n,g in enumerate(groups)};nvars=len(columns)+len(groups)
+    # Keep aggregate supplier goods min/max constraints unchanged. A fixed fee
+    # activates separately at each actual (normalized) order placement instant.
+    times=_placement_times(prepared,supplier_policies);fee_indices={};separate_fees={}
+    for group in groups:
+        if len(times[group])>1 and decimal(supplier_policies.get(group,{}).get('fixed_fee',0)):
+            for at in sorted(times[group]):
+                fee_indices[(group,at)]=nvars;separate_fees[(group,at)]=nvars;nvars+=1
+        else:fee_indices[(group,None)]=group_indices[group]
     rows=[];lower=[];upper=[]
     def add(coefficients,lo,hi):rows.append(coefficients);lower.append(lo);upper.append(hi)
     for i,item in enumerate(prepared):add({n:1 for n,(index,c) in enumerate(columns) if index==i},1,1)
@@ -121,9 +148,13 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
         add({**costs,gi:-float(decimal(config.get('min_value',0)))},0,np.inf)
         if config.get('max_value') is not None:
             add(costs,-np.inf,float(decimal(config['max_value'])))
+    for (group,at),fi in separate_fees.items():
+        positive={n:1 for n,(i,c) in enumerate(columns) if c['quantity'] and _supplier_group(prepared[i])==group and prepared[i]['order_at']==at}
+        add({**positive,fi:-len(prepared)},-np.inf,0)
+        add({**positive,fi:-1},0,np.inf)
     for currency,budget in budgets.items():
         costs={n:float(c['cost']) for n,(i,c) in enumerate(columns) if prepared[i]['rule'].currency==currency}
-        costs.update({gi:float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0))) for group,gi in group_indices.items() if group.rsplit('|',1)[1]==currency})
+        costs.update({fi:float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0))) for (group,_),fi in fee_indices.items() if group.rsplit('|',1)[1]==currency})
         add(costs,-np.inf,float(decimal(budget)))
     matrix=lil_matrix((len(rows),nvars),dtype=float)
     for r,coefficients in enumerate(rows):
@@ -131,7 +162,7 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
     objective=np.zeros(nvars)
     for n,(_,candidate) in enumerate(columns):objective[n]=-float(candidate['score'])
     if objective_mode=='expected_cost':
-        for group,gi in group_indices.items():objective[gi]=float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)))
+        for (group,_),fi in fee_indices.items():objective[fi]=float(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)))
     result=(solver or milp)(objective,integrality=np.ones(nvars),bounds=Bounds(np.zeros(nvars),np.ones(nvars)),
         constraints=LinearConstraint(matrix.tocsr(),lower,upper),options={'time_limit':time_limit,'mip_rel_gap':0})
     diagnostic={'solver_status':int(result.status),'message':str(result.message),'utility_unit':utility_unit,
@@ -146,7 +177,10 @@ def optimize_candidates(items,budgets=None,supplier_policies=None,*,utility_unit
     if errors:
         diagnostic['verification_errors']=errors
         return Allocation('REJECTED_INVALID_INCUMBENT',[],{},{},None,diagnostic)
-    if objective_mode=='expected_cost':score=-score+sum(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)) for group in supplier_totals)
+    if objective_mode=='expected_cost':
+        chosen={s['key'] for s in selected if s['quantity']}
+        placements={(_supplier_group(i),i['order_at']) for i in prepared if i['key'] in chosen}
+        score=-score+sum(decimal(supplier_policies.get(group,{}).get('fixed_fee',0)) for group,_ in sorted(placements,key=lambda value:(value[0],value[1] or '')))
     return Allocation('OPTIMAL_WITHIN_CANDIDATES' if result.status==0 else 'VERIFIED_TIME_LIMIT_INCUMBENT',
                       selected,serialize(totals),serialize(supplier_totals),str(score),diagnostic)
 
