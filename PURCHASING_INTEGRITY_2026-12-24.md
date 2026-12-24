@@ -134,3 +134,43 @@ Final independent full locked Linux validation of this revision: **410/410**
 passed, no failures, errors or skips, 166.915 s. The previously observed UI
 timeout did not recur. This run includes the 407 existing cases and three new
 regressions. Hosted cross-platform verification of this revision is pending.
+
+### Opening backlog backed by explicit physical reservations (24 December)
+
+Overdue open customer commitments enter the opening backlog. Previously, an
+explicit reserved quantity for an already-overdue commitment was omitted from
+the projection's reservation fulfillment. Five physical units explicitly
+reserved for an overdue five-unit order could therefore remain stranded while
+the planner suggested buying five more. With another three units of demand,
+the synthetic recommendation was eight rather than three.
+
+When physical stock and the commitments reservation strategy are confirmed,
+the planner now separately accounts for the explicit overdue allocation.
+It consumes those reserved units once against opening backlog, after the
+known boundary movements, and checks both inventory and reservation
+conservation. A missing or inconsistent physical allocation blocks the
+affected plan instead of silently inventing or releasing stock. Existing
+unallocated backlog still uses unreserved stock; due-at-origin and future
+reservations retain their existing behavior. Ledger evidence separately
+records nonzero `reserved_backorders_fulfilled`, not new demand fulfillment.
+The independent ledger verifier rejects a removed or imbalanced reservation
+entry, and the reviewed workbook exposes that ledger evidence. This is
+pooled SKU/location accounting, not lot- or order-level allocation identity.
+
+On exact prior draft head ee441324452eff2de4ccb7588bc6839d5fc1e56b, the
+three targeted tests failed six intended assertions. With the scoped
+policy and projection corrections, all four targeted tests passed in the
+same pinned Linux environment, including current reservations, conflicting
+boundary movements, two-bucket conservation, reviewed workbook readback
+and independent ledger verification. All 31 existing valid synthetic
+forecast/purchasing/projection/workbook/simulation cases remained exactly
+structurally equal. Source-safety checks returned zero findings.
+No customer data, validated savings, automatic ordering, expiry feature or
+release-readiness claim is made. Existing Pillow advisory GHSA-rr9w-vmjp-9cg9
+remains an unresolved separate dependency gate.
+
+Independent locked Linux validation: **414/414** passed, no failures, errors
+or skips (154.192 seconds). The CLI import, forecast, plan, review and workbook
+export smoke, exact money/quantity/literal checks and worker success/cancel/
+cleanup smoke all passed. The existing 31-case comparison remained identical.
+Native Excel recalculation and hosted platform verification are separate.

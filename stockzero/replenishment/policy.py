@@ -174,6 +174,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None,*,_allocation_decisio
                     elif strategy=='commitments':reserved_for_commitments=reserved
                     else:raise ValueError('RESERVATION_ACCOUNTING_CONFIRMATION_REQUIRED')
             if usable<0:raise ValueError('UNUSABLE_OR_RESERVED_EXCEEDS_STOCK')
+            opening_reserved_backlog=sum(quanta(r.get('reserved_qty') or 0) for r in commitments if timestamp(r['due_at'])<cutoff)
+            if opening_reserved_backlog and (stock['stock_basis']!='physical' or config.get('reservations_strategy')!='commitments' or opening_reserved_backlog>reserved_for_commitments):
+                raise ValueError('OPENING_RESERVED_BACKLOG_MISMATCH: reconcile physical reservations for overdue commitments')
             state=InventoryState(usable,backlog,reserved_for_commitments)
             movements=[]
             kinds={'RETURN_ACCEPTED':'return','TRANSFER_IN':'transfer_in','TRANSFER_OUT':'transfer_out','ADJUST_IN':'adjust_in','ADJUST_OUT':'adjust_out','DISPOSAL':'disposal','RESERVE':'reserve','RELEASE_RESERVATION':'release_reservation','CANCEL_BACKLOG':'cancel_backlog'}
@@ -230,7 +233,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None,*,_allocation_decisio
                     reserved_firm=sum(quanta(r.get('reserved_qty') or 0) for r in commitments if timestamp(at)<=timestamp(r['due_at'])<timestamp(end)) if respect_commitments else 0
                     demand.append({'at':at,'end':end,'quantity':int(decimal(float(value)).to_integral_value(rounding=ROUND_CEILING)),'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm})
                 selected_events=events if scenario_events is None else scenario_events+movements
-                return project_inventory(state,selected_events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy)
+                return project_inventory(state,selected_events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy,opening_reserved_backlog=opening_reserved_backlog)
             needs=[];pre_risk=[];movement_minima=[]
             firm_outbound=sum(quanta(e['qty']) for e in movements if e['kind'] in ('transfer_out','adjust_out','disposal','reserve'))
             for path,scenario_receipt,scenario_events in scenarios:

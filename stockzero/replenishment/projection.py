@@ -36,6 +36,7 @@ def verify_ledger(rows):
     for row in rows:
         try:
             q={k:quanta(row[k],k) for k in moves}
+            reserved_backorders=quanta(row.get('reserved_backorders_fulfilled',0),'reserved_backorders_fulfilled')
             if timestamp(row['at'])>=timestamp(row['end']):raise ValueError('ledger interval')
             if prev is not None:
                 if timestamp(prev['end'])!=timestamp(row['at']) or any(previous!=q['start_'+name] for name,previous in
@@ -44,13 +45,15 @@ def verify_ledger(rows):
             stock=q['start_on_hand']+q['received']+q['returns']+q['positive_adjustments']+q['transfers_in']-q['fulfilled']-q['filled_backorders']-q['negative_adjustments']-q['transfers_out']-q['disposal']
             backlog=q['start_backlog']+q['newly_backordered']-q['filled_backorders']-q['cancelled_backlog']
             pipeline=q['start_pipeline']+q['placed']+q['ordered_qty_increased']+q['po_cancellation_reversed']-q['ordered_qty_reduced']-q['received']-q['cancelled_po']
-            reserved=q['start_reserved']+q['reserved_added']-q['reserved_released']-q['reserved_fulfilled']
+            reserved=q['start_reserved']+q['reserved_added']-q['reserved_released']-q['reserved_fulfilled']-reserved_backorders
             if (stock,backlog,pipeline,reserved)!=(q['on_hand'],q['backlog'],q['pipeline'],q['reserved']):
                 raise ValueError('ledger balances')
             if (q['reserved']>stock or q['start_reserved']>q['start_on_hand'] or q['available_on_hand']!=stock-reserved
                     or q['fulfilled']+q['immediately_unmet']!=q['demand']
                     or q['newly_backordered']+q['lost_sales']!=q['immediately_unmet']
                     or q['reserved_fulfilled']>q['fulfilled']
+                    or reserved_backorders>min(q['filled_backorders'],q['start_reserved'],q['start_backlog'])
+                    or (prev is not None and reserved_backorders)
                     or q['peak_on_hand']<max(q['start_on_hand'],stock)
                     or row.get('conservation_passed') is not True):
                 raise ValueError('ledger state')
@@ -91,10 +94,12 @@ def remaining_supply(dataset,sku,location,as_of):
     return events,issues
 
 
-def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lost_sales',commitment_strategy='includes'):
+def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lost_sales',commitment_strategy='includes',opening_reserved_backlog=0):
     if shortage_mode not in ('lost_sales','backorder'):raise ValueError('Unknown shortage mode')
     if commitment_strategy not in ('includes','incremental'):raise ValueError('Confirm whether forecast includes commitments')
     stock=quanta(state.on_hand);backlog=quanta(state.backlog);reserved=quanta(state.reserved)
+    opening_reserved_backlog=quanta(opening_reserved_backlog,'opening_reserved_backlog')
+    if opening_reserved_backlog>min(reserved,backlog):raise ValueError('OPENING_RESERVED_BACKLOG_MISMATCH')
     if shortage_mode=='lost_sales' and backlog:raise ValueError('Existing backlog requires backorder mode or explicit cancellation')
     pending={};timed=[]
     for n,event in enumerate(events):
@@ -162,7 +167,11 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
                     reserved-=quantity;moves['reserved_released']+=quantity
                 peak_stock=max(peak_stock,stock)
         apply_until(begin,True)
-        filled_backorders=min(stock-reserved,backlog);stock-=filled_backorders;backlog-=filled_backorders
+        reserved_backorders=opening_reserved_backlog if not ledger else 0
+        if reserved_backorders>min(reserved,backlog):raise ValueError('OPENING_RESERVED_BACKLOG_MOVEMENT_CONFLICT')
+        reserved-=reserved_backorders;stock-=reserved_backorders;backlog-=reserved_backorders
+        unreserved_backorders=min(stock-reserved,backlog);stock-=unreserved_backorders;backlog-=unreserved_backorders
+        filled_backorders=reserved_backorders+unreserved_backorders
         forecast=quanta(period['quantity'],'scenario demand');firm=quanta(period.get('firm_qty',0),'firm demand')
         demand=max(forecast,firm) if commitment_strategy=='includes' else forecast+firm
         reserved_request=quanta(period.get('reserved_fulfillment_qty',0),'reserved fulfillment')
@@ -179,7 +188,7 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
         expected_backlog=start_backlog+newly_backordered-filled_backorders-moves['cancelled_backlog']
         expected_pipeline=(start_pipeline+moves['placed']+moves['ordered_qty_increased']+
             moves['po_cancellation_reversed']-moves['ordered_qty_reduced']-moves['received']-moves['cancelled_po'])
-        expected_reserved=start_reserved+moves['reserved_added']-moves['reserved_released']-reserved_fulfilled
+        expected_reserved=start_reserved+moves['reserved_added']-moves['reserved_released']-reserved_fulfilled-reserved_backorders
         if (stock,backlog,pipeline)!=(expected_stock,expected_backlog,expected_pipeline) or min(stock,backlog,pipeline)<0:
             raise ValueError('INVENTORY_CONSERVATION_FAILURE')
         if reserved!=expected_reserved or not 0<=reserved<=stock:raise ValueError('RESERVATION_CONSERVATION_FAILURE')
@@ -188,7 +197,7 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
             'forecast_demand':forecast,'firm_demand':firm,'fulfilled':fulfilled,'filled_backorders':filled_backorders,
             'start_reserved':start_reserved,'reserved_fulfilled':reserved_fulfilled,'reserved':reserved,'available_on_hand':stock-reserved,
             'newly_backordered':newly_backordered,'lost_sales':unmet if shortage_mode=='lost_sales' else 0,
-            'immediately_unmet':unmet,'on_hand':stock,'peak_on_hand':peak_stock,'backlog':backlog,'pipeline':pipeline,'conservation_passed':True})
+            'immediately_unmet':unmet,'on_hand':stock,'peak_on_hand':peak_stock,'backlog':backlog,'pipeline':pipeline,'conservation_passed':True,**({'reserved_backorders_fulfilled':reserved_backorders} if reserved_backorders else {})})
     return {'ledger':ledger,'earliest_shortage_at':next((r['at'] for r in ledger if r['immediately_unmet'] or r['backlog']),None),
             'ending_on_hand':stock,'ending_backlog':backlog,'ending_reserved':reserved,'ending_pipeline':sum(pending.values()),
             'ending_pipeline_by_order':dict(pending),

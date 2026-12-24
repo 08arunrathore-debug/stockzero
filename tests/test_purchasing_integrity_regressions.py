@@ -221,4 +221,75 @@ class PurchasingIntegrityTests(unittest.TestCase):
         self.assertEqual(lines['002']['feasible_qty'],48)
         self.assertEqual({row['sku_id'] for row in plan.projections},{'002'})
 
+    def test_sz16_overdue_reserved_units_fill_opening_backlog(self):
+        for demand, initial, includes, allocated, expected in (
+                (0,0,True,5,0),(3,0,True,5,3),(0,5,True,5,0),
+                (0,2,False,5,2),(0,0,True,3,2),(0,0,True,0,5)):
+            with self.subTest(demand=demand,initial=initial,includes=includes,allocated=allocated):
+                data=fixture(demand=demand,stock=5,lead=0,pack=1)
+                data['inventory_snapshots'][0].update(reserved=5,initial_backlog=initial)
+                data['customer_commitments'].append(dict(commitment_id='C',sku_id='001',location_id='A',
+                    due_at='2026-12-06',known_at=ORIGIN,open_qty=5,reserved_qty=allocated,reservation_id='R'))
+                plan=planned(data,{**POLICY,'shortage_mode':'backorder','reservations_strategy':'commitments',
+                                   'backlog_includes_overdue_commitments':includes})
+                self.assertEqual(plan.lines[0]['feasible_qty'],expected)
+                row=plan.projections[0]
+                self.assertEqual(row.get('reserved_backorders_fulfilled',0),allocated)
+                self.assertEqual(row['filled_backorders'],max(initial,5) if includes else initial+5)
+                self.assertEqual(row['reserved'],5-allocated)
+                self.assertEqual(row['on_hand'],5-allocated)
+                self.assertEqual(row['backlog'],0)
+                self.assertEqual(row['fulfilled'],demand)
+                verify_plan(plan)
+                if allocated:
+                    if (demand,initial,includes,allocated)==(0,0,True,5):
+                        from io import BytesIO
+                        from openpyxl import load_workbook
+                        book=load_workbook(BytesIO(export_workbook(review_plan(plan,'buyer','review'))),data_only=True)
+                        try:
+                            ws=book['Inventory_Projection']; headers={cell.value:cell.column for cell in ws[5]}
+                            self.assertEqual(ws.cell(6,headers['reserved_backorders_fulfilled']).value,5)
+                            self.assertEqual(ws.cell(6,headers['filled_backorders']).value,5)
+                            self.assertEqual(ws.cell(6,headers['reserved']).value,0)
+                        finally:book.close()
+                    bad=deepcopy(plan);bad.projections[0].pop('reserved_backorders_fulfilled')
+                    with self.assertRaisesRegex(ValueError,'EXPORTED_LEDGER_IMBALANCE'):
+                        verify_plan(bad)
+
+    def test_sz17_opening_allocation_conflict_fails_closed(self):
+        data=fixture(demand=0,stock=5,lead=0,pack=1)
+        data['inventory_snapshots'][0]['reserved']=2
+        data['customer_commitments'].append(dict(commitment_id='C',sku_id='001',location_id='A',
+            due_at='2026-12-06',known_at=ORIGIN,open_qty=5,reserved_qty=5,reservation_id='R'))
+        plan=planned(data,{**POLICY,'shortage_mode':'backorder','reservations_strategy':'commitments'})
+        self.assertEqual(plan.lines[0]['status'],'BLOCKED')
+        self.assertEqual(plan.lines[0]['reason_codes'],['OPENING_RESERVED_BACKLOG_MISMATCH'])
+        self.assertEqual(plan.lines[0]['feasible_qty'],0)
+
+    def test_sz18_future_reserved_commitments_unchanged(self):
+        data=fixture(demand=0,stock=5,lead=0,pack=1)
+        data['inventory_snapshots'][0]['reserved']=5
+        data['customer_commitments'].append(dict(commitment_id='C',sku_id='001',location_id='A',
+            due_at=ORIGIN,known_at=ORIGIN,open_qty=5,reserved_qty=5,reservation_id='R'))
+        plan=planned(data,{**POLICY,'shortage_mode':'backorder','reservations_strategy':'commitments'})
+        self.assertEqual(plan.lines[0]['feasible_qty'],0)
+        row=plan.projections[0]
+        self.assertEqual(row['reserved_fulfilled'],5)
+        self.assertEqual(row['filled_backorders'],0)
+        self.assertNotIn('reserved_backorders_fulfilled',row)
+        verify_plan(plan)
+
+    def test_sz19_opening_reservation_consumed_only_once(self):
+        from stockzero.replenishment.projection import InventoryState,project_inventory,verify_ledger
+        periods=[{'at':ORIGIN,'end':'2026-12-14','quantity':0},
+                 {'at':'2026-12-14','end':'2026-12-21','quantity':0,'firm_qty':2,'reserved_fulfillment_qty':2}]
+        result=project_inventory(InventoryState(5,3,5),[],periods,shortage_mode='backorder',opening_reserved_backlog=3)
+        self.assertEqual(result['ledger'][0]['reserved_backorders_fulfilled'],3)
+        self.assertEqual(result['ledger'][1]['reserved_fulfilled'],2)
+        self.assertNotIn('reserved_backorders_fulfilled',result['ledger'][1])
+        self.assertEqual((result['ending_on_hand'],result['ending_reserved'],result['ending_backlog']),(0,0,0))
+        verify_ledger(result['ledger'])
+        with self.assertRaisesRegex(ValueError,'OPENING_RESERVED_BACKLOG_MOVEMENT_CONFLICT'):
+            project_inventory(InventoryState(5,3,5),[{'kind':'release_reservation','at':ORIGIN,'qty':4}],
+                periods,shortage_mode='backorder',opening_reserved_backlog=3)
 if __name__=='__main__':unittest.main()
