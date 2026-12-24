@@ -264,6 +264,20 @@ def _period(value,frequency,week_start=0,timezone='UTC'):
     return timestamp(start).isoformat(),timestamp(end).isoformat()
 
 
+def _coverage_interval(options):
+    if options.get('complete_extract') is not True or not options.get('coverage_start') or not options.get('coverage_end'):
+        return None
+    begin=timestamp(parse_date(options['coverage_start'],options))
+    finish=timestamp(parse_date(options['coverage_end'],options))
+    if begin>=finish:raise ValueError('INVALID_COVERAGE_INTERVAL')
+    return begin,finish
+
+
+def _fully_covered(start,end,options):
+    interval=_coverage_interval(options)
+    return interval is None or (interval[0]<=timestamp(start) and timestamp(end)<=interval[1])
+
+
 def normalize_sources(files,confirmed_mapping,rules=None):
     if confirmed_mapping.get('confirmed') is not True:raise ValueError('MAPPING_CONFIRMATION_REQUIRED')
     rules=rules or {}; limits=ImportLimits(**rules.get('limits',{}))
@@ -453,6 +467,9 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                             output.update(event_type=kind,qty_base=quanta(abs(signed)),source_signed_quantity=str(quantity),source_system=options.get('source_system','default'),
                                 frequency=output.get('frequency') or options.get('frequency','W'),coverage=output.get('coverage') if output.get('coverage') is not None else options.get('complete_extract') is True,
                                 business_timezone=source_zone,week_start=output.get('week_start',int(options.get('week_start',0))))
+                            if row_options.get('complete_extract') is True and row_options.get('coverage_start') and row_options.get('coverage_end'):
+                                event_start,event_end=_period(output['event_at'],output['frequency'],int(output['week_start']),source_zone)
+                                if not _fully_covered(event_start,event_end,row_options):output['coverage']=False
                             if kind=='CANCEL' and not output.get('linked_event_id'):raise ValueError('CANCEL_LINK_REQUIRED')
                             if kind=='CORRECTION':raise ValueError('Corrections require explicit replacement records; automatic accounting is unsupported')
                         elif target=='demand_periods':
@@ -460,7 +477,10 @@ def normalize_sources(files,confirmed_mapping,rules=None):
                                           business_timezone=source_zone,availability_state=output.get('availability_state') or 'UNKNOWN_AVAILABILITY')
                             start,stop=_period(output['period_start'],output['frequency'],int(output.get('week_start',options.get('week_start',0))),source_zone)
                             if timestamp(start)!=timestamp(output['period_start']):raise ValueError('UNALIGNED_PERIOD: use a confirmed period-start date')
+                            if output.get('period_end') and timestamp(output['period_end'])!=timestamp(stop):
+                                raise ValueError('INVALID_NATIVE_PERIOD: supplied period end differs from the native bucket')
                             output.update(period_start=start,period_end=stop)
+                            if not _fully_covered(start,stop,row_options):output['coverage']=False
                         else:output['qty_base']=quanta(abs(signed))
                     contract_issues=validate_record(target,output)
                     if contract_issues:
@@ -517,6 +537,7 @@ def normalize_sources(files,confirmed_mapping,rules=None):
 
 
 def _aggregate_events(dataset,rules):
+    coverage=_coverage_interval(rules)
     grouped={};sales={(e.get('source_system','default'),e.get('source_event_id')):e for e in dataset['sales_events'] if e['event_type']=='SALE' and e.get('source_event_id')}
     cancellations=defaultdict(int);cancel_known={}
     for event in dataset['sales_events']:
@@ -533,6 +554,10 @@ def _aggregate_events(dataset,rules):
         if event['event_type']=='CANCEL':continue
         frequency=event.get('frequency',rules.get('frequency','W'))
         start,end=_period(event['event_at'],frequency,int(event.get('week_start',rules.get('week_start',0))),event.get('business_timezone',rules.get('timezone','UTC')))
+        if coverage and not (coverage[0]<=timestamp(start) and timestamp(end)<=coverage[1]):
+            # Persist partial coverage on the originating records so an
+            # as-of reconstruction cannot accidentally restore full coverage.
+            event['coverage']=False
         key=(event['sku_id'],event['location_id'],start)
         row=grouped.setdefault(key,{'sku_id':key[0],'location_id':key[1],'period_start':start,'period_end':end,
             'frequency':frequency,'fulfilled_sales':0,'returns':0,'coverage':event.get('coverage',rules.get('complete_extract') is True),
@@ -550,8 +575,8 @@ def _aggregate_events(dataset,rules):
         row['net_sales']=row['fulfilled_sales']-row.get('returns',0)
         row.setdefault('known_at',row['period_end'])
     # Filling zeros is legal only over a confirmed complete extract and active assortment.
-    if rules.get('complete_extract') is True and rules.get('coverage_start') and rules.get('coverage_end'):
-        frequency=rules.get('frequency','W');begin=timestamp(rules['coverage_start']);finish=timestamp(rules['coverage_end'])
+    if coverage:
+        frequency=rules.get('frequency','W');begin,finish=coverage
         existing={(r['sku_id'],r['location_id'],r['period_start']) for r in dataset['demand_periods']}
         keys={(r['sku_id'],r['location_id']) for r in dataset['demand_periods']}
         for sku,location in sorted(keys):
@@ -560,10 +585,12 @@ def _aggregate_events(dataset,rules):
             while current<finish:
                 start,end=_period(current,frequency,int(rules.get('week_start',0)),rules.get('timezone','UTC'))
                 if timestamp(end)>finish:break
-                if (sku,location,start) not in existing and active.get('active_from') and timestamp(active['active_from'])<=current and (not active.get('active_to') or current<timestamp(active['active_to'])):
+                if ((sku,location,start) not in existing and timestamp(start)>=begin
+                        and active.get('active_from') and timestamp(active['active_from'])<=timestamp(start)
+                        and (not active.get('active_to') or timestamp(end)<=timestamp(active['active_to']))):
                     dataset['demand_periods'].append({'sku_id':sku,'location_id':location,'period_start':start,'period_end':end,
                         'known_at':end,'frequency':frequency,'fulfilled_sales':0,'returns':0,'net_sales':0,'coverage':True,
-                        'availability_state':'UNKNOWN_AVAILABILITY','source_refs':[],'zero_reason':'CONFIRMED_COMPLETE_ACTIVE_EXTRACT'})
+                        'availability_state':'UNKNOWN_AVAILABILITY','source_refs':[],'zero_reason':'CONFIRMED_COMPLETE_ACTIVE_EXTRACT','business_timezone':rules.get('timezone','UTC')})
                 current=timestamp(end)
     for row in dataset['demand_periods']:
         if not any(p['sku_id']==row['sku_id'] for p in dataset['products']):

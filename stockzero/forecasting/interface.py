@@ -6,7 +6,7 @@ from collections import defaultdict
 
 import numpy as np
 import pandas as pd
-from stockzero.domain.schemas import CanonicalDataset,quanta,serialize,timestamp,series_key
+from stockzero.domain.schemas import CanonicalDataset,quanta,serialize,timestamp,series_key,native_period_end
 from stockzero.domain.contracts import validate_contracts
 from stockzero.ingestion.validation import demand_as_of,known_rows
 from .baselines import block_paths,select_prior,point_forecast
@@ -35,6 +35,45 @@ class ForecastBundle:
         return sha256(json.dumps(serialize(self),sort_keys=True,allow_nan=False).encode()).hexdigest()[:24]
 
     def to_dict(self):return serialize(self)
+
+
+def demand_fingerprint(rows):
+    """Bind purchasing forecasts to the as-of history actually consumed, not stock.
+
+    Equivalent ordering and timestamp spellings produce the same fingerprint.
+    Future records and current inventory, costs and PO changes are intentionally
+    not included; the replenishment plan independently evaluates those facts.
+    """
+    facts=[]
+    for row in rows:
+        facts.append((row['sku_id'],row['location_id'],timestamp(row['period_start']).isoformat(),
+            timestamp(row['period_end']).isoformat(),row['frequency'],row.get('business_timezone') or 'UTC',
+            quanta(row['fulfilled_sales']),str(row.get('coverage')),str(row.get('availability_state','UNKNOWN_AVAILABILITY'))))
+    # Hash one sorted serialization rather than allocating a JSON object and
+    # encoding it for every observation. This is a versioned fingerprint shape.
+    return sha256(json.dumps(['demand-history-v1',sorted(facts)],separators=(',',':')).encode()).hexdigest()
+
+
+def validate_planning_series(bundle,series,history_rows):
+    if series.get('demand_fingerprint')!=demand_fingerprint(history_rows):
+        raise ValueError('FORECAST_HISTORY_MISMATCH: regenerate the forecast from the current as-of demand history')
+    origin=timestamp(bundle.origin);horizon=quanta(bundle.horizon,'forecast horizon',positive=True)
+    if horizon>104 or timestamp(series['origin'])!=origin:
+        raise ValueError('FORECAST_SERIES_ORIGIN_MISMATCH')
+    starts=series['period_starts'];ends=series['period_ends']
+    if len(starts)!=horizon or len(ends)!=horizon or timestamp(starts[0])!=origin:
+        raise ValueError('INVALID_FORECAST_TIME_GRID')
+    zone=series.get('business_timezone') or 'UTC';frequency=series['frequency']
+    if history_rows and any(r['frequency']!=frequency or (r.get('business_timezone') or 'UTC')!=zone for r in history_rows):
+        raise ValueError('FORECAST_NATIVE_GRAIN_MISMATCH')
+    for i,(start,end) in enumerate(zip(starts,ends)):
+        if native_period_end(start,frequency,zone)!=timestamp(end) or (i and timestamp(start)!=timestamp(ends[i-1])):
+            raise ValueError('INVALID_FORECAST_TIME_GRID')
+    paths=np.asarray(series['paths'],float)
+    if paths.ndim!=2 or not paths.shape[0] or paths.shape[1]!=horizon or not np.isfinite(paths).all() or (paths<0).any():
+        raise ValueError('INVALID_FORECAST_PATHS')
+    if paths.size>2_000_000:
+        raise ValueError('PATH_RESOURCE_LIMIT')
 
 
 def forecast(history,horizon,config=None,as_of=None):
@@ -71,6 +110,7 @@ def forecast(history,horizon,config=None,as_of=None):
         if error_issues:
             series.append({**entry,'status':'NO_FORECAST','reason_codes':['UNRESOLVED_IMPORT_ERROR'],
                            'validation_issues':error_issues});continue
+        entry['demand_fingerprint']=demand_fingerprint(selected)
         if not selected:
             manual=config.get('manual',{}).get(series_key(sku,location))
             if manual is None:
@@ -84,7 +124,7 @@ def forecast(history,horizon,config=None,as_of=None):
             if len(dates)!=len(set(dates)):raise ValueError('DUPLICATE_PERIOD')
             freq={'D':'D','W':'7D','MS':'MS'}.get(frequency)
             if freq is None:raise ValueError('Unsupported native frequency')
-            zone=selected[0].get('business_timezone','UTC')
+            zone=selected[0].get('business_timezone') or 'UTC'
             local_cutoff=pd.Timestamp(cutoff).tz_convert(zone)
             local_first=pd.Timestamp(dates[0]).tz_convert(zone)
             if local_cutoff.time()!=local_first.time() or (frequency=='W' and local_cutoff.weekday()!=local_first.weekday()) or (frequency=='MS' and local_cutoff.day!=1):
@@ -106,7 +146,7 @@ def forecast(history,horizon,config=None,as_of=None):
         method=requested_method;validation={};fallback=[];backend={}
         calibration=config.get('calibration_by_series',{}).get(series_key(sku,location),config.get('calibration'))
         freq={'W':'7D','D':'D','MS':'MS'}[frequency]
-        zone=selected[0].get('business_timezone','UTC') if selected else config.get('timezone','UTC')
+        zone=(selected[0].get('business_timezone') or 'UTC') if selected else config.get('timezone','UTC')
         periods=pd.date_range(pd.Timestamp(cutoff).tz_convert(zone),periods=horizon+1,freq=freq)
         if manual is not None:
             points=np.repeat(float(manual),horizon) if np.isscalar(manual) else np.asarray(manual,float)
@@ -123,6 +163,15 @@ def forecast(history,horizon,config=None,as_of=None):
                 method,validation=select_prior(values,candidates,
                     horizon=min(horizon,int(config.get('selection_horizon',horizon))),alpha=float(config.get('selection_alpha',.5)),season=season)
                 fallback.append('EXPERIMENTAL_PRIOR_SELECTION')
+                if method is None:
+                    replacement=config.get('fallback_method')
+                    if not replacement:
+                        series.append({**entry,'status':'NO_FORECAST','method':'auto','reason_codes':['NO_ELIGIBLE_AUTO_CANDIDATE'],
+                                      'prior_validation':validation,'usable_observations':usable,
+                                      'missing_periods':gaps,'censored_periods':censored});continue
+                    if replacement not in ('last','mean4','ses','sba','tsb','seasonal','empirical'):
+                        raise ValueError('FALLBACK_METHOD_MUST_BE_EXPLICIT_STATISTICAL_METHOD')
+                    method=replacement;fallback.append('EXPLICIT_FALLBACK_FROM_AUTO: no candidate has comparable prior support')
             seed=int.from_bytes(sha256(f"{config.get('seed',42)}:{sku}:{location}".encode()).digest()[:4],'little')
             try:
                 if method=='adaptive':

@@ -9,6 +9,10 @@ from stockzero.domain.schemas import decimal,quanta,timestamp
 from stockzero.ingestion.validation import known_rows
 
 
+class InsufficientUsableStock(ValueError):
+    """A firm outbound or reservation movement cannot execute in this scenario."""
+
+
 @dataclass(frozen=True)
 class InventoryState:
     on_hand: int
@@ -20,22 +24,47 @@ class InventoryState:
         if self.reserved>self.on_hand:raise ValueError('Reservations exceed physical usable stock')
 
 
+def verify_ledger(rows):
+    """Validate materialized ledger arithmetic and continuity independent of review."""
+    prev=None
+    moves=('received','returns','positive_adjustments','transfers_in','fulfilled','filled_backorders',
+           'negative_adjustments','transfers_out','disposal','newly_backordered','cancelled_backlog',
+           'placed','ordered_qty_increased','po_cancellation_reversed','ordered_qty_reduced','cancelled_po',
+           'reserved_added','reserved_released','reserved_fulfilled','lost_sales','immediately_unmet','demand',
+           'forecast_demand','firm_demand','peak_on_hand','available_on_hand','on_hand','backlog','pipeline','reserved',
+           'start_on_hand','start_backlog','start_pipeline','start_reserved')
+    for row in rows:
+        try:
+            q={k:quanta(row[k],k) for k in moves}
+            if timestamp(row['at'])>=timestamp(row['end']):raise ValueError('ledger interval')
+            if prev is not None:
+                if timestamp(prev['end'])!=timestamp(row['at']) or any(previous!=q['start_'+name] for name,previous in
+                    ((key,quanta(prev[key])) for key in ('on_hand','backlog','pipeline','reserved'))):
+                    raise ValueError('ledger continuity')
+            stock=q['start_on_hand']+q['received']+q['returns']+q['positive_adjustments']+q['transfers_in']-q['fulfilled']-q['filled_backorders']-q['negative_adjustments']-q['transfers_out']-q['disposal']
+            backlog=q['start_backlog']+q['newly_backordered']-q['filled_backorders']-q['cancelled_backlog']
+            pipeline=q['start_pipeline']+q['placed']+q['ordered_qty_increased']+q['po_cancellation_reversed']-q['ordered_qty_reduced']-q['received']-q['cancelled_po']
+            reserved=q['start_reserved']+q['reserved_added']-q['reserved_released']-q['reserved_fulfilled']
+            if (stock,backlog,pipeline,reserved)!=(q['on_hand'],q['backlog'],q['pipeline'],q['reserved']):
+                raise ValueError('ledger balances')
+            if (q['reserved']>stock or q['start_reserved']>q['start_on_hand'] or q['available_on_hand']!=stock-reserved
+                    or q['fulfilled']+q['immediately_unmet']!=q['demand']
+                    or q['newly_backordered']+q['lost_sales']!=q['immediately_unmet']
+                    or q['reserved_fulfilled']>q['fulfilled']
+                    or q['peak_on_hand']<max(q['start_on_hand'],stock)
+                    or row.get('conservation_passed') is not True):
+                raise ValueError('ledger state')
+        except (ValueError,KeyError,TypeError) as exc:
+            raise ValueError('EXPORTED_LEDGER_IMBALANCE: '+str(exc)) from exc
+        prev=row
+
+
 def remaining_supply(dataset,sku,location,as_of):
     """Subtract accepted partial receipts and cancellations once, at the cutoff."""
-    cutoff=timestamp(as_of);versions={};issues=[];events=[]
-    bindings={}
-    for row in known_rows(dataset['purchase_order_lines'],cutoff,'order_at'):
-        if timestamp(row.get('effective_from') or row.get('cancelled_at') or row.get('known_at') or row['order_at'])>cutoff:continue
-        identity=(row['sku_id'],row['location_id'],row.get('supplier_id'))
-        if row['po_line_id'] in bindings and bindings[row['po_line_id']]!=identity:raise ValueError('PO_LINE_ID_COLLISION: use a confirmed composite key')
-        bindings[row['po_line_id']]=identity
-    for row in known_rows(dataset['purchase_order_lines'],cutoff,'order_at'):
-        effective=timestamp(row.get('effective_from') or row.get('cancelled_at') or row.get('known_at') or row['order_at'])
-        if effective>cutoff:continue
-        if (row['sku_id'],row['location_id'])!=(sku,location):continue
-        key=row['po_line_id'];known=timestamp(row.get('known_at') or row['order_at']);version=(effective,known)
-        if key not in versions or version>versions[key][0]:versions[key]=(version,row)
-        elif version==versions[key][0] and row!=versions[key][1]:raise ValueError('CONFLICTING_PO_VERSION')
+    from .lead_time import known_po_versions
+    cutoff=timestamp(as_of);issues=[];events=[]
+    versions={k:v for k,v in known_po_versions(dataset['purchase_order_lines'],cutoff).items()
+              if (v[1]['sku_id'],v[1]['location_id'])==(sku,location)}
     receipts=known_rows(dataset['receipts'],cutoff,'receipt_at')
     ids=[r['receipt_id'] for r in receipts]
     if len(ids)!=len(set(ids)):raise ValueError('DUPLICATE_RECEIPT_ID')
@@ -120,13 +149,13 @@ def project_inventory(state,events,demand_path,calendar=None,*,shortage_mode='lo
                 elif kind in ('return','transfer_in','adjust_in'):
                     stock+=quantity;moves[{'return':'returns','transfer_in':'transfers_in','adjust_in':'positive_adjustments'}[kind]]+=quantity
                 elif kind in ('transfer_out','disposal','adjust_out'):
-                    if quantity>stock-reserved:raise ValueError('Outbound movement exceeds unreserved physical usable stock')
+                    if quantity>stock-reserved:raise InsufficientUsableStock('Outbound movement exceeds unreserved physical usable stock')
                     stock-=quantity;moves[{'transfer_out':'transfers_out','disposal':'disposal','adjust_out':'negative_adjustments'}[kind]]+=quantity
                 elif kind=='cancel_backlog':
                     if quantity>backlog:raise ValueError('Backlog cancellation exceeds backlog')
                     backlog-=quantity;moves['cancelled_backlog']+=quantity
                 elif kind=='reserve':
-                    if quantity>stock-reserved:raise ValueError('Reservation exceeds available stock')
+                    if quantity>stock-reserved:raise InsufficientUsableStock('Reservation exceeds available stock')
                     reserved+=quantity;moves['reserved_added']+=quantity
                 elif kind=='release_reservation':
                     if quantity>reserved:raise ValueError('Reservation release exceeds reserved stock')

@@ -1,0 +1,97 @@
+# Purchasing integrity refinement — 24 December 2026
+
+Based on the independently reproduced source audit of main `14126de`. These
+changes address existing functionality, not a new commercial or expiry-aware
+product claim. Drafts still require buyer review; the project never places orders.
+
+| Audit finding | Correction |
+|---|---|
+| SZ-01 and SZ-12 — stale or malformed forecast artifacts | Each forecast series carries a SHA-256 fingerprint of normalized as-of demand/coverage/availability. Planning verifies the fingerprint, native calendar/time grid, lengths and joint paths, and rejects duplicate series. Stock and economic changes alone do not invalidate demand forecasts. Forecasts from older versions without a fingerprint remain readable but must be regenerated before purchasing. |
+| SZ-02 — per-series override defeats budget rematerialization | Verified allocation quantities take precedence in the internal second pass; final materialization must match the selected quantities and pass independent budget/supplier/ledger verification before it is returned. Unverifiable results block orders. Public policy cannot skip allocation by setting internal state. |
+| SZ-03, SZ-08 — inconsistent PO/supplier policy resolution | Readiness and planning resolve PO versions with both known and effective times and share the same effective policy settings. |
+| SZ-04 — future-only or unrelated rows falsely imply current coverage | As-of PO and commitment evidence is scoped by exact product and location. A series with no such records requires explicit absence confirmation. A commitment already known at the origin may be due in the future. |
+| SZ-05 and SZ-06 — invalid native periods/partial coverage | Use local business-time bucket duration, consistent anchors and non-overlapping periods. Generate covered zeroes only for complete covered and active buckets. Persist partial edge coverage on event records for later as-of reconstruction. |
+| SZ-07 — zero-order baseline blocks a feasible firm movement | A projection unable to execute a firm outbound or reservation is treated as an infeasible candidate. Include firm movement quantities in bounds and search for a quantity that satisfies them. Report an unattainable movement or insufficient hard constraints explicitly. Expected-cost allocation with a mandatory positive movement is held for review rather than inventing a feasible zero candidate. |
+| SZ-09 — auto picks an unrequested fallback | Score eligible methods on common earlier origins. When none have adequate comparable support, return NO_FORECAST unless an explicit statistical fallback is supplied. |
+| SZ-10 — oversized fixed calendar lead crashes | Validate the converted lead duration for calendar, business and bucket units before timedelta arithmetic. |
+| SZ-11 — reviewed export accepts invalid ledger balances | Independently check nonnegative physical, backlog, reserved and pipeline quantities, stock/commitment/pipeline conservation, demand accounting and continuity between periods before review/export. |
+
+The regression cases live in `tests/test_purchasing_integrity_regressions.py`.
+The earlier model comparison results are not overwritten: a fixed validation
+protocol and actual customer acceptance remain separate requirements. No new
+baseline winner, service guarantee, waste reduction or customer savings is asserted.
+
+## Remaining product scope
+
+Daily per-lot expiry tracking, FEFO, actual waste reconciliation, calibrated
+customer demand evidence and pooled warehouse procurement are distinct work.
+Existing aggregate disposal and usable-stock features do not implement expiry
+prediction or batch-level replenishment.
+
+
+## Separate advanced candidate
+
+As of this review, draft PR #18 (`feat/advanced-release-integration`, head
+`c2ec132`) remains open, and includes the draft PR #15 FEFO/continuous-review
+work. It is not part of the audited main. Inspection of its corresponding
+forecast, validation, planning and export modules shows the key pre-fix
+logic is still present. This refinement is intentionally a separate branch
+from current main. Reconcile overlapping code and rerun the exact regressions
+on the combined candidate before merging advanced changes; do not blindly
+merge both and do not duplicate the existing FEFO implementation.
+
+## Local verification
+
+- Fresh locked CPU environment, Python 3.12.16: dependency consistency passed.
+- Full suite: **402/402 passed**, 0 failures, errors or skips, 149.957 seconds (390 existing + 12 new regression tests).
+- AST source safety: 0 findings; compilation and staged whitespace checks passed.
+- This is local Linux evidence, not a claim of completed hosted cross-platform CI or customer acceptance.
+
+## Before/after behavior comparison
+
+Executed the same deterministic synthetic harness on the original main
+`14126de` and the refined working tree, using the same locked environment.
+**31 of 31 valid cases were structurally identical** (forecast method, point
+values, joint paths, quantiles, recommendations, statuses, cost, dates,
+projections and purchase worksheet cells; volatile review/run metadata
+excluded). Coverage included zero and positive stock, three lead durations,
+11 model selectors, pack/MOQ, dated partial receipts, budgets, fill rate,
+backorders, manual forecast, censored demand, expected cost, the imported
+golden fixture and two closed-loop simulations. The fixture still recommends
+12 units for INR 6; the ordinary budget case remains 4 units for INR 2.
+The two simulation totals remain INR 31.8 and INR 70.2 with conserved ledgers.
+The deliberately invalid counterexamples are fixed rather than preserved.
+
+Reproduce by running `PYTHONPATH=. python tools/compare_purchasing_integrity.py`
+from the refined checkout and the same script (with the baseline checkout
+on PYTHONPATH) from the original checkout. Compare emitted JSON structurally.
+This is a preservation test, not real-world forecast accuracy evidence.
+
+## Performance investigation
+
+A single original fixture benchmark observed 14.97 s for 100k transactions
+and 11.64 s for 1000 SKU forecasts; the first refined run observed 22.77 s
+and 15.51 s respectively. A follow-up after removing unnecessary event
+period calculations and per-observation JSON serialization observed 27.98 s
+and 15.16 s. Load differed between runs; CPU-time paired measurements
+confirmed some overhead on smaller workloads, so further bounded caching
+of immutable timestamp strings/native boundaries and reuse of coverage
+intervals were added. Cache size is limited to 8192 entries, and invalid
+input validation remains unchanged. Forecast median process CPU time at
+100 SKU was 1.096 s original (4 measurements), 1.456 s intermediate
+(4 measurements), 1.240 s after caching (2 measurements). At 10k
+transaction rows, process CPU observations were 1.02–1.37 s original,
+1.27–1.59 s intermediate, 5.35/1.47 s cached; the outlier is retained.
+No speedup or non-regression guarantee is claimed. This branch prioritizes
+preventing incorrect purchasing and will need more controlled throughput
+measurement before a production-scale performance claim. No privacy or
+business constraints were weakened to make a benchmark pass.
+
+### Final refined source acceptance
+
+All **402/402 tests passed again** after bounded caching (0 skipped, failed
+or errored, 302.328 s test-runner duration on this shared cloud computer).
+Final 31-case comparison remained exactly equal. The final CLI/worker smoke
+passed import, forecast, plan, review, Excel export, exact quantities and
+money, and worker cancellation/cleanup. Native Excel/LibreOffice and hosted
+Windows/macOS verification remain separate.

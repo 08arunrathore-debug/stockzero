@@ -43,6 +43,16 @@ def effective_rows(records,as_of):
             and (not r.get('effective_to') or cutoff<timestamp(r['effective_to']))]
 
 
+def effective_policy(dataset,sku,location,as_of,settings):
+    """The same effective settings are used at validation and execution."""
+    settings=settings or {}
+    matched=[r for r in effective_rows(dataset['planning_policies'],as_of)
+             if r['sku_id']==sku and r.get('location_id',location)==location]
+    if len(matched)>1:raise ValueError('AMBIGUOUS_EFFECTIVE_POLICY')
+    return {**settings,**settings.get('series_overrides',{}).get(series_key(sku,location),{}),
+            **(matched[0] if matched else {})}
+
+
 def latest_versions(records,id_field,as_of,event_field=None):
     versions={}
     for row in known_rows(records,as_of,event_field):
@@ -112,9 +122,9 @@ def validate_dataset(dataset,mode='forecast',as_of=None,confirmed_absence=(),max
             try:stock=latest_snapshot(dataset['inventory_snapshots'],sku,location,cutoff)
             except ValueError as exc:add('ERROR','CONFLICTING_SNAPSHOT',str(exc));stock=None
             terms=[r for r in effective_rows(dataset['supplier_items'],cutoff) if r['sku_id']==sku and r.get('location_id',location)==location]
-            policies=[r for r in effective_rows(dataset['planning_policies'],cutoff) if r['sku_id']==sku and r.get('location_id',location)==location]
-            policy={**(settings or {}),**(policies[-1] if len(policies)==1 else {})}
             ready=True
+            try:policy=effective_policy(dataset,sku,location,cutoff,settings)
+            except ValueError as exc:add('ERROR','AMBIGUOUS_EFFECTIVE_POLICY',str(exc));policy=settings or {};ready=False
             if not stock:add('ERROR','CURRENT_STOCK_REQUIRED','Supply an inventory snapshot known by the planning origin');ready=False
             elif cutoff-timestamp(stock['as_of'])>timedelta(days=max_snapshot_age_days):add('ERROR','STALE_SNAPSHOT','Stock snapshot exceeds the declared age tolerance');ready=False
             elif stock.get('stock_basis') not in ('physical','available'):add('ERROR','STOCK_BASIS_REQUIRED','Confirm physical stock or stock already net of reservations');ready=False
@@ -132,11 +142,18 @@ def validate_dataset(dataset,mode='forecast',as_of=None,confirmed_absence=(),max
             if len(terms)>1 and not preferred:add('ERROR','PREFERRED_SUPPLIER_REQUIRED','Select an effective eligible supplier explicitly');ready=False
             if preferred and not any(t['supplier_id']==preferred for t in terms):add('ERROR','INELIGIBLE_PREFERRED_SUPPLIER','Preferred supplier has no effective terms');ready=False
             dated=True
-            for table in ('purchase_order_lines','customer_commitments'):
-                if not dataset[table] and table not in confirmed_absence:
-                    add('ERROR','ABSENCE_CONFIRMATION_REQUIRED','Confirm absence or import '+table);ready=False
+            from stockzero.replenishment.lead_time import known_po_versions
+            try:orders=[row for _,row in known_po_versions(dataset['purchase_order_lines'],cutoff).values()]
+            except ValueError as exc:add('ERROR','PO_VERSION_CONFLICT',str(exc));orders=[];ready=False
+            try:commitments=latest_versions(dataset['customer_commitments'],'commitment_id',cutoff)
+            except ValueError as exc:add('ERROR','COMMITMENT_VERSION_CONFLICT',str(exc));commitments=[];ready=False
+            for table,records in (('purchase_order_lines',orders),('customer_commitments',commitments)):
+                scoped=any((r['sku_id'],r['location_id'])==(sku,location) for r in records)
+                absence=policy.get('confirmed_absence',confirmed_absence)
+                if not scoped and table not in absence:
+                    add('ERROR','ABSENCE_CONFIRMATION_REQUIRED','Confirm absence or import as-of '+table+' for this product/location');ready=False
             dated_receipts=known_rows(dataset['receipts'],cutoff,'receipt_at')
-            for order in latest_versions(dataset['purchase_order_lines'],'po_line_id',cutoff,'order_at'):
+            for order in orders:
                 if (order['sku_id'],order['location_id'])!=(sku,location) or order.get('status') in ('CANCELLED','CLOSED'):continue
                 accounted=sum(quanta(r['accepted_qty'])+quanta(r.get('closure_qty') or 0) for r in dated_receipts if r['po_line_id']==order['po_line_id'])+quanta(order.get('cancelled_qty') or 0)
                 if accounted>=quanta(order['ordered_qty']):continue

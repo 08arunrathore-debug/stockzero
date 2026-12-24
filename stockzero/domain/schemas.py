@@ -1,6 +1,8 @@
 """Serializable contracts. Quantities are integer base quanta; money is Decimal."""
 from dataclasses import asdict, dataclass, field, is_dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
+from functools import lru_cache
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
@@ -42,17 +44,37 @@ def quanta(value, name='quantity', *, positive=False):
     return int(result)
 
 
-def timestamp(value):
-    if isinstance(value, datetime):
-        result = value
-    elif isinstance(value, date):
-        result = datetime.combine(value, datetime.min.time())
-    else:
-        try:
-            result = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
-        except (ValueError, TypeError) as exc:
-            raise ValueError('Use an ISO date/time with a declared source timezone') from exc
+@lru_cache(maxsize=8192)
+def _iso_timestamp(value):
+    try:result=datetime.fromisoformat(value.replace('Z','+00:00'))
+    except (ValueError,TypeError) as exc:
+        raise ValueError('Use an ISO date/time with a declared source timezone') from exc
     return result.replace(tzinfo=timezone.utc) if result.tzinfo is None else result.astimezone(timezone.utc)
+
+
+def timestamp(value):
+    # Canonical calendars repeat across SKUs and transactions. Cache only
+    # immutable ISO strings; preserve datetime/date inputs and errors.
+    if isinstance(value, datetime):
+        result=value
+    elif isinstance(value, date):
+        result=datetime.combine(value,datetime.min.time())
+    else:
+        return _iso_timestamp(str(value))
+    return result.replace(tzinfo=timezone.utc) if result.tzinfo is None else result.astimezone(timezone.utc)
+
+
+@lru_cache(maxsize=8192)
+def native_period_end(start, frequency, zone='UTC'):
+    """Advance one native business-time bucket, including DST transitions."""
+    local=timestamp(start).astimezone(ZoneInfo(zone))
+    if frequency=='D':end=local+timedelta(days=1)
+    elif frequency=='W':end=local+timedelta(days=7)
+    elif frequency=='MS':
+        if local.day!=1:raise ValueError('Monthly periods must begin on the first day')
+        end=local.replace(year=local.year+(local.month==12),month=local.month%12+1)
+    else:raise ValueError('Unknown native frequency')
+    return timestamp(end)
 
 
 def serialize(value):

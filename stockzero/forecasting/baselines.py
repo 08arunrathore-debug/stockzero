@@ -88,10 +88,10 @@ def block_paths(values,horizon,method,seed=42,n_paths=256,lookback=52,alpha=.1,s
 
 def select_prior(values,methods,validation_periods=8,horizon=1,alpha=.5,season=52):
     """Nested-origin scores use only complete past labels, never the future run."""
-    y=np.asarray(values,float); scores={};details={}
+    y=np.asarray(values,float); scores={};details={};losses_by_method={}
     start=max(8,len(y)-validation_periods-horizon+1)
     for method in methods:
-        losses=[];ends=[]
+        losses={}
         for origin in range(start,len(y)-horizon+1):
             actual=y[origin:origin+horizon]
             if not np.isfinite(actual).all():continue
@@ -99,9 +99,15 @@ def select_prior(values,methods,validation_periods=8,horizon=1,alpha=.5,season=5
                 paths,_,_=block_paths(y[:origin],horizon,method,season=season,n_paths=64)
                 target=float(np.quantile(paths.sum(axis=1),alpha,method='inverted_cdf'))
                 error=actual.sum()-target
-                losses.append(max(alpha*error,(alpha-1)*error));ends.append(origin+horizon-1)
+                losses[origin]=max(alpha*error,(alpha-1)*error)
             except ValueError:continue
-        if len(losses)>=3:scores[method]=float(np.mean(losses));details[method]={'origins':len(losses),'last_label_position':max(ends)}
-    winner=min(scores,key=lambda m:(scores[m],methods.index(m))) if scores else 'empirical'
-    return winner,{'scores':scores,'support':details,'criterion':'prior complete-horizon pinball loss',
+        if len(losses)>=3:losses_by_method[method]=losses
+    common=set.intersection(*(set(losses) for losses in losses_by_method.values())) if losses_by_method else set()
+    if len(common)>=3:
+        for method,losses in losses_by_method.items():
+            scores[method]=float(np.mean([losses[origin] for origin in sorted(common)]))
+            details[method]={'origins':len(common),'last_label_position':max(common)+horizon-1}
+    winner=min(scores,key=lambda m:(scores[m],methods.index(m))) if scores else None
+    return winner,{'scores':scores,'support':details,'common_origins':sorted(common),
+                   'criterion':'prior complete-horizon pinball loss on common origins',
                    'note':'Short earlier windows and overlapping labels do not establish future superiority.'}

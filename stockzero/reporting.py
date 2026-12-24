@@ -14,7 +14,7 @@ from openpyxl.workbook.properties import CalcProperties
 from openpyxl.utils import get_column_letter
 
 from currencies import resolve_currency
-from stockzero.domain.schemas import decimal,serialize,series_key
+from stockzero.domain.schemas import decimal,serialize,series_key,timestamp
 from stockzero.replenishment.constraints import SupplierRule,OrderContext,constrain_order,verify_decision,effective_purchase_unit_price
 from stockzero.replenishment.policy import PlanResult
 
@@ -50,9 +50,23 @@ def verify_plan(plan):
         for field in ('split_lines','purchase_qty','supplier_id','currency','unit_price','estimated_total'):
             if serialize(getattr(exact,field))!=line.get(field):raise ValueError('PLAN_MATERIALIZATION_MISMATCH: '+field)
         if line['status']=='BLOCKED' and quantity:raise ValueError('BLOCKED_POSITIVE_ORDER')
+    from stockzero.replenishment.projection import verify_ledger
+    ledger_by_series={}
     for row in plan.projections:
-        expected=row['start_on_hand']+row['received']+row['returns']+row['positive_adjustments']+row['transfers_in']-row['fulfilled']-row['filled_backorders']-row['negative_adjustments']-row['transfers_out']-row['disposal']
-        if expected!=row['on_hand']:raise ValueError('EXPORTED_LEDGER_IMBALANCE')
+        key=(row['sku_id'],row['location_id'])
+        if key not in keys:raise ValueError('EXPORTED_LEDGER_IMBALANCE: unknown product/location')
+        ledger_by_series.setdefault(key,[]).append(row)
+    for rows in ledger_by_series.values():verify_ledger(rows)
+    for line in plan.lines:
+        if not line.get('rule') or line['status']=='BLOCKED':continue
+        key=(line['sku_id'],line['location_id']);rows=ledger_by_series.get(key,[])
+        if (not rows or len(rows)!=line.get('protection_periods') or
+                timestamp(rows[0]['at'])!=timestamp(plan.origin)):
+            raise ValueError('EXPORTED_LEDGER_IMBALANCE: missing or incompatible projection')
+        placement=timestamp(line['order_at'])
+        expected=line['feasible_qty'] if timestamp(rows[0]['at'])<=placement<timestamp(rows[-1]['end']) else 0
+        if sum(row['placed'] for row in rows)!=expected:
+            raise ValueError('EXPORTED_LEDGER_IMBALANCE: projected purchase does not match plan')
     if plan.policy.get('budgets') or plan.policy.get('supplier_policies'):
         from stockzero.replenishment.optimizer import verify_allocation
         items=[];selected=[]
