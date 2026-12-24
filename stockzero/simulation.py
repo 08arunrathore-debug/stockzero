@@ -273,17 +273,61 @@ def simulate(dataset,actual_periods,policy,config=None):
     if dataset['customer_commitments']:
         current.tables['customer_commitments']=deepcopy(known_rows(dataset['customer_commitments'],origin))
     keys=sorted({(r['sku_id'],r['location_id']) for r in order});states={}
+    opening_commitments={};opening_reserved={};opening_transfers=[]
+    origin_commitments=latest_versions(current['customer_commitments'],'commitment_id',origin)
+    # Validate source obligations before transferring them into simulated state;
+    # synthetic closure records must not hide invalid source evidence.
+    opening_candidates=[r for r in origin_commitments if (r['sku_id'],r['location_id']) in keys
+                        and timestamp(r['due_at'])<origin and quanta(r['open_qty'])
+                        and str(r.get('status','OPEN')).upper() not in ('CANCELLED','CLOSED','FULFILLED')]
+    if opening_candidates:
+        from stockzero.domain.contracts import validate_contracts
+        commitment_errors=[issue for issue in validate_contracts(current,origin)
+                           if issue.severity=='ERROR' and issue.table=='customer_commitments'
+                           and (not issue.sku_id or (issue.sku_id,issue.location_id) in keys)]
+        if commitment_errors:raise ValueError('INVALID_SIMULATION_OPENING_COMMITMENTS: '+','.join(sorted({i.code for i in commitment_errors})))
     for sku,loc in keys:
         snapshots=[r for r in known_rows(dataset['inventory_snapshots'],origin,'as_of') if (r['sku_id'],r['location_id'])==(sku,loc)]
         if not snapshots:raise ValueError('INITIAL_SNAPSHOT_REQUIRED')
-        stock=max(snapshots,key=lambda r:timestamp(r['as_of']))
+        overdue_rows=[r for r in opening_candidates if (r['sku_id'],r['location_id'])==(sku,loc)]
+        stock=latest_snapshot(dataset['inventory_snapshots'],sku,loc,origin) if overdue_rows else max(snapshots,key=lambda r:timestamp(r['as_of']))
         if timestamp(stock['as_of'])!=origin:raise ValueError('INITIAL_SNAPSHOT_MUST_MATCH_ORIGIN')
         if stock.get('stock_basis') not in ('physical','available'):raise ValueError('STOCK_BASIS_REQUIRED')
         reserved=quanta(stock.get('reserved') or 0) if stock['stock_basis']=='physical' else 0
         initial_policy=_effective_policy(current,sku,loc,origin,policy)
         if reserved and initial_policy.get('reservations_strategy')!='commitments':raise ValueError('SIMULATION_RESERVED_STOCK_REQUIRES_COMMITMENT_ACCOUNTING')
         usable=quanta(stock['on_hand'])-(quanta(stock.get('unusable') or 0) if stock['stock_basis']=='physical' else 0)
-        states[(sku,loc)]=InventoryState(usable,quanta(stock.get('initial_backlog') or 0),reserved)
+        backlog=quanta(stock.get('initial_backlog') or 0)
+        if overdue_rows:
+            if initial_policy.get('commitment_strategy') not in ('includes','incremental'):
+                raise ValueError('SIMULATION_OPENING_COMMITMENT_ACCOUNTING_CONFIRMATION_REQUIRED')
+            if initial_policy.get('shortage_mode','lost_sales')!='backorder':
+                raise ValueError('SIMULATION_OPENING_COMMITMENTS_REQUIRE_BACKORDER_MODE')
+            overdue=sum(quanta(r['open_qty']) for r in overdue_rows)
+            snapshot_backlog=backlog
+            if backlog:
+                if initial_policy.get('backlog_includes_overdue_commitments') is True:backlog=max(backlog,overdue)
+                elif initial_policy.get('backlog_includes_overdue_commitments') is False:backlog+=overdue
+                else:raise ValueError('SIMULATION_OPENING_BACKLOG_ACCOUNTING_CONFIRMATION_REQUIRED')
+            else:backlog=overdue
+            allocated=sum(quanta(r.get('reserved_qty') or 0) for r in overdue_rows)
+            if allocated and (stock['stock_basis']!='physical' or initial_policy.get('reservations_strategy')!='commitments' or allocated>reserved):
+                raise ValueError('SIMULATION_OPENING_RESERVED_BACKLOG_MISMATCH')
+            opening_reserved[(sku,loc)]=allocated
+            opening_commitments.update({r['commitment_id']:r for r in overdue_rows})
+            opening_transfers.append({'sku_id':sku,'location_id':loc,'at':origin.isoformat(),
+                'commitment_ids':sorted(r['commitment_id'] for r in overdue_rows),
+                'snapshot_backlog':snapshot_backlog,'overdue_commitment_qty':overdue,
+                'opening_backlog':backlog,'reserved_backlog_qty':allocated})
+        states[(sku,loc)]=InventoryState(usable,backlog,reserved)
+    if opening_commitments:
+        # Transfer only known opening obligations into the simulated ledger, not
+        # observed historical fulfillment. Replace their working versions with
+        # closed state at the boundary so residual backlog is not added twice.
+        current.tables['customer_commitments']=[r for r in current['customer_commitments']
+            if r['commitment_id'] not in opening_commitments]+[
+            {**r,'known_at':origin.isoformat(),'status':'CLOSED','open_qty':0,'reserved_qty':0}
+            for r in opening_commitments.values()]
     # Reconstruct only inherited order identities. Future historical placements
     # belong to the observed policy and must never enter a counterfactual.
     # Physical event time and report knowledge are deliberately separate: the
@@ -314,7 +358,7 @@ def simulate(dataset,actual_periods,policy,config=None):
     if len(times)>520:raise ValueError('SIMULATION_REVIEW_LIMIT')
     delays=config.get('lead_delay_days',[0])
     if not delays or any(quanta(d,'lead_delay_days')>365 for d in delays):raise ValueError('Invalid lead delay scenarios')
-    totals={};costs=config.get('costs',{});consumed_commitments=set();scheduled=[];schedule_journal=[];charged_supplier_fees={}
+    totals={};costs=config.get('costs',{});consumed_commitments=set(opening_commitments);scheduled=[];schedule_journal=[];charged_supplier_fees={}
     schedule_policy=config.get('scheduled_order_policy','hold_until_placement')
     if schedule_policy not in ('hold_until_placement','replace_at_review'):raise ValueError('UNKNOWN_SCHEDULED_ORDER_POLICY')
     def execution_events(sku,loc,begin,end):
@@ -337,7 +381,18 @@ def simulate(dataset,actual_periods,policy,config=None):
             if receipt not in current['receipts']:current['receipts'].append(deepcopy(receipt))
         if dataset['customer_commitments']:
             for commitment in latest_versions(dataset['customer_commitments'],'commitment_id',at):
-                if commitment['commitment_id'] in consumed_commitments:continue
+                identity=commitment['commitment_id']
+                active=str(commitment.get('status','OPEN')).upper() not in ('CANCELLED','CLOSED','FULFILLED') and quanta(commitment['open_qty'])
+                if identity in opening_commitments and active:
+                    initial=opening_commitments[identity]
+                    def binding(row):
+                        return (row['sku_id'],row['location_id'],timestamp(row['due_at']),quanta(row['open_qty']),
+                                quanta(row.get('reserved_qty') or 0),row.get('reservation_id'))
+                    if binding(commitment)!=binding(initial):
+                        raise ValueError('SIMULATION_OPENING_COMMITMENT_REVISION_REQUIRES_RECONCILIATION')
+                if identity in consumed_commitments:continue
+                if active and (commitment['sku_id'],commitment['location_id']) in keys and timestamp(commitment['due_at'])<at:
+                    raise ValueError('SIMULATION_LATE_KNOWN_OVERDUE_COMMITMENT: reconcile the opening obligation explicitly')
                 if commitment not in current['customer_commitments']:current['customer_commitments'].append(deepcopy(commitment))
         # Snapshots roll from the previous ledger, never from future supplied snapshots.
         for sku,loc in keys:
@@ -348,7 +403,8 @@ def simulate(dataset,actual_periods,policy,config=None):
             boundary,_=execution_events(sku,loc,at,boundary_end)
             execution_policy=_effective_policy(current,sku,loc,at,policy)
             observed=project_inventory(states[(sku,loc)],boundary,[{'at':at,'end':boundary_end,'quantity':0}],
-                shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'))
+                shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'),
+                opening_reserved_backlog=opening_reserved.get((sku,loc),0) if step==0 else 0)
             current['inventory_snapshots'].append({'sku_id':sku,'location_id':loc,'as_of':at.isoformat(),
                 'known_at':at.isoformat(),'stock_basis':'physical','on_hand':observed['ending_on_hand'],'reserved':observed['ending_reserved'],'initial_backlog':observed['ending_backlog']})
         due_keys={series_key(sku,loc) for sku,loc in keys if step%quanta(_effective_policy(current,sku,loc,at,policy).get('review_periods',1),'review_periods',positive=True)==0}
@@ -393,12 +449,16 @@ def simulate(dataset,actual_periods,policy,config=None):
             execution,in_bucket_orders=execution_events(sku,loc,at,end)
             for placement in in_bucket_orders:
                 schedule_journal.append({'at':placement['order_at'],'event':'ORDER_PLACED','po_line_id':placement['po_line_id'],'quantity':placement['ordered_qty']})
-            execution.extend(_movement_events(dataset,sku,loc,at,end))
+            movements=_movement_events(dataset,sku,loc,at,end)
+            if step==0 and (sku,loc) in opening_reserved and any(timestamp(event['at'])==at for event in movements):
+                raise ValueError('SIMULATION_OPENING_COMMITMENT_BOUNDARY_MOVEMENT_REQUIRES_RECONCILIATION')
+            execution.extend(movements)
             commitments=_commitments_due(dataset,sku,loc,at,end) if dataset['customer_commitments'] else []
             firm=sum(quanta(r['open_qty']) for r in commitments)
             reserved_firm=sum(quanta(r.get('reserved_qty') or 0) for r in commitments)
             execution_policy=_effective_policy(current,sku,loc,at,policy)
-            result=project_inventory(states[(sku,loc)],execution,[{'at':at,'end':end,'quantity':qty,'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm}],shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'))
+            result=project_inventory(states[(sku,loc)],execution,[{'at':at,'end':end,'quantity':qty,'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm}],shortage_mode=execution_policy.get('shortage_mode','lost_sales'),commitment_strategy=execution_policy.get('commitment_strategy','includes'),
+                opening_reserved_backlog=opening_reserved.get((sku,loc),0) if step==0 else 0)
             record={'sku_id':sku,'location_id':loc,**result['ledger'][0]};ledger.append(record)
             states[(sku,loc)]=InventoryState(result['ending_on_hand'],result['ending_backlog'],result['ending_reserved'])
             physical_pipeline[(sku,loc)]=result['ending_pipeline_by_order']
@@ -454,6 +514,7 @@ def simulate(dataset,actual_periods,policy,config=None):
         'ending':[{**{'sku_id':k[0],'location_id':k[1]},'on_hand':s.on_hand,'backlog':s.backlog,
                    'reserved':s.reserved,'pipeline':next(r['pipeline'] for r in reversed(ledger) if (r['sku_id'],r['location_id'])==k)} for k,s in states.items()],
         'runtime_seconds':time.perf_counter()-started,
+        **({'opening_commitment_transfers':opening_transfers} if opening_transfers else {}),
         'assumptions':['Receipts at bucket start are available before fulfillment; mid-bucket receipts arrive after bucket demand',
             'Initial stock is reconciled usable inventory; supplier ETA is not actual future lead knowledge',
             'Usable inventory is observed at each review, including boundary receipts; PO/receipt knowledge remains point-in-time',

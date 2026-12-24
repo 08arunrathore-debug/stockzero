@@ -422,4 +422,103 @@ class PurchasingIntegrityTests(unittest.TestCase):
             self.assertEqual(sum(l['quantity'] for l in result.selected),qty)
 
 
+    def _opening_sim_fixture(self,demand=0,stock=5,reserved=5,allocated=5,initial=0):
+        data=fixture(demand=demand,stock=stock,lead=0,pack=1)
+        data['inventory_snapshots'][0].update(reserved=reserved,initial_backlog=initial)
+        data['customer_commitments'].append(dict(commitment_id='old',sku_id='001',location_id='A',
+            due_at='2026-12-06',known_at=ORIGIN,open_qty=5,reserved_qty=allocated,reservation_id='old-reserve'))
+        return data
+
+    def _opening_sim_policy(self,**extra):
+        return {**POLICY,'shortage_mode':'backorder','reservations_strategy':'commitments',**extra}
+
+    def _opening_sim_config(self,**extra):
+        return {'demand_basis':'synthetic_uncensored','horizon':8,'exogenous_commitments_confirmed':True,
+                'costs':{'001|A':{'currency':'INR','holding_per_period':'1','shortage_penalty':'5'}},
+                'include_purchase_cost':True,**extra}
+
+    def test_sz28_counterfactual_opening_backlog_matches_planner_once(self):
+        from stockzero.simulation import simulate
+        from tests.test_phase2_reporting_simulation import actuals
+        from stockzero.replenishment.projection import verify_ledger
+        # stock, reserved, allocated, snapshot backlog, included, new demand, expected order, opening backlog, residual physical stock
+        for stock,reserved,allocated,initial,includes,demand,order,opening,residual in (
+                (5,5,5,0,True,0,0,5,0),(5,5,5,5,True,0,0,5,0),
+                (5,5,5,2,False,0,2,7,0),(5,5,3,0,True,0,2,5,2),
+                (0,0,0,0,True,0,5,5,0),(5,0,0,0,True,0,0,5,0),
+                (5,5,5,0,True,3,3,5,0)):
+            with self.subTest(stock=stock,reserved=reserved,allocated=allocated,initial=initial,includes=includes,demand=demand):
+                data=self._opening_sim_fixture(demand,stock,reserved,allocated,initial)
+                original=deepcopy(data.to_dict())
+                policy=self._opening_sim_policy(backlog_includes_overdue_commitments=includes)
+                result=simulate(data,actuals([demand]*3),policy,self._opening_sim_config())
+                self.assertEqual(data.to_dict(),original)
+                self.assertEqual(result['dataset_id'],data.run_id)
+                self.assertEqual(planned(data,policy).lines[0]['feasible_qty'],order)
+                self.assertEqual(result['decisions'][0]['feasible_qty'],order)
+                first=result['ledger'][0]
+                self.assertEqual(first['start_backlog'],opening)
+                self.assertEqual(first['filled_backorders'],opening)
+                self.assertEqual(first.get('reserved_backorders_fulfilled',0),allocated)
+                self.assertEqual((first['on_hand'],first['reserved'],first['backlog']),(residual,reserved-allocated,0))
+                self.assertEqual(first['fulfilled'],demand)
+                self.assertEqual(sum(row['filled_backorders'] for row in result['ledger']),opening)
+                self.assertEqual([r['feasible_qty'] for r in result['decisions'][1:]],[demand,demand])
+                self.assertEqual(result['opening_commitment_transfers'][0]['commitment_ids'],['old'])
+                self.assertEqual(result['opening_commitment_transfers'][0]['opening_backlog'],opening)
+                self.assertEqual(Decimal(result['costs_by_currency']['INR']['holding']),Decimal(3*residual))
+                self.assertTrue(result['conservation_passed']);verify_ledger(result['ledger'])
+
+    def test_sz29_counterfactual_opening_and_due_boundary_reservations(self):
+        from stockzero.simulation import simulate
+        from tests.test_phase2_reporting_simulation import actuals
+        from stockzero.replenishment.projection import verify_ledger
+        data=self._opening_sim_fixture(stock=7,reserved=7,allocated=3)
+        data['customer_commitments'][0]['open_qty']=3
+        data['customer_commitments'].extend([
+            dict(commitment_id='today',sku_id='001',location_id='A',due_at=ORIGIN,known_at=ORIGIN,open_qty=2,reserved_qty=2),
+            dict(commitment_id='future',sku_id='001',location_id='A',due_at='2026-12-14',known_at=ORIGIN,open_qty=2,reserved_qty=2)])
+        result=simulate(data,actuals([0,0,0]),self._opening_sim_policy(),self._opening_sim_config())
+        self.assertEqual([r['feasible_qty'] for r in result['decisions']],[0,0,0])
+        self.assertEqual([r['filled_backorders'] for r in result['ledger']],[3,0,0])
+        self.assertEqual([r.get('reserved_backorders_fulfilled',0) for r in result['ledger']],[3,0,0])
+        self.assertEqual([r['firm_demand'] for r in result['ledger']],[2,2,0])
+        self.assertEqual([r['reserved_fulfilled'] for r in result['ledger']],[2,2,0])
+        self.assertEqual([r['reserved'] for r in result['ledger']],[2,0,0])
+        self.assertEqual(result['opening_commitment_transfers'][0]['commitment_ids'],['old'])
+        self.assertEqual(result['fill_rate'],1)
+        verify_ledger(result['ledger'])
+
+    def test_sz30_counterfactual_ambiguous_opening_state_fails_closed(self):
+        from stockzero.simulation import simulate
+        from tests.test_phase2_reporting_simulation import actuals
+        variants=[
+            (self._opening_sim_fixture(initial=5),self._opening_sim_policy(),'SIMULATION_OPENING_BACKLOG_ACCOUNTING_CONFIRMATION_REQUIRED'),
+            (self._opening_sim_fixture(reserved=2,allocated=5),self._opening_sim_policy(),'SIMULATION_OPENING_RESERVED_BACKLOG_MISMATCH'),
+            (self._opening_sim_fixture(),self._opening_sim_policy(shortage_mode='lost_sales'),'SIMULATION_OPENING_COMMITMENTS_REQUIRE_BACKORDER_MODE')]
+        available=self._opening_sim_fixture()
+        available['inventory_snapshots'][0]['stock_basis']='available'
+        variants.append((available,self._opening_sim_policy(),'SIMULATION_OPENING_RESERVED_BACKLOG_MISMATCH'))
+        for data,policy,reason in variants:
+            with self.subTest(reason=reason),self.assertRaisesRegex(ValueError,reason):
+                simulate(data,actuals([0,0]),policy,self._opening_sim_config())
+        data=self._opening_sim_fixture()
+        data['inventory_movements'].append(dict(movement_id='boundary',sku_id='001',location_id='A',
+            event_at=ORIGIN,known_at=ORIGIN,movement_type='ADJUST_IN',qty_base=1))
+        with self.assertRaisesRegex(ValueError,'SIMULATION_OPENING_COMMITMENT_BOUNDARY_MOVEMENT_REQUIRES_RECONCILIATION'):
+            simulate(data,actuals([0,0]),self._opening_sim_policy(),self._opening_sim_config(exogenous_movements_confirmed=True))
+
+    def test_sz31_counterfactual_late_opening_evidence_requires_reconciliation(self):
+        from stockzero.simulation import simulate
+        from tests.test_phase2_reporting_simulation import actuals
+        late=self._opening_sim_fixture()
+        late['customer_commitments'][0]['known_at']='2026-12-14'
+        with self.assertRaisesRegex(ValueError,'SIMULATION_LATE_KNOWN_OVERDUE_COMMITMENT'):
+            simulate(late,actuals([0,0,0]),self._opening_sim_policy(),self._opening_sim_config())
+        revised=self._opening_sim_fixture()
+        revised['customer_commitments'].append({**revised['customer_commitments'][0],'known_at':'2026-12-14','due_at':'2026-12-21'})
+        with self.assertRaisesRegex(ValueError,'SIMULATION_OPENING_COMMITMENT_REVISION_REQUIRES_RECONCILIATION'):
+            simulate(revised,actuals([0,0,0]),self._opening_sim_policy(),self._opening_sim_config())
+
+
 if __name__=='__main__':unittest.main()

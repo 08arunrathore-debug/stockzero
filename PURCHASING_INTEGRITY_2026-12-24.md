@@ -266,3 +266,65 @@ and hosted platform validation remain separate. No customer savings,
 automatic purchasing or commercial-readiness claim is made. The
 existing unresolved Pillow advisory GHSA-rr9w-vmjp-9cg9 remains a
 blocking dependency gate and has not been suppressed.
+
+
+### Counterfactual opening commitment execution follow-up (24 December)
+
+The planner already included known overdue obligations in opening
+backlog and could consume explicitly allocated physical reserved stock.
+Counterfactual simulation, however, initialized its actual execution
+state only from the snapshot backlog and considered firm commitments
+only in due buckets at or after the simulation origin. Known overdue
+obligations could never be fulfilled in its ledger.
+
+A reproduced synthetic case had five physical units explicitly reserved
+for an overdue five-unit obligation and zero new demand. The direct
+planner filled the opening five units, with no purchase and no ending
+stock or reservation. The prior three-period simulation instead left all
+five reserved units stranded, recorded no opening fulfillment and
+reported INR 15 of holding cost. A zero-stock, unreserved overdue case
+bought five units without fulfilling the opening demand.
+
+Counterfactual opening execution now transfers only active commitments
+known by the origin into simulated backlog, using the planner's explicit
+snapshot-overlap convention and confirmed physical reservation basis.
+Synthetic working-state closure records represent transfer into the
+ledger, not observed historical fulfillment. The source dataset is
+unchanged. The temporary opening observation and actual first bucket
+use the same explicit reserved-backlog allocation, without posting the
+temporary observation twice or treating old fulfillment as new sales.
+Residual backlog is considered at subsequent reviews without re-adding
+the transferred obligations. The optional opening_commitment_transfers
+trace discloses the transferred IDs and quantities. Due-at-origin and
+future demand retain the normal firm-demand path.
+
+Ambiguous snapshot overlap, physical reservation mismatch, lack of
+confirmed commitment/backorder convention, competing movement at the
+opening boundary, a changed active revision of a transferred opening
+obligation or a late-known overdue obligation requires explicit
+reconciliation. No historical replay implementation or source history
+was rewritten; unsupported opening transitions are not fabricated.
+
+On exact prior draft head 55661175fc8f7931643b34f22ffcbef9833d4527, the
+four focused synthetic tests failed fourteen intended assertions. A
+cloud reset interrupted the first full run; after recreating the exact
+source and unchanged pinned lock, the original four tests reproduced
+those fourteen failures (3.274 seconds) and the byte-identical candidate
+passed all four (2.164 seconds). Cases covered seven opening backlog
+and reservation combinations, source dataset immutability, first-bucket
+conservation, repeated periods without double counting, due-at-origin
+and future reservations, and explicit ambiguous-evidence diagnostics.
+All 31 prior valid forecast, purchasing, projection, workbook and
+simulation comparison cases remained exactly structurally equal.
+
+The recovered isolated Linux Python 3.12.16 full suite completed:
+**426/426** passed, 163.006 seconds, zero failures, errors or skips.
+The unchanged lock installed and pip check reported no broken
+requirements; AST source safety found zero issues. CLI import, forecast,
+plan, review and workbook export, money/quantity/literal checks and
+worker success/cancel/cleanup passed. Native Excel recalculation and
+hosted platform validation remain separate. These tests establish
+synthetic software invariants, not customer savings, order-identity
+allocation, historical replay completion or commercial readiness.
+Existing unresolved Pillow advisory GHSA-rr9w-vmjp-9cg9 remains a
+separate blocking dependency gate; it was not suppressed.
