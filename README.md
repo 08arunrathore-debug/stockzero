@@ -4,6 +4,8 @@ A CPU forecasting experiment for weekly inventory demand. See [the plan](PHASE_1
 
 ## Experimental Phase 2
 
+See the [24 December purchasing-integrity refinement](PURCHASING_INTEGRITY_2026-12-24.md) for point-in-time demand binding, strict coverage and allocation/review validation. Regenerate older forecast bundles before using them to plan purchases.
+
 For the combined implementation candidate, start with the [release integration guide](STOCKZERO_RELEASE_INTEGRATION.md), [current evidence ledger](STOCKZERO_FINAL_COMPLETION_REPORT.md) and [remaining gates](STOCKZERO_REMAINING_BACKLOG.md). The candidate reconciles the phase branches; customer acceptance, model promotion and unsupported operational policies remain separate from passing software tests.
 
 The local app now offers **Phase 2 import and planning** alongside the original **Weekly TabICL** workflow. It supports confirmed multi-table CSV/XLSX/XLS imports, forecast-only use without invented economics, statistical or explicit local TabICL backends, dated supplier-constrained draft orders, cost-aware candidate allocation, operational replay, reviewed exports and local history. Run `python -m stockzero --help` for the separate CLI.

@@ -47,9 +47,8 @@ def feasible_dates(as_of,policy):
         raise ValueError('No feasible supplier order date within one year')
     receipt=order
     days=policy.lead*(policy.bucket_days if policy.unit=='buckets' else 1)
+    if days>1000:raise ValueError('Lead time exceeds planning limit (1000 native/calendar days)')
     if policy.unit=='business_days':
-        if days>1000:
-            raise ValueError('Lead time exceeds planning limit')
         for _ in range(days):
             receipt+=timedelta(days=1)
             while receipt.weekday() not in policy.receive_weekdays or receipt.date().isoformat() in receive_closed:

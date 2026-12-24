@@ -8,7 +8,7 @@ from datetime import date, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from .schemas import Issue, decimal, quanta, timestamp
+from .schemas import Issue, decimal, quanta, timestamp, native_period_end
 
 
 @dataclass(frozen=True)
@@ -248,6 +248,12 @@ def validate_record(table, row):
             reject('INVALID_INTERVAL', f'{end} must be later than {start}; intervals are half-open', end)
     if table == 'sales_events' and row['event_type'] == 'CANCEL' and not row.get('linked_event_id'):
         reject('CANCEL_LINK_REQUIRED', 'A cancellation must identify its original sale', 'linked_event_id')
+    if table == 'demand_periods':
+        try:
+            if native_period_end(row['period_start'],row['frequency'],row.get('business_timezone') or 'UTC')!=timestamp(row['period_end']):
+                raise ValueError('Period must cover exactly one native business-time bucket')
+        except (ValueError,OverflowError) as exc:
+            reject('INVALID_NATIVE_PERIOD',str(exc),'period_end')
     if table == 'demand_periods' and row.get('net_sales') is not None:
         if decimal(row['net_sales'], nonnegative=False) != decimal(row['fulfilled_sales']) - decimal(row.get('returns') or 0):
             reject('NET_SALES_MISMATCH', 'net_sales must equal fulfilled_sales minus returns', 'net_sales')
@@ -300,11 +306,18 @@ def validate_contracts(dataset, as_of=None, *, strict_references=False):
         contract = CONTRACTS[table]; seen = {}
         for row in valid[table]:
             if table=='sales_events' and not row.get('source_event_id'):continue
-            key = tuple(row.get(field, 'default' if field=='source_system' else None) for field in contract.key)
-            if contract.versioned: key += (timestamp(row.get('known_at') or row.get('effective_from') or row.get('as_of') or row.get('order_at') or row.get('event_at') or '1900-01-01'),)
+            # Date-valued identity keys use actual instants, not ISO spelling.
+            def canonical_value(field,value):
+                return timestamp(value) if field in contract.fields and contract.fields[field].kind=='timestamp' and value not in (None,'') else value
+            key = tuple(canonical_value(field,row.get(field, 'default' if field=='source_system' else None)) for field in contract.key)
+            if contract.versioned:
+                fallback=row.get('period_start') if table=='availability' else None
+                key += (timestamp(row.get('known_at') or row.get('effective_from') or row.get('as_of') or row.get('order_at') or row.get('event_at') or fallback or '1900-01-01'),)
             semantic = {k: v for k, v in row.items() if k not in ('source_refs', 'source_details')}
             if key in seen:
-                code = 'DUPLICATE_RECORD' if semantic == seen[key] else 'CONFLICTING_RECORD_VERSION'
+                # Normalize only duplicate candidates; ordinary large imports avoid extra work.
+                identical={k:canonical_value(k,v) for k,v in semantic.items()}=={k:canonical_value(k,v) for k,v in seen[key].items()}
+                code = 'DUPLICATE_RECORD' if identical else 'CONFLICTING_RECORD_VERSION'
                 issues.append(_issue(table, row, code, 'Repeated canonical key; reconcile duplicate or tied conflicting records', ','.join(contract.key)))
             else: seen[key] = semantic
     dimensions = {table: {row[field] for row in valid[table]} for table, field in (('products','sku_id'), ('locations','location_id'), ('suppliers','supplier_id'))}
@@ -315,12 +328,25 @@ def validate_contracts(dataset, as_of=None, *, strict_references=False):
                 authoritative=any(not ref.get('dimension_inferred') for ref in valid[dimension])
                 if (strict_references or authoritative) and row[field] not in dimensions[dimension]:
                     issues.append(_issue(table, row, 'UNKNOWN_REFERENCE', f'{field} {row[field]!r} is absent from supplied {dimension}', field))
-    native_grains={}
+    native_grains={};native_anchors={};periods_by_series={}
     for row in valid['demand_periods']:
-        key=(row['sku_id'],row['location_id']);grain=(row['frequency'],row.get('business_timezone','UTC'))
+        key=(row['sku_id'],row['location_id']);grain=(row['frequency'],row.get('business_timezone') or 'UTC')
         if key in native_grains and native_grains[key]!=grain:
             issues.append(_issue('demand_periods',row,'MIXED_NATIVE_GRAIN','A series must use one native frequency and business timezone; map separate locations or reconcile explicitly','frequency'))
         native_grains[key]=grain
+        local=timestamp(row['period_start']).astimezone(ZoneInfo(grain[1]))
+        anchor=(local.time(),local.weekday() if grain[0]=='W' else None)
+        if key in native_anchors and native_anchors[key]!=anchor:
+            issues.append(_issue('demand_periods',row,'MISALIGNED_NATIVE_PERIOD','All periods must share a native business-time boundary','period_start'))
+        native_anchors[key]=anchor
+        periods_by_series.setdefault(key,[]).append(row)
+    for records in periods_by_series.values():
+        previous_end=None
+        for row in sorted(records,key=lambda r:timestamp(r['period_start'])):
+            start,end=timestamp(row['period_start']),timestamp(row['period_end'])
+            if previous_end is not None and start<previous_end:
+                issues.append(_issue('demand_periods',row,'OVERLAPPING_DEMAND_PERIOD','Demand periods cannot overlap','period_start'))
+            previous_end=max(previous_end,end) if previous_end is not None else end
     sales = {(row.get('source_system','default'),row['source_event_id']):row
              for row in valid['sales_events'] if row.get('source_event_id') and row['event_type']=='SALE'}
     cancelled = {}

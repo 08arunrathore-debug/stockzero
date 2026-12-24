@@ -8,10 +8,10 @@ from copy import deepcopy
 
 import numpy as np
 from stockzero.domain.schemas import decimal,quanta,timestamp,serialize,series_key,currency_code
-from stockzero.ingestion.validation import validate_dataset,known_rows,effective_rows,latest_versions,latest_snapshot
+from stockzero.ingestion.validation import validate_dataset,known_rows,effective_rows,latest_versions,latest_snapshot,effective_policy,demand_as_of
 from .constraints import SupplierRule,OrderContext,constrain_order,verify_decision
 from .lead_time import LeadTimePolicy,feasible_dates,supplier_lead_scenarios
-from .projection import InventoryState,remaining_supply,project_inventory
+from .projection import InventoryState,remaining_supply,project_inventory,InsufficientUsableStock
 from .scenarios import checked_spec,scenario_supply,joint_receipt_cases,pipeline_fingerprint,pooled_fill_rate,pipeline_delay_spec
 from stockzero.manifest import runtime_manifest
 
@@ -49,9 +49,7 @@ def _calendar(term,frequency):
 
 
 def _effective_policy(dataset,sku,location,as_of,settings):
-    matched=[r for r in effective_rows(dataset['planning_policies'],as_of) if r['sku_id']==sku and r.get('location_id',location)==location]
-    if len(matched)>1:raise ValueError('AMBIGUOUS_EFFECTIVE_POLICY')
-    return {**settings,**settings.get('series_overrides',{}).get(series_key(sku,location),{}),**(matched[0] if matched else {})}
+    return effective_policy(dataset,sku,location,as_of,settings)
 
 
 def _supplier(dataset,sku,location,as_of,policy):
@@ -62,8 +60,9 @@ def _supplier(dataset,sku,location,as_of,policy):
     return terms[0]
 
 
-def plan_replenishment(dataset,forecasts,policy,as_of=None):
+def plan_replenishment(dataset,forecasts,policy,as_of=None,*,_allocation_decisions=None):
     policy=deepcopy(policy)
+    if '_allocation_applied' in policy:raise ValueError('INTERNAL_ALLOCATION_STATE_NOT_ALLOWED')
     cutoff=timestamp(as_of or forecasts.origin)
     if cutoff!=timestamp(forecasts.origin):raise ValueError('FORECAST_ORIGIN_MISMATCH')
     supplier_groups=policy.setdefault('supplier_policies',{})
@@ -82,6 +81,13 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
     mode=policy.get('mode','advanced')
     validation_settings={**policy,'manual_series':[series_key(s['sku_id'],s['location_id']) for s in forecasts.series if s.get('method')=='manual']}
     quality=validate_dataset(dataset,mode,cutoff,policy.get('confirmed_absence',()),policy.get('max_snapshot_age_days',0),validation_settings)
+    from stockzero.forecasting.interface import validate_planning_series
+    from collections import defaultdict
+    histories=defaultdict(list)
+    for row in demand_as_of(dataset,cutoff):
+        histories[(row['sku_id'],row['location_id'])].append(row)
+    keys=[(s['sku_id'],s['location_id']) for s in forecasts.series]
+    if len(keys)!=len(set(keys)):raise ValueError('DUPLICATE_FORECAST_SERIES')
     lines=[];projections=[]
     for series in forecasts.series:
         sku=series['sku_id'];location=series['location_id'];key=series_key(sku,location)
@@ -97,6 +103,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             if series['status']!='FORECAST':raise ValueError('NO_FORECAST: '+','.join(series['reason_codes']))
             if series.get('planning_eligible') is False:
                 raise ValueError('INSUFFICIENT_MULTISTEP_UNCERTAINTY_SUPPORT' if series.get('method')=='adaptive' else 'DIRECT_CUMULATIVE_REQUIRES_JOINT_PATHS')
+            validate_planning_series(forecasts,series,histories[(sku,location)])
             flags=quality.capabilities.get(key,{}).get('flags',[])
             explicit_pipeline=bool(config.get('pipeline_eta_scenarios') or config.get('joint_demand_lead_scenarios'))
             if 'DATED_PLAN' not in flags and not ('APPROXIMATE_PLAN' in flags and (mode=='basic' or explicit_pipeline)):
@@ -167,6 +174,9 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                     elif strategy=='commitments':reserved_for_commitments=reserved
                     else:raise ValueError('RESERVATION_ACCOUNTING_CONFIRMATION_REQUIRED')
             if usable<0:raise ValueError('UNUSABLE_OR_RESERVED_EXCEEDS_STOCK')
+            opening_reserved_backlog=sum(quanta(r.get('reserved_qty') or 0) for r in commitments if timestamp(r['due_at'])<cutoff)
+            if opening_reserved_backlog and (stock['stock_basis']!='physical' or config.get('reservations_strategy')!='commitments' or opening_reserved_backlog>reserved_for_commitments):
+                raise ValueError('OPENING_RESERVED_BACKLOG_MISMATCH: reconcile physical reservations for overdue commitments')
             state=InventoryState(usable,backlog,reserved_for_commitments)
             movements=[]
             kinds={'RETURN_ACCEPTED':'return','TRANSFER_IN':'transfer_in','TRANSFER_OUT':'transfer_out','ADJUST_IN':'adjust_in','ADJUST_OUT':'adjust_out','DISPOSAL':'disposal','RESERVE':'reserve','RELEASE_RESERVATION':'release_reservation','CANCEL_BACKLOG':'cancel_backlog'}
@@ -223,27 +233,46 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                     reserved_firm=sum(quanta(r.get('reserved_qty') or 0) for r in commitments if timestamp(at)<=timestamp(r['due_at'])<timestamp(end)) if respect_commitments else 0
                     demand.append({'at':at,'end':end,'quantity':int(decimal(float(value)).to_integral_value(rounding=ROUND_CEILING)),'firm_qty':firm,'reserved_fulfillment_qty':reserved_firm})
                 selected_events=events if scenario_events is None else scenario_events+movements
-                return project_inventory(state,selected_events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy)
-            needs=[];pre_risk=[]
+                return project_inventory(state,selected_events+future,demand,shortage_mode=shortage_mode,commitment_strategy=commitment_strategy,opening_reserved_backlog=opening_reserved_backlog)
+            needs=[];pre_risk=[];movement_minima=[]
+            firm_outbound=sum(quanta(e['qty']) for e in movements if e['kind'] in ('transfer_out','adjust_out','disposal','reserve'))
             for path,scenario_receipt,scenario_events in scenarios:
-                before=project(path,0,scenario_events=scenario_events)
+                def attempt(quantity):
+                    try:return project(path,quantity,arrival=scenario_receipt,scenario_events=scenario_events)
+                    except InsufficientUsableStock:return None
+                upper=quanta(int(np.ceil(path).sum())+backlog+sum(quanta(r['open_qty']) for r in commitments)+firm_outbound,
+                    'scenario upper quantity')
+                before=attempt(0)
+                mandatory=0
+                if before is None:
+                    # A zero-order counterfactual can fail a firm movement
+                    # even when a feasible dated order would satisfy it.
+                    if attempt(upper) is None:raise ValueError('FIRM_MOVEMENT_UNATTAINABLE: dated supply cannot cover known movements')
+                    low,high=0,upper
+                    while low<high:
+                        middle=(low+high)//2
+                        if attempt(middle) is None:low=middle+1
+                        else:high=middle
+                    mandatory=low
+                    before=attempt(mandatory)
+                movement_minima.append(mandatory)
                 pre_risk.append(sum(r['immediately_unmet'] for r in before['ledger'] if timestamp(r['at'])<scenario_receipt))
-                high=quanta(int(np.ceil(path).sum())+backlog+sum(quanta(r['open_qty']) for r in commitments),'scenario upper quantity')
-                low=0
+                low,high=mandatory,upper
                 while low<high:
-                    middle=(low+high)//2;candidate=project(path,middle,arrival=scenario_receipt,scenario_events=scenario_events)
-                    bad=any(r['immediately_unmet'] or r['backlog'] for r in candidate['ledger'] if timestamp(r['at'])>=scenario_receipt)
+                    middle=(low+high)//2;candidate=attempt(middle)
+                    bad=candidate is None or any(r['immediately_unmet'] or r['backlog'] for r in candidate['ledger'] if timestamp(r['at'])>=scenario_receipt)
                     if bad:low=middle+1
                     else:high=middle
                 needs.append(low)
-            raw=int(np.quantile(needs,service,method='inverted_cdf')) if service is not None else max(needs)
+            movement_minimum=max(movement_minima)
+            raw=max(movement_minimum,int(np.quantile(needs,service,method='inverted_cdf')) if service is not None else max(needs))
             maximum_fill=None;fill_attainable=None
             if metric=='fill_rate':
                 def fill_at(quantity):return pooled_fill_rate([project(path,quantity,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios])
                 high=max(needs);maximum_fill=fill_at(high)
                 fill_attainable=maximum_fill is None or maximum_fill+1e-12>=service
                 target=min(service,maximum_fill) if maximum_fill is not None else 0
-                low=0
+                low=movement_minimum
                 while maximum_fill is not None and low<high:
                     middle=(low+high)//2
                     if fill_at(middle)+1e-12>=target:high=middle
@@ -265,6 +294,8 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             decision=constrain_order(raw,rule,context)
             expected_cost_candidates=None
             if config.get('allocation_objective')=='expected_cost':
+                if movement_minimum:
+                    raise ValueError('EXPECTED_COST_MANDATORY_MOVEMENT_REQUIRES_REVIEW: zero order is not an executable candidate')
                 from .optimizer import generate_cost_candidates
                 cost_config=config.get('expected_costs',{}).get(key)
                 if cost_config is None:raise ValueError('EXPLICIT_EXPECTED_COSTS_REQUIRED')
@@ -281,7 +312,8 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 decision.raw_required_qty=Decimal(raw)
                 decision.uncovered_qty=max(Decimal(0),Decimal(raw-decision.feasible_qty))
                 objective='minimum explicit scenario expected cost within finite candidates'
-            override=config.get('overrides',{}).get(key)
+            override=(None if _allocation_decisions is None else _allocation_decisions.get(key))
+            if override is None:override=config.get('overrides',{}).get(key)
             if override:
                 if not str(override.get('reason','')).strip():raise ValueError('OVERRIDE_REASON_REQUIRED')
                 requested=quanta(override['quantity'],'override quantity')
@@ -290,6 +322,11 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
                 changed.raw_required_qty=Decimal(raw);changed.uncovered_qty=max(Decimal(0),Decimal(raw-requested))
                 changed.status='PARTIAL' if requested<raw else changed.status
                 decision=changed
+            if decision.feasible_qty<movement_minimum:
+                raise ValueError('HARD_CONSTRAINTS_PREVENT_FIRM_MOVEMENTS: review quantity and receipt timing')
+            if decision.feasible_qty and term.get('effective_to') and timestamp(order_at)>=timestamp(term['effective_to']):
+                base['raw_required_qty']=str(raw)
+                raise ValueError('SUPPLIER_TERMS_EXPIRE_BEFORE_ORDER: confirm terms valid at planned placement')
             chosen=[project(path,decision.feasible_qty,arrival=arrival,scenario_events=events) for path,arrival,events in scenarios]
             representative=chosen[0] if joint_spec or pipeline_spec else project(np.mean(paths,axis=0),decision.feasible_qty)
             actual_fill=pooled_fill_rate(chosen)
@@ -298,6 +335,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             target_met=None if expected_objective or measured is None or service is None else measured+1e-12>=service
             warnings=[]
             if any(pre_risk):warnings.append('SHORTAGE_BEFORE_NORMAL_RECEIPT')
+            if movement_minimum:warnings.append('FIRM_MOVEMENT_REQUIRES_PURCHASE')
             if supply_issues:warnings.append('UNCERTAIN_RECEIPT_DATE')
             if joint_spec:warnings.append('USER_SUPPLIED_JOINT_SCENARIOS')
             if crossover:warnings.append('ORDER_CROSSOVER_SCENARIO_REQUIRES_REVIEW')
@@ -342,7 +380,7 @@ def plan_replenishment(dataset,forecasts,policy,as_of=None):
             'Protection ends at the latest sampled next-review receipt, a conservative finite-scenario assumption, not a guaranteed lead bound',
             'Existing order ETA remains a dated belief; random lead draws apply to the new draft order only'])
     result.manifest=runtime_manifest()
-    if (policy.get('budgets') or policy.get('supplier_policies')) and not policy.get('_allocation_applied'):
+    if (policy.get('budgets') or policy.get('supplier_policies')) and _allocation_decisions is None:
         return _allocate(dataset,forecasts,policy,result,cutoff)
     return result
 
@@ -372,17 +410,17 @@ def _allocate(dataset,forecasts,policy,initial,cutoff):
         rule=SupplierRule.from_record(line['rule']);context=OrderContext(**line['context'])
         if expected:
             if line.get('expected_cost_candidates') is None:return block_all('EXPECTED_COST_CANDIDATES_REQUIRED')
-            items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],
+            items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],'order_at':line['order_at'],
                           'candidates':line['expected_cost_candidates']})
             continue
         target=line['feasible_qty'];step=lcm(rule.pack_size,rule.order_multiple);need=decimal(line['raw_required_qty'])
         weight=decimal(policy.get('allocation_weights',{}).get(series_key(line['sku_id'],line['location_id']),1))
         quantities={0,target}
-        if policy.get('allow_partial',False) and target:
+        if context.allow_partial and target:
             for value in np.linspace(step,target,min(40,max(1,target//step))).astype(int):
                 candidate=constrain_order(int(value),rule,context)
                 if 0<candidate.feasible_qty<=target:quantities.add(candidate.feasible_qty)
-        items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],
+        items.append({'key':series_key(line['sku_id'],line['location_id']),'rule':line['rule'],'context':line['context'],'order_at':line['order_at'],
             'candidates':[{'quantity':q,'score':str(min(need,Decimal(q))*weight)} for q in sorted(quantities)]})
     if not items:return initial
     try:
@@ -392,11 +430,18 @@ def _allocate(dataset,forecasts,policy,initial,cutoff):
     if not allocation.selected:
         initial.assumptions.append(allocation.status)
         return block_all('NO_VERIFIED_BUDGET_ALLOCATION')
-    overrides={**policy.get('overrides',{})}
-    for selected in allocation.selected:
-        overrides[selected['key']]={'quantity':selected['quantity'],'reason':'Verified bounded allocation: '+allocation.status}
-    result=plan_replenishment(dataset,forecasts,{**policy,'overrides':overrides,'_allocation_applied':True},cutoff)
-    result.policy.pop('_allocation_applied',None)
+    overrides={selected['key']:{'quantity':selected['quantity'],'reason':'Verified bounded allocation: '+allocation.status}
+               for selected in allocation.selected}
+    result=plan_replenishment(dataset,forecasts,policy,cutoff,_allocation_decisions=overrides)
+    materialized={series_key(line['sku_id'],line['location_id']):line for line in result.lines}
+    if any(key not in materialized or materialized[key]['status']=='BLOCKED' or materialized[key]['feasible_qty']!=value['quantity']
+           for key,value in overrides.items()):
+        return block_all('ALLOCATION_MATERIALIZATION_MISMATCH')
+    if any(line['feasible_qty'] and key not in overrides for key,line in materialized.items()):
+        return block_all('ALLOCATION_MATERIALIZATION_MISMATCH')
+    from stockzero.reporting import verify_plan
+    try:verify_plan(result)
+    except ValueError:return block_all('ALLOCATION_MATERIALIZATION_INVALID')
     result.policy['allocation_result']=allocation.to_dict()
     result.assumptions.append('Allocation minimizes explicit scenario expected costs separately by currency over finite candidates' if expected else 'Budget allocation maximizes the declared common utility over bounded candidates; no claim of global cost optimality')
     return result

@@ -14,7 +14,7 @@ from openpyxl.workbook.properties import CalcProperties
 from openpyxl.utils import get_column_letter
 
 from currencies import resolve_currency
-from stockzero.domain.schemas import decimal,serialize,series_key
+from stockzero.domain.schemas import decimal,serialize,series_key,timestamp
 from stockzero.replenishment.constraints import SupplierRule,OrderContext,constrain_order,verify_decision,effective_purchase_unit_price
 from stockzero.replenishment.policy import PlanResult
 
@@ -47,19 +47,33 @@ def verify_plan(plan):
         quantity=line['feasible_qty']
         exact=constrain_order(quantity,rule,context)
         if exact.feasible_qty!=quantity or verify_decision(exact,rule,context):raise ValueError('EXPORTED_QUANTITY_VIOLATES_RULES')
-        for field in ('split_lines','purchase_qty','supplier_id','currency','unit_price','estimated_total'):
+        for field in ('split_lines','purchase_qty','purchase_uom','supplier_id','currency','unit_price','estimated_total'):
             if serialize(getattr(exact,field))!=line.get(field):raise ValueError('PLAN_MATERIALIZATION_MISMATCH: '+field)
         if line['status']=='BLOCKED' and quantity:raise ValueError('BLOCKED_POSITIVE_ORDER')
+    from stockzero.replenishment.projection import verify_ledger
+    ledger_by_series={}
     for row in plan.projections:
-        expected=row['start_on_hand']+row['received']+row['returns']+row['positive_adjustments']+row['transfers_in']-row['fulfilled']-row['filled_backorders']-row['negative_adjustments']-row['transfers_out']-row['disposal']
-        if expected!=row['on_hand']:raise ValueError('EXPORTED_LEDGER_IMBALANCE')
+        key=(row['sku_id'],row['location_id'])
+        if key not in keys:raise ValueError('EXPORTED_LEDGER_IMBALANCE: unknown product/location')
+        ledger_by_series.setdefault(key,[]).append(row)
+    for rows in ledger_by_series.values():verify_ledger(rows)
+    for line in plan.lines:
+        if not line.get('rule') or line['status']=='BLOCKED':continue
+        key=(line['sku_id'],line['location_id']);rows=ledger_by_series.get(key,[])
+        if (not rows or len(rows)!=line.get('protection_periods') or
+                timestamp(rows[0]['at'])!=timestamp(plan.origin)):
+            raise ValueError('EXPORTED_LEDGER_IMBALANCE: missing or incompatible projection')
+        placement=timestamp(line['order_at'])
+        expected=line['feasible_qty'] if timestamp(rows[0]['at'])<=placement<timestamp(rows[-1]['end']) else 0
+        if sum(row['placed'] for row in rows)!=expected:
+            raise ValueError('EXPORTED_LEDGER_IMBALANCE: projected purchase does not match plan')
     if plan.policy.get('budgets') or plan.policy.get('supplier_policies'):
         from stockzero.replenishment.optimizer import verify_allocation
         items=[];selected=[]
         for line in plan.lines:
             if not line.get('rule'):continue
             key=series_key(line['sku_id'],line['location_id']);qty=line['feasible_qty']
-            items.append({'key':key,'rule':line['rule'],'context':line['context'],
+            items.append({'key':key,'rule':line['rule'],'context':line['context'],'order_at':line.get('order_at'),
                           'candidates':[{'quantity':0,'score':0}]+([{'quantity':qty,'score':0}] if qty else [])})
             selected.append({'key':key,'quantity':qty})
         if items:
@@ -146,15 +160,19 @@ def export_workbook(plan,forecasts=None,dataset=None,backtest=None):
     for line in plan.lines:
         if not line.get('supplier_id'):continue
         key=(line['supplier_id'],line.get('currency',''))
-        item=groups.setdefault(key,{'supplier_id':key[0],'currency':key[1],'positive_lines':0,'order_value':Decimal(0),'unknown_prices':0})
+        item=groups.setdefault(key,{'supplier_id':key[0],'currency':key[1],'positive_lines':0,'order_value':Decimal(0),'unknown_prices':0,'_placements':set()})
         item['positive_lines']+=int(line['feasible_qty']>0)
+        if line['feasible_qty']>0:item['_placements'].add(timestamp(line['order_at']).isoformat())
         if line.get('estimated_total') is None:item['unknown_prices']+=1
         else:item['order_value']+=decimal(line['estimated_total'])
     for group in groups.values():
         if group['unknown_prices']:group['order_value']=None
         settings=plan.policy.get('supplier_policies',{}).get(f"{group['supplier_id']}|{group['currency']}",{})
-        group['fixed_fee']=decimal(settings.get('fixed_fee',0)) if group['positive_lines'] else Decimal(0)
+        placements=sorted(group.pop('_placements'))
+        group['fixed_fee']=decimal(settings.get('fixed_fee',0))*len(placements)
         group['total_including_fee']=group['order_value']+group['fixed_fee'] if group['order_value'] is not None else None
+        if len(placements)>1:
+            group['placement_count']=len(placements);group['order_placements_UTC']=placements
     sheet('Supplier_Summary',list(groups.values()))
     sheet('Inventory_Projection',plan.projections)
     sheet('Exceptions',[{'sku_id':l['sku_id'],'location_id':l['location_id'],'status':l['status'],'reason_codes':l['reason_codes'],'explanation':l.get('explanation','')} for l in plan.lines if l['reason_codes'] or l['status'] in ('BLOCKED','PARTIAL')])
